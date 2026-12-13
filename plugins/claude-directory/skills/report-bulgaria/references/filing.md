@@ -21,7 +21,7 @@ Proceed only if the host also requires the sender to confirm that exact action o
 
 ## Result
 
-Use the approved control once. Check the visible result. A timeout, missing confirmation or interruption leaves delivery uncertain. Never send again automatically. Keep transmission, acknowledgement and official registration separate. A queued email is not proof of delivery. The sender opens any confirmation link personally as this may complete filing.
+Check the page before using the approved control once. Look for a new response tied to this attempt. A hidden message or success text already on the page proves nothing. A timeout, missing confirmation or interruption leaves delivery uncertain. Never send again automatically. Keep transmission, acknowledgement and official registration separate. A queued email is not proof of delivery. The sender opens any confirmation link personally as this may complete filing.
 
 ## Optional public counts
 
