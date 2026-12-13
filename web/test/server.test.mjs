@@ -56,7 +56,15 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       }
       for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) resources.add(match[1])
       assert.equal((html.match(/<h1>/g) ?? []).length, 1)
-      if (!page) assert.equal((html.match(/class="topic /g) ?? []).length, 8)
+      if (!page) {
+        const cards = [...html.matchAll(/<a class="topic ([a-z]+)"[^>]*>(.*?)<\/a>/gs)]
+        assert.deepEqual(cards.map(match => match[1]), Object.keys(topics))
+        for (const [, id, card] of cards) {
+          assert.match(card, /class="badge"><svg [^>]+aria-hidden="true"/)
+          assert.ok(card.includes('fill="url(#ink-' + id + ')"'))
+          assert.ok(card.includes('id="ink-' + id + '"'))
+        }
+      }
       if (page === 'support') assert.ok(!html.includes('id="feedback"'))
     }
   }

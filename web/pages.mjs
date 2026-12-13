@@ -1,18 +1,15 @@
 import {
   ArrowLeft, Banknote, Bell, Building2, CalendarClock, CalendarRange, CalendarSync, Camera,
-  CarFront, ChevronRight, CircleHelp, CircleParking, Contact, Copy, ExternalLink, Eye, EyeOff,
-  FileCheck2, Files, FileText, GitFork, Goal, Handshake, HeartPulse, Images, LockKeyhole,
+  CarFront, ChevronRight, Contact, Copy, ExternalLink, Eye, EyeOff,
+  FileCheck2, Files, FileText, GitFork, Goal, Handshake, Images, LockKeyhole,
   MapPin, Menu, MessageCircle, MessagesSquare, MessageSquareText, Package, Puzzle, ReceiptText,
-  Scale, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TrafficCone, Utensils, Video
+  ShoppingCart, Sparkles, Store, Tag, TrafficCone, Video
 } from 'lucide'
 import { topics } from './topics.mjs'
+import { topicIcons } from './topic-icons.mjs'
 import { policies } from './policies.mjs'
 
 const repo = 'https://github.com/DYanis/esignal-bg'
-const icons = {
-  parking: CircleParking, driving: CarFront, consumer: ShoppingBag, tax: ReceiptText,
-  competition: Scale, health: HeartPulse, food: Utensils, unsure: CircleHelp
-}
 const checklistIcons = {
   parking: [MapPin, CalendarClock, TrafficCone, Camera],
   driving: [CalendarClock, MapPin, CarFront, Video],
@@ -62,7 +59,7 @@ function home({ t, base, title, statistics, listings, how, stats }) {
   const cards = Object.entries(topics).map(([id, value]) => {
     const { title, authority } = t(value.bg, value.en)
     return `<a class="topic ${id}" href="${base}guide/${id}">
-      <span class="badge">${icon(icons[id], 24)}</span>
+      <span class="badge">${topicIcons[id]}</span>
       <span><strong>${escape(title)}</strong><small>${escape(authority)}</small></span>
       ${icon(ChevronRight, 17)}</a>`
   })
@@ -288,7 +285,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${publicURL}/sofia.webp">
   <meta property="og:url" content="${canonical}">
-  <meta name="theme-color" content="#092a37">
+  <meta name="theme-color" content="#f2e9db">
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
