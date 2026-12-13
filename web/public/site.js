@@ -17,7 +17,9 @@ function rotateScenes(city) {
   let busy = false
 
   const canPlay = () => visible && !document.hidden && !motion.matches && !navigator.connection?.saveData
-  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting
+  })
   observer.observe(city)
 
   setInterval(async () => {
