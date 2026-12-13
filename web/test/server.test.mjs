@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -73,6 +74,35 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   }
 })
 
+test('both home pages start with one scene and the same swallow over 27 distinct local illustrations', async t => {
+  const url = await listen(t)
+  let sources
+  for (const language of ['bg', 'en']) {
+    const home = await (await fetch(url + '/' + language + '/')).text()
+    const art = home.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
+    const paths = art[1].split(' ')
+    assert.equal(paths.length, 27)
+    assert.equal(new Set(paths).size, paths.length)
+    assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
+    assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
+    assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
+    assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
+    if (sources) assert.deepEqual(paths, sources)
+    sources = paths
+  }
+  const images = new Set()
+  for (const path of sources) {
+    assert.match(path, /^\/[a-z-]+\.webp(?:\?v=\d+)?$/)
+    const response = await fetch(url + path)
+    assert.equal(response.status, 200, path)
+    assert.equal(response.headers.get('content-type'), 'image/webp')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    images.add(createHash('sha256').update(bytes).digest('hex'))
+  }
+  assert.equal(images.size, 27)
+})
+
 test('home links lead to the right setup steps until each listing is live', async t => {
   const local = await listen(t)
   const chatgpt = 'https://chatgpt.com/plugins/example/app_123'
@@ -86,8 +116,10 @@ test('home links lead to the right setup steps until each listing is live', asyn
       assert.ok(home.includes(`href="/${lang}/install#${id}"`))
       assert.ok(steps.includes(`<section id="${id}">`))
     }
-    assert.match(steps, /id="chatgpt"[^]*?esignal-bg-openai-[\d.]+\.zip/)
-    assert.match(steps, /id="claude"[^]*?esignal-bg-claude-[\d.]+\.zip/)
+    const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.match(chatSteps, /releases\/download\/v([\d.]+)\/esignal-bg-openai-\1\.zip/)
+    assert.match(claudeSteps, /releases\/download\/v([\d.]+)\/esignal-bg-claude-\1\.zip/)
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
@@ -95,6 +127,7 @@ test('home links lead to the right setup steps until each listing is live', asyn
       const both = await (await fetch(`${live}/${lang}/${page}`)).text()
       assert.ok(both.includes(`href="${chatgpt}"`))
       assert.ok(both.includes(`href="${claude}"`))
+      assert.doesNotMatch(both, /ZIP|\.zip/)
     }
   }
   assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)

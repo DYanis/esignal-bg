@@ -24,6 +24,14 @@ const checklistIcons = {
   unsure: [MessageSquareText, MapPin, Goal]
 }
 const languages = ['bg', 'en']
+const release = '1.0.0'
+export const cities = [
+  'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
+  'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
+  'dobrich', 'kardzhali', 'pernik', 'kyustendil', 'yambol', 'sliven', 'pazardzhik',
+  'silistra', 'razgrad', 'stara-zagora', 'montana', 'haskovo', 'targovishte'
+]
+const scenes = cities.map(city => '/' + city + '.webp?v=2')
 export const pages = ['', 'install', 'support', 'privacy', 'terms', ...Object.keys(topics).map(k => 'guide/' + k)]
 
 function escape(text) {
@@ -76,8 +84,14 @@ function home({ t, base, title, statistics, listings, how, stats }) {
       <a class="safe" href="${base}privacy">${icon(LockKeyhole, 16)}
         ${t('Сайтът не пази копия на сигналите ви.', 'This site keeps no copies of your reports.')}</a>
     </div>
-    <img class="city" src="/sofia.webp" width="1536" height="1024" fetchpriority="high"
-      alt="${t('Хартиено самолетче над София, трамвай и Витоша', 'A paper plane over Sofia, a tram and Vitosha mountain')}">
+    <div class="city" aria-hidden="true" data-scenes="${scenes.join(' ')}">
+      <img class="scene" src="${scenes[0]}" width="1280" height="854" fetchpriority="high" alt="">
+      <svg class="trail" viewBox="0 0 1536 1024" fill="none">
+        <path d="M170 300 C212 158 490 260 590 121 C667 14 441 29 475 137 C512 252 718 254 897 199"
+          stroke="#26997f" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 23"/>
+      </svg>
+      <img class="swallow" src="/swallow.webp" width="256" height="256" alt="">
+    </div>
   </section>
   <section id="topics">
     <div class="ask"><h2>${t('За какво искате да подадете сигнал?', 'What would you like to report?')}</h2>
@@ -130,8 +144,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
     if (listing) {
       return `<a href="${listing}">${t('Отвори в каталога', 'Open in the directory')} ${icon(ExternalLink, 15)}</a>`
     }
-    const file = `esignal-bg-${zip}-1.0.0.zip`
-    return `<a href="${repo}/releases/download/v1.0.0/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
+    const file = `esignal-bg-${zip}-${release}.zip`
+    return `<a href="${repo}/releases/download/v${release}/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
   }
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
@@ -139,8 +153,11 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
     <section id="chatgpt">
       <h2>ChatGPT</h2>
       <p>${packageLink('chatgpt', 'openai')}</p>
-      <p>${t('Ако имате възможност да качвате плъгини, добавете ZIP файла в ChatGPT. За достъп само до насоките и статистиката отворете',
-        'If your workspace allows plugin uploads, add the ZIP in ChatGPT. For guides and totals only, open')}
+      <p>${listings.chatgpt
+        ? t('Добавете eSignal BG от каталога на ChatGPT.', 'Add eSignal BG from the ChatGPT directory.')
+        : t('Ако можете да качвате плъгини, добавете ZIP файла в ChatGPT.',
+          'If your workspace allows plugin uploads, add the ZIP in ChatGPT.')}
+        ${t('За достъп само до насоките и статистиката отворете', 'For guides and totals only, open')}
         <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>,
         ${t('изберете „+“, после „Add custom MCP server“ и въведете', 'select “+”, then “Add custom MCP server” and enter')}
         <a href="#mcp">${t('адреса на сървъра', 'the server address')}</a>.</p>
@@ -149,8 +166,9 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       <h2>Claude · Cowork</h2>
       <p>${packageLink('claude', 'claude')}</p>
       <p>${t('В Claude отворете', 'In Claude, open')} <a href="https://claude.ai/customize">Customize</a>,
-        ${t('изберете „Plugins“ и добавете плъгина. Ако използвате ZIP файл, изберете опцията за качване.',
-          'choose “Plugins” and add the plugin. If you have the ZIP, use the upload option.')}</p>
+        ${listings.claude
+          ? t('изберете „Plugins“ и добавете eSignal BG.', 'choose “Plugins” and add eSignal BG.')
+          : t('изберете „Plugins“ и качете ZIP файла.', 'choose “Plugins” and upload the ZIP file.')}</p>
       <p><a href="#claude-code">${t('Инсталирай в Claude Code', 'Install in Claude Code')}</a></p>
     </section>
     <section id="mcp">
@@ -275,8 +293,8 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css">
-  <script defer src="/site.js"></script>
+  <link rel="stylesheet" href="/site.css?v=2">
+  <script defer src="/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>

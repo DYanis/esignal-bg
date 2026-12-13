@@ -8,6 +8,45 @@ for (const link of document.querySelectorAll('[data-language]')) {
   })
 }
 
+function rotateScenes(city) {
+  const sources = city.dataset.scenes.split(' ')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let current = city.querySelector('.scene')
+  let index = 0
+  let visible = false
+  let busy = false
+
+  const canPlay = () => visible && !document.hidden && !motion.matches && !navigator.connection?.saveData
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+  observer.observe(city)
+
+  setInterval(async () => {
+    if (busy || !canPlay()) return
+    busy = true
+    index = (index + 1) % sources.length
+    const next = new Image()
+    next.className = 'scene'
+    next.alt = ''
+    next.src = sources[index]
+    try {
+      await next.decode()
+      if (!canPlay()) return
+      current.after(next)
+      await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'ease-in-out' }).finished
+      current.remove()
+      current = next
+    } catch {
+      // Keep the last complete scene if loading or the transition fails.
+      next.remove()
+    } finally {
+      busy = false
+    }
+  }, 12000)
+}
+
+const city = document.querySelector('[data-scenes]')
+if (city && window.IntersectionObserver && city.animate) rotateScenes(city)
+
 const menu = document.querySelector('.mobile')
 document.addEventListener('click', event => {
   if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false

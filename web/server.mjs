@@ -4,14 +4,14 @@ import { join } from 'node:path'
 import { createContact } from './contact.mjs'
 import { homeLanguage, loadCountries } from './language.mjs'
 import { serveMcp } from './mcp.mjs'
-import { pages, renderPage, sitemap } from './pages.mjs'
+import { cities, pages, renderPage, sitemap } from './pages.mjs'
 import { budget, openStatistics } from './statistics.mjs'
 import { topics } from './topics.mjs'
 
 const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
-  'sofia.webp': 'image/webp', 'swallow.webp': 'image/webp',
+  'swallow.webp': 'image/webp',
   'apple-touch-icon.png': 'image/png', 'favicon-32.png': 'image/png',
   'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',
   'manrope-latin-wght-normal.woff2': 'font/woff2', 'manrope-cyrillic-wght-normal.woff2': 'font/woff2',
@@ -19,6 +19,7 @@ const files = {
   'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain',
   'lucide-license.txt': 'text/plain'
 }
+for (const city of cities) files[city + '.webp'] = 'image/webp'
 if (existsSync(new URL('./public/demo.webm', import.meta.url))) files['demo.webm'] = 'video/webm'
 for (const [file, type] of Object.entries(files)) {
   assets.set('/' + file, { type, data: readFileSync(new URL('./public/' + file, import.meta.url)) })
