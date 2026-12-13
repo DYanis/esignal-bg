@@ -1,8 +1,8 @@
-# eSignal BG
+# eSignal.bg
 
 Report problems in Bulgaria with help from your chat app.
 
-Describe what happened in your own words. eSignal BG helps you find the right office, asks for missing facts and evidence, and prepares a report in Bulgarian. You can ask questions in English or Bulgarian.
+Describe what happened in your own words. eSignal.bg helps you find the right office, asks for missing facts and evidence, and prepares a report in Bulgarian. You can ask questions in English or Bulgarian.
 
 > A car is blocking a pavement in Sofia. Where can I report it? Help me prepare a draft. Do not send it.
 

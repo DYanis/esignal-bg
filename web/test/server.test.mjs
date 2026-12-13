@@ -8,6 +8,7 @@ import { createApp } from '../server.mjs'
 import { openStatistics } from '../statistics.mjs'
 import { pages } from '../pages.mjs'
 import { topics } from '../topics.mjs'
+import pkg from '../package.json' with { type: 'json' }
 
 const publicURL = 'https://example.org'
 
@@ -48,6 +49,8 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.equal(response.status, 200, path)
       assert.equal(response.headers.get('content-language'), language)
       assert.ok(html.includes('lang="' + language + '"'))
+      assert.ok(html.includes(' | eSignal.bg</title>'))
+      assert.ok(html.includes('property="og:site_name" content="eSignal.bg"'))
       assert.match(html, /class="brand"[^>]*><img [^>]+src="\/swallow.webp"[^>]*>eSignal<span>\.bg<\/span>/)
       assert.ok(html.includes('rel="canonical" href="' + publicURL + path + '"'))
       assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
@@ -133,8 +136,9 @@ test('home links lead to the right setup steps until each listing is live', asyn
     }
     const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
-    assert.match(chatSteps, /releases\/download\/v([\d.]+)\/esignal-bg-openai-\1\.zip/)
-    assert.match(claudeSteps, /releases\/download\/v([\d.]+)\/esignal-bg-claude-\1\.zip/)
+    const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
+    assert.ok(chatSteps.includes(release + '/esignal-bg-openai-' + pkg.version + '.zip"'))
+    assert.ok(claudeSteps.includes(release + '/esignal-bg-claude-' + pkg.version + '.zip"'))
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
@@ -192,6 +196,10 @@ test('an MCP client can read all guides and share only an explicit count', async
   const client = new Client({ name: 'local-check', version: '1.0.0' })
   await client.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp')))
   t.after(() => client.close())
+  const server = client.getServerVersion()
+  assert.equal(server.name, 'esignal-bg')
+  assert.equal(server.title, 'eSignal.bg')
+  assert.equal(server.version, pkg.version)
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
   assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])

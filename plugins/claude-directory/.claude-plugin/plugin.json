@@ -1,6 +1,6 @@
 {
   "name": "esignal-bg",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
   "author": {
     "name": "DYanis",
@@ -22,6 +22,6 @@
     "RZI",
     "BFSA"
   ],
-  "displayName": "eSignal BG",
+  "displayName": "eSignal.bg",
   "privacyPolicyUrl": "https://esignal-bg-production.up.railway.app/en/privacy"
 }

@@ -1,4 +1,4 @@
-# How to review eSignal BG
+# How to review eSignal.bg
 
 A useful review explains what could happen to a person using the change.
 Start with the [shared rules](AGENTS.md). Use the [plugin](plugins/AGENTS.md)

@@ -1,6 +1,6 @@
 function privacy({ t, base }) {
-  return `<p class="lead">${t('eSignal BG е личен проект на DYanis. Публичната база съдържа само два брояча.',
-    'eSignal BG is a personal project by DYanis. The public service database holds just two totals.')}</p>
+  return `<p class="lead">${t('eSignal.bg е личен проект на DYanis. Публичната база съдържа само два брояча.',
+    'eSignal.bg is a personal project by DYanis. The public service database holds just two totals.')}</p>
   <section><h2>${t('Вашите сигнали', 'Your reports')}</h2>
     <p>${t('Сайтът и MCP сървърът не изискват и не пазят вашия сигнал, доказателства или входящ номер. За насоките са нужни само тема и език. Не въвеждайте лични данни в заявките към сървъра.',
       'The site and MCP server do not ask for or store your reports, evidence or reference numbers. Guides need only a topic and language. Keep personal details out of server requests.')}</p>
@@ -34,8 +34,8 @@ function privacy({ t, base }) {
 }
 
 function terms({ t, base }) {
-  return `<p class="lead">${t('eSignal BG е безплатен и независим проект на DYanis. Не е държавна услуга и не представлява институциите.',
-    'eSignal BG is a free, independent project by DYanis. It is not a government service and does not represent any authority.')}</p>
+  return `<p class="lead">${t('eSignal.bg е безплатен и независим проект на DYanis. Не е държавна услуга и не представлява институциите.',
+    'eSignal.bg is a free, independent project by DYanis. It is not a government service and does not represent any authority.')}</p>
   <section><h2>${t('Преди подаване', 'Before filing')}</h2>
     <p>${t('При непосредствена опасност се обадете на 112. Насоките са общи. Не са правен съвет. Проверете адресата, сроковете, изискванията и начина на подписване на официалната страница.',
       'Call 112 in immediate danger. The guides give general information, not legal advice. Check the recipient, deadlines, requirements and signature rules on the official page.')}</p>

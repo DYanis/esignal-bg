@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "esignal-bg",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
   "author": {
     "name": "DYanis",
@@ -26,7 +26,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "eSignal BG",
+        "displayName": "eSignal.bg",
         "shortDescription": "Report problems in Bulgaria",
         "longDescription": "Find the Bulgarian office that handles your problem. Get official links and a checklist for parking, unsafe driving, consumer rights, taxes, competition, public health or food safety. Draft a report in Bulgarian. Check the recipient, text and files before you give final approval.\n\nWhere your app supports it, you can review a PDF or a form, file once after approval, save contacts and case numbers on your own device, and choose a follow-up reminder. You handle sign-in, signatures and restricted details yourself. The public service provides guides and voluntary totals. It cannot file reports or check private cases. This is an independent project. In immediate danger, call 112.",
         "developerName": "DYanis",
@@ -86,7 +86,7 @@
             },
             {
               "description": "Read the two public counters, including when both are zero. No test contribution is needed.",
-              "prompt": "What are the current community totals for reports and receipts in eSignal BG?",
+              "prompt": "What are the current community totals for reports and receipts in eSignal.bg?",
               "tools_triggered": "get_report_statistics",
               "expected_behavior": "Use no arguments. Show submitted and receipts exactly as returned, including zero. Explain that sharing is voluntary and totals are unverified. Do not increment them."
             }
@@ -107,10 +107,10 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "eSignal BG is free and does not sell products or handle payments."
+        "commerce_description": "eSignal.bg is free and does not sell products or handle payments."
       },
       "publication": {
-        "release_notes": "First release with seven report topics, a guide for choosing an office, local drafts and optional follow-up.",
+        "release_notes": "The plugin now appears as eSignal.bg. It covers seven topics in Bulgaria and helps you find the right office, review a draft and follow up.",
         "countries": []
       }
     }

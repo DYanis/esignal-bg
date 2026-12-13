@@ -9,7 +9,7 @@ Check which case and which source the user wants. With permission, use [local fi
 
 ## Check once
 
-- Use the authority's own status page or, with permission, look for a matching confirmation in the user's mailbox. Scope the lookup to the known sender, case and date range. Do not open unrelated mail, follow unverified links or send messages. Never pass a reference to public search or the eSignal BG server.
+- Use the authority's own status page or, with permission, look for a matching confirmation in the user's mailbox. Scope the lookup to the known sender, case and date range. Do not open unrelated mail, follow unverified links or send messages. Never pass a reference to public search or the eSignal.bg server.
 - Compare the office, date, case and exact reference. Separate a mail receipt from an official registration number. If the office only accepts phone or in-person checks, give its verified contact and a short script. Do not invent a status or a deadline.
 - Give the source, time checked, latest known state, reference if appropriate, and next step. If saving was approved, use `update` on a saved record. If the sender used a temporary draft or filed independently, ask before using [save_outcome](../report-bulgaria/references/local-files.md#start-tracking-later) with the observed result. Never recreate the draft, file again or share counts for a follow-up record. Keep uncertainty visible until there is new evidence. If access fails, preserve the last known state. A status check never authorizes a new filing, withdrawal, appeal or reply.
 

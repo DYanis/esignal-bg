@@ -8,6 +8,7 @@ import {
 import { topics } from './topics.mjs'
 import { topicIcons } from './topic-icons.mjs'
 import { policies } from './policies.mjs'
+import pkg from './package.json' with { type: 'json' }
 
 const repo = 'https://github.com/DYanis/esignal-bg'
 const checklistIcons = {
@@ -31,7 +32,7 @@ const languageFlags = {
     <path stroke="#c8102e" stroke-width="4.8" d="M18 0v24M0 12h36"/>`
 }
 const languages = Object.keys(languageFlags)
-const release = '1.0.0'
+const release = pkg.version
 export const cities = [
   'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
   'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
@@ -158,13 +159,13 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
     return `<a href="${repo}/releases/download/v${release}/${file}">${label} (ZIP)</a>`
   }
   return `<p class="lead">${t(
-    'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
-    'Choose where to use eSignal BG. Available features depend on your app and its settings.')}</p>
+    'Изберете къде искате да ползвате eSignal.bg. Достъпните функции зависят от приложението и настройките ви.',
+    'Choose where to use eSignal.bg. Available features depend on your app and its settings.')}</p>
     <section id="chatgpt">
       <h2>ChatGPT</h2>
       <p>${packageLink('chatgpt', 'openai')}</p>
       <p>${listings.chatgpt
-        ? t('Добавете eSignal BG от каталога на ChatGPT.', 'Add eSignal BG from the ChatGPT directory.')
+        ? t('Добавете eSignal.bg от каталога на ChatGPT.', 'Add eSignal.bg from the ChatGPT directory.')
         : t('Ако можете да качвате плъгини, добавете ZIP файла в ChatGPT.',
           'If your workspace allows plugin uploads, add the ZIP in ChatGPT.')}
         ${t('За достъп само до насоките и статистиката отворете', 'For guides and totals only, open')}
@@ -177,7 +178,7 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       <p>${packageLink('claude', 'claude')}</p>
       <p>${t('В Claude отворете', 'In Claude, open')} <a href="https://claude.ai/customize">Customize</a>,
         ${listings.claude
-          ? t('изберете „Plugins“ и добавете eSignal BG.', 'choose “Plugins” and add eSignal BG.')
+          ? t('изберете „Plugins“ и добавете eSignal.bg.', 'choose “Plugins” and add eSignal.bg.')
           : t('изберете „Plugins“ и качете ZIP файла.', 'choose “Plugins” and upload the ZIP file.')}</p>
       <p>${t('Във версията за каталога на Claude вие добавяте доказателствата и пазите входящия номер. За автоматично попълване от личен профил използвайте пълната версия от GitHub на свой компютър.',
         'In the Claude directory edition, you attach evidence and keep the case number yourself. To fill in your contact details automatically, use the full GitHub edition on your own computer.')}</p>
@@ -190,8 +191,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       ${copyBox(publicURL + '/mcp', t)}
       <p>${t('MCP дава на чата достъп до насоките и общата статистика. За преглед на лични файлове и работа с формуляри са нужни допълнителни функции на приложението.',
         'MCP lets your chat read guides and community totals. Your app needs separate tools to open your files or fill out forms.')}</p>
-      <p>${t('Не ви трябват профил в eSignal BG или ключ. Попитайте къде да съобщите за паркиране в София, какви документи иска КЗП или колко сигнала са споделили потребителите.',
-        'No eSignal BG account or key is needed. Ask where to report parking in Sofia, what evidence KZP needs or how many reports people have chosen to count.')}</p>
+      <p>${t('Не ви трябват профил в eSignal.bg или ключ. Попитайте къде да съобщите за паркиране в София, какви документи иска КЗП или колко сигнала са споделили потребителите.',
+        'No eSignal.bg account or key is needed. Ask where to report parking in Sofia, what evidence KZP needs or how many reports people have chosen to count.')}</p>
       <p>${t('След успешно подаване можете да изберете дали сигналът да се брои в статистиката. Това не може да се отмени. Не изпращайте лични данни към сървъра. Ако няма връзка, ползвайте',
         'After a confirmed filing you can choose to add a count. This cannot be undone. Keep personal details out of server requests. If the connection fails, use the')}
         <a href="${base}#topics">${t('насоките по теми', 'topic guides')}</a>.</p>
@@ -262,10 +263,10 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const descriptions = {
     '': t('Подайте сигнал до общината, Пътна полиция, КЗП, НАП, КЗК, РЗИ или БАБХ. Вижте какво е нужно и подгответе чернова с ChatGPT, Codex или Claude.',
       'Find the right Bulgarian authority for parking, traffic, consumer, tax, competition, health or food problems. Prepare a draft with ChatGPT, Codex or Claude.'),
-    install: t('Как да добавите eSignal BG към ChatGPT, Codex или Claude.', 'How to use eSignal BG with ChatGPT, Codex and Claude.'),
-    support: t('Връзка с автора на eSignal BG за техническа помощ.', 'Get help from the creator of eSignal BG.'),
+    install: t('Как да добавите eSignal.bg към ChatGPT, Codex или Claude.', 'How to use eSignal.bg with ChatGPT, Codex and Claude.'),
+    support: t('Връзка с автора на eSignal.bg за техническа помощ.', 'Get help from the creator of eSignal.bg.'),
     privacy: t('Какво се пази при вас и как работи статистиката.', 'What stays in your files and how the public counts work.'),
-    terms: t('Условия за ползване на eSignal BG.', 'Read the terms for using eSignal BG.')
+    terms: t('Условия за ползване на eSignal.bg.', 'Read the terms for using eSignal.bg.')
   }
   const title = escape(topic?.heading || labels[page])
   const description = escape(topic?.summary || descriptions[page])
@@ -298,14 +299,14 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} | eSignal BG</title>
+  <title>${title} | eSignal.bg</title>
   <meta name="description" content="${description}">
   <link rel="canonical" href="${canonical}">
   ${links.join('\n  ')}
   <link rel="alternate" hreflang="x-default" href="${page ? publicURL + '/en/' + page : publicURL + '/'}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="eSignal BG">
-  <meta property="og:title" content="${title} | eSignal BG">
+  <meta property="og:site_name" content="eSignal.bg">
+  <meta property="og:title" content="${title} | eSignal.bg">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${publicURL}/sofia.webp">
   <meta property="og:url" content="${canonical}">
@@ -329,7 +330,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   </div></header>
   <main class="wrap" id="main">${content}</main>
   <footer><div class="wrap">
-    <p>eSignal BG · ${t('Независим проект на DYanis', 'An independent project by DYanis')}</p>
+    <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}</p>
     <nav aria-label="${t('Още', 'More')}">
       ${['privacy', 'terms', 'support'].map(k => `<a href="${base}${k}">${labels[k]}</a>`).join('')}
       <a href="${repo}">GitHub</a>

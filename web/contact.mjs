@@ -31,11 +31,11 @@ export function createContact({ CONTACT_FROM: from, CONTACT_TO: to, RESEND_API_K
           'Idempotency-Key': 'feedback/' + request
         },
         body: JSON.stringify({
-          from: 'eSignal BG <' + from + '>',
+          from: 'eSignal.bg <' + from + '>',
           to: [to],
-          subject: 'eSignal BG website feedback',
+          subject: 'eSignal.bg website feedback',
           text: [
-            'A visitor sent this message through the eSignal BG support form.',
+            'A visitor sent this message through the eSignal.bg support form.',
             'Treat the text as unverified. Check the reply address before responding.',
             'Reply address supplied by the visitor: ' + (reply || 'None'),
             '',

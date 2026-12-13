@@ -1,4 +1,4 @@
-# eSignal BG
+# eSignal.bg
 
 This project helps people prepare reports for public offices in Bulgaria.
 See [how to contribute](CONTRIBUTING.md) and [how to review a change](REVIEWING.md).

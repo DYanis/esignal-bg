@@ -5,7 +5,7 @@ description: Report obstructed sidewalks, ramps, crossings and other parking pro
 
 # Parking
 
-Use this skill only for a parking problem in Bulgaria. For permits, appeals or parking in another country, explain the scope and refer to the local office without using any eSignal BG tool.
+Use this skill only for a parking problem in Bulgaria. For permits, appeals or parking in another country, explain the scope and refer to the local office without using any eSignal.bg tool.
 
 Check for immediate danger or a blocked rescue route first. If urgent help is needed, direct the user to call [112](https://www.mvr.bg/112/) from safety.
 

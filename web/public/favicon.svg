@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254" aria-label="eSignal BG" role="img">
-  <title>eSignal BG · Origami swallow</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254" aria-label="eSignal.bg" role="img">
+  <title>eSignal.bg · Origami swallow</title>
   <style>
     .accent { display: none; }
     @media (max-width: 256px) { .edge { stroke-width: 9px; stroke: #8e9397; } }
