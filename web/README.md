@@ -53,4 +53,5 @@ For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY`
 
 - [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
 - The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
-- [Lucide](public/lucide-license.txt) supplies the topic and navigation icons.
+- [Lucide](public/lucide-license.txt) supplies the navigation and checklist icons.
+- The eight [topic illustrations](topic-icons.mjs) are drawn for this project.
