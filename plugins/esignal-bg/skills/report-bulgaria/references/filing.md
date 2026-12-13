@@ -18,7 +18,9 @@ Show the complete rendered page or the private [PDF](local-files.md). Include th
 - If the user will file personally, use `handoff` for a live local preview. Give clear steps for that office. Never click Send after a handoff. The sender's own click is their decision.
 - When the app has no local helper, use only a supported host with an action confirmation tied to the exact visible form or private draft. First ask in chat for fresh, unambiguous approval naming the destination and current version. Then require the host's own final confirmation. If either is missing, give a manual handoff. A failed or rejected local check is a stop, never a reason to take this route.
 
-Immediately before sending, read the final values, destination, signed-in account and files back. Recheck the sender's latest instruction. Stop for edits, new fields, a changed page, a different account, another file, stale approval or cancellation. Show a new preview and ask again. Never reuse approval across cases, channels, attempts or revisions.
+If the sender cancels or anything changes, stop. For a live local draft, use [cancel_preview](local-files.md#cancel-or-edit) immediately, before making edits. Never reuse approval across cases, channels, attempts or revisions. On cancellation, stop there. For a revision, show a fresh preview and ask again. If an attempt may have started, check the outcome first.
+
+Immediately before sending, read back every value, the destination, signed-in account and files. Compare them with the approved version and check the sender's latest instruction.
 
 If using the local helper, run `claim` with the full verified report and verbatim user reply. Only a fresh `pending` result allows the single host action. If anything changes after claiming, do not send. Check the outcome before attempting anything else.
 

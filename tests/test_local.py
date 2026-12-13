@@ -143,6 +143,87 @@ class LocalFiles(unittest.TestCase):
             with self.assertRaises(Rejected):
                 local.execute(self.claim)
 
+    def test_cancel_before_edit_retires_only_that_preview(self):
+        self.preview()
+        old, old_pdf = self.claim, self.pdf
+        self.report = self.report | {"fields": {"message": "Another case"}}
+        self.preview(view="form")
+        other = self.claim
+        key = old["case_id"]
+        self.assertEqual(self.call("cancel_preview", case_id=key),
+                         {"case_id": key, "status": "cancelled"})
+        self.assertTrue(old_pdf.is_file())
+        saved = self.call("show", case_id=key)
+        self.assertEqual([step["status"] for step in saved["history"]], ["preview", "cancelled"])
+        self.assertEqual(local.execute(other)["status"], "pending")
+        with self.assertRaises(Rejected):
+            self.call("preview", report={}, save_case=True)
+        for action in (old, {"op": "handoff", "case_id": key}):
+            with self.assertRaisesRegex(Rejected, "preview_unavailable"):
+                local.execute(action)
+
+        # Restoring the original text still needs the new approval.
+        self.report = old["report"]
+        self.preview(view="form")
+        with self.assertRaisesRegex(Rejected, "approval_mismatch"):
+            local.execute(self.claim | {"approval": old["approval"]})
+        self.assertEqual(local.execute(self.claim)["status"], "pending")
+        with patch.object(local, "now", return_value=local.now() + timedelta(minutes=16)):
+            self.assertEqual(self.call("show", case_id=key)["status"], "cancelled")
+            self.assertFalse(old_pdf.exists())
+            self.assertTrue(self.file.is_file())
+
+    def test_cancel_temporary_preview_keeps_no_history(self):
+        self.preview(False, view="form")
+        self.call("cancel_preview", case_id=self.key)
+        self.assertFalse(self.call("list")["cases"])
+        with self.assertRaisesRegex(Rejected, "preview_unavailable"):
+            local.execute(self.claim)
+        with patch.object(local, "now", return_value=local.now() + timedelta(minutes=15)):
+            self.call("list")
+            self.assertFalse(self.stored()["cases"])
+
+    def test_interrupted_cancel_requires_a_status_check(self):
+        self.preview()
+        with patch("private_files.write_private", side_effect=OSError):
+            with self.assertRaises(OSError):
+                self.call("cancel_preview", case_id=self.key)
+        self.assertEqual(self.call("show", case_id=self.key)["status"], "preview")
+        self.assertTrue(self.pdf.is_file())
+        self.pdf.write_bytes(b"edited")
+        self.call("cancel_preview", case_id=self.key)
+        self.assertEqual(self.call("show", case_id=self.key)["status"], "cancelled")
+        with self.assertRaisesRegex(Rejected, "preview_unavailable"):
+            local.execute(self.claim)
+
+    def test_cancel_cannot_undo_a_possible_attempt(self):
+        self.preview()
+        self.call("handoff", case_id=self.key)
+        prior = self.key
+        for status in ("handoff", "uncertain", "sent", "registered"):
+            with self.subTest(status=status):
+                if status != "handoff":
+                    refs = {"registration": "EXAMPLE-1"} if status == "registered" else {}
+                    self.call("update", case_id=prior, source="user", status=status, **refs)
+                with self.assertRaisesRegex(Rejected, "preview_unavailable"):
+                    self.call("cancel_preview", case_id=prior)
+                self.assertEqual(self.call("show", case_id=prior)["status"], status)
+                self.preview(view="form")
+                with self.assertRaisesRegex(Rejected, "check_existing_case"):
+                    local.execute(self.claim)
+
+    def test_cancel_and_claim_cannot_both_succeed(self):
+        self.preview(view="form")
+        cancel = {"op": "cancel_preview", "case_id": self.key}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            claim_result, cancel_result = pool.map(self.run_cli, [self.claim, cancel])
+        final = self.call("show", case_id=self.key)["status"]
+        self.assertIn(final, ("cancelled", "pending"))
+        success = {"status": final, "case_id": self.key}
+        failure = {"error": "preview_unavailable"}
+        expected = (success, failure) if final == "pending" else (failure, success)
+        self.assertEqual((claim_result, cancel_result), expected)
+
     def test_simultaneous_claims_and_duplicate_preview(self):
         self.preview()
         with ThreadPoolExecutor(max_workers=2) as pool:

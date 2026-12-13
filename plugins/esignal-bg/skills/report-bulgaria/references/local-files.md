@@ -38,7 +38,19 @@ Ask before creating a local PDF. Ask separately whether to save a case. Use `sav
 - Never supply identity numbers, passwords, codes, CAPTCHA answers, login details, payment data or medical records, even in free text or files. The helper checks the structure. It cannot tell what the content means. If the actual form needs a field the helper cannot represent, leave filing to the user.
 - If no suitable system font is available, add `font` at the top level with the absolute path of a trusted local `.ttf` font. Stop if the preview fails or a character is missing.
 
-Show the user the private `pdf` or the whole form, all final values and attachments, and the expiry in local time. The PDF is for review only. Never attach it as an extra file. Keep the `case_id` and full `digest` for the local check. The digest binds the report, files, approval period, storage choice and review copy. If anything changes, retire the old preview and get fresh approval for a new one.
+Show the user the private `pdf` or the whole form, all final values and attachments, and the expiry in local time. The PDF is for review only. Never attach it as an extra file. Keep the `case_id` and full `digest` for the local check. The digest binds the report, files, approval period, storage choice and review copy. If anything changes, follow the steps below.
+
+## Cancel or edit
+
+Each `preview` starts a separate case. It cannot tell that one draft replaces another. On an edit, changed file or cancellation, immediately stop using the old approval. Before any edit or replacement, cancel that exact unsent preview by its original ID.
+
+```json
+{"op":"cancel_preview","case_id":"<id>"}
+```
+
+Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history and leaves the review copy to expire as usual. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
+
+On cancellation, stop there. For an edit, only a confirmed cancellation or known unused expiry allows a fresh preview. Review it and get new approval even if the sender restores the original text.
 
 ## One filing attempt
 
