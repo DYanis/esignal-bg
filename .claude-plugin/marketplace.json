@@ -1,0 +1,18 @@
+{
+  "name": "esignal",
+  "owner": {
+    "name": "DYanis"
+  },
+  "metadata": {
+    "description": "Independent help for reporting problems in Bulgaria."
+  },
+  "plugins": [
+    {
+      "name": "esignal-bg",
+      "source": "./plugins/esignal-bg",
+      "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
+      "category": "productivity",
+      "version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "esignal",
+  "interface": {
+    "displayName": "eSignal BG"
+  },
+  "plugins": [
+    {
+      "name": "esignal-bg",
+      "source": {
+        "source": "local",
+        "path": "./plugins/esignal-bg"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
