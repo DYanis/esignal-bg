@@ -9,3 +9,17 @@
 Anyone can suggest a change. @DYanis reviews contributions. If you change the code after approval, please ask for a fresh review.
 
 Each report must still go to one verified recipient. Show the full draft and ask the sender for approval just before sending. Never make a test depend on a real account or an external submission.
+
+## Run the checks
+
+Use a private Python 3.12 environment. From the project root, run these commands.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -B -m unittest discover -s tests -v
+python -B tools/package.py
+```
+
+The last command builds two ZIP files under `dist/`. The OpenAI ZIP adds the required public server authentication setting. The portable source uses the standard transport fields. For a directory submission, check the deployed recording in a fresh browser first. Pass the verified link with `--demo-url` when you build the ZIP. Test installers with a separate user profile. Check [the web guide](web/README.md) for the Node.js checks.
+
+Check both languages after a guide change. Update the matching topic skill, the website topic and tests together. Keep the examples short and put the link to the public source next to the relevant guidance.

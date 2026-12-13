@@ -1,0 +1,50 @@
+# Website and reporting tools
+
+One Node.js 24 service runs the English and Bulgarian site and the remote tools. It has no user accounts. The plugin handles personal files on the sender's computer.
+
+## Run locally
+
+From the `web` directory, use Node.js 24 and npm.
+
+```sh
+npm ci --ignore-scripts
+npm run countries
+npm run check
+npm start
+```
+
+Open [the local home page](http://localhost:3000). Local totals start in memory. The contact form stays off without mail settings. Tests use made-up cases, temporary storage and a mail stub.
+
+The country download checks the file against the published SHA-256 sum. Without the file, local development uses the browser language. Production needs the file.
+
+## Use the public tools
+
+The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
+
+| Tool | Input | Result |
+| :--- | :--- | :--- |
+| `get_reporting_guide` | A topic code and `bg` or `en` | An office, checklist, example and official links |
+| `get_report_statistics` | None | Total reports sent and receipts shared |
+| `share_report_count` | An outcome and separate consent | Updated totals after one voluntary contribution |
+
+The topic codes are `parking`, `driving`, `consumer`, `tax`, `competition`, `health`, `food` and `unsure`. Use [the public directory](topics.mjs) to check links. The [filing guide](../plugins/esignal-bg/skills/report-bulgaria/references/filing.md) explains when each count applies. Never send text, evidence, contacts or case numbers to these tools. Never test a write against the live service.
+
+On browsers that support WebMCP, the open page also offers read-only tools for guides and totals. Other browsers have the same links and controls. The website cannot file a report.
+
+## Run in production
+
+Build the [Docker image](Dockerfile) from this directory. Use one instance and a persistent volume. Railway supplies `PORT` and `RAILWAY_VOLUME_MOUNT_PATH`. Set `PUBLIC_URL` to the public HTTPS origin. The health check is `GET /health`.
+
+To include the optional demo in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
+
+SQLite stores a single row of totals in `statistics.sqlite` on the volume. There is no visitor or event table. The totals can be inaccurate because there is no way to match a contribution to a person or verify it with an office.
+
+The home page uses a saved language first. Otherwise, it checks the country of the IP address supplied by the host. This lookup runs in memory. It falls back to the browser language. An explicit `/bg/` or `/en/` link always wins.
+
+For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY` in private service settings. Use a verified sending domain and a send-only key. The form sends to one fixed inbox. Support messages go to email and are never added to SQLite.
+
+## Sources and licenses
+
+- [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
+- The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
+- [Lucide](public/lucide-license.txt) supplies the topic and navigation icons.

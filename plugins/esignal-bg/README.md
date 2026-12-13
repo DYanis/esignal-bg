@@ -19,10 +19,11 @@ In immediate danger, call 112 from a safe place. This independent project does n
 
 ## Setup
 
-In Claude Code, run this command.
+In Claude Code, enter each command separately.
 
 ```text
-/plugin install esignal-bg --marketplace DYanis/esignal-bg
+/plugin marketplace add DYanis/esignal-bg
+/plugin install esignal-bg@esignal
 ```
 
 See [installation and examples](https://esignal-bg-production.up.railway.app/en/install). The plugin includes ten skills. Two helpers check public sources in apps that support them. The optional online connection provides guides and community totals with no account. A connection by itself does not install the skills.
