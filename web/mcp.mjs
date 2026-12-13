@@ -3,6 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod'
 import { topics } from './topics.mjs'
 import { outcomes } from './statistics.mjs'
+import pkg from './package.json' with { type: 'json' }
 
 const readOnly = {
   readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false
@@ -22,7 +23,7 @@ function failure(text) {
 }
 
 function createServer({ statistics, allowCount, publicURL }) {
-  const server = new McpServer({ name: 'esignal-bg', version: '1.0.0' }, {
+  const server = new McpServer({ name: pkg.name, title: 'eSignal.bg', version: pkg.version }, {
     instructions: 'Public guidance for reporting problems in Bulgaria and optional community counts. Inputs are limited to topic and language codes or a count outcome with explicit consent. No personal data, reports, evidence or case numbers are accepted. This service cannot file a report or look up a private case.'
   })
 

@@ -1,13 +1,13 @@
 ---
 name: report-bulgaria
-description: Help someone report a problem in Bulgaria, choose a public authority, prepare a Bulgarian draft, check the evidence and file once after final approval. Use when the office is unclear, a topic skill needs the common steps, or someone wants to read the public eSignal BG totals.
+description: Help someone report a problem in Bulgaria, choose a public authority, prepare a Bulgarian draft, check the evidence and file once after final approval. Use when the office is unclear, a topic skill needs the common steps, or someone wants to read the public eSignal.bg totals.
 ---
 
 # Report a problem in Bulgaria
 
 Reply in the user's language. Draft in Bulgarian unless the office and sender agree on another language. A request to find an office or write a draft ends there. This is independent help. Never claim to be an authority or promise a result.
 
-Check the scope before using any eSignal BG tool. The reporting guides cover incidents in Bulgaria. For another country or an unrelated service such as a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call. Use `unsure` only for a Bulgarian problem with no clear office. If the country is unclear, ask where the incident happened first.
+Check the scope before using any eSignal.bg tool. The reporting guides cover incidents in Bulgaria. For another country or an unrelated service such as a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call. Use `unsure` only for a Bulgarian problem with no clear office. If the country is unclear, ask where the incident happened first.
 
 If the user is unsure whether a report went through, pause all filing and check the existing receipt. Do not start a new report or count it.
 

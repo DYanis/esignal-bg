@@ -87,7 +87,7 @@ def preview_pdf(report, evidence, case_id, font_path):
     canvas = Canvas(buffer, pagesize=A4)
     canvas.setTitle("Private draft")
     canvas.setAuthor("")
-    canvas.setCreator("eSignal BG")
+    canvas.setCreator("eSignal.bg")
     width, height = A4
     margin = 48
     teal = "#00665E"

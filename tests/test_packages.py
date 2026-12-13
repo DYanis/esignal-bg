@@ -38,6 +38,8 @@ class Packages(unittest.TestCase):
                 self.assertEqual(other[field], manifest[field], field)
             self.assertNotIn("apps", other)
         self.assertEqual(codex["interface"], openai["interface"])
+        self.assertEqual(openai["interface"]["displayName"], "eSignal.bg")
+        self.assertEqual(claude["displayName"], openai["interface"]["displayName"])
         self.assertEqual(claude["privacyPolicyUrl"], openai["interface"]["privacyPolicyURL"])
         for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
             market = read(path, ROOT)
@@ -46,7 +48,10 @@ class Packages(unittest.TestCase):
             self.assertEqual(item["name"], manifest["name"])
             source = item["source"]
             if isinstance(source, dict):
+                self.assertEqual(market["interface"]["displayName"], openai["interface"]["displayName"])
                 source = source["path"]
+            else:
+                self.assertEqual(item["version"], manifest["version"])
             self.assertEqual(source, "./plugins/esignal-bg")
         servers = read("mcp.json")["mcpServers"]
         self.assertEqual(list(servers), [manifest["name"]])

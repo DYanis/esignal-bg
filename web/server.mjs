@@ -125,7 +125,7 @@ function route(req, res, services) {
   }
   const localized = path.match(/^\/(bg|en)\/(.*)$/)
   if (path !== '/' && (!localized || !pages.includes(localized[2]))) {
-    return send(res, 404, '<!doctype html><html lang="en"><title>eSignal BG</title><p>Page not found. <a href="/">eSignal BG</a></p></html>', 'text/html; charset=utf-8')
+    return send(res, 404, '<!doctype html><html lang="en"><title>eSignal.bg</title><p>Page not found. <a href="/">eSignal.bg</a></p></html>', 'text/html; charset=utf-8')
   }
   const language = localized?.[1] || homeLanguage(req.headers, countries)
   const page = localized?.[2] || ''
@@ -172,7 +172,7 @@ if (import.meta.main) {
     challenge: process.env.OPENAI_APPS_CHALLENGE,
     listings: { chatgpt: process.env.CHATGPT_PLUGIN_URL, claude: process.env.CLAUDE_PLUGIN_URL }
   })
-  app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal BG is listening'))
+  app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal.bg is listening'))
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => app.close(() => statistics.close()))
   }

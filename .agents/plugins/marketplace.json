@@ -1,7 +1,7 @@
 {
   "name": "esignal",
   "interface": {
-    "displayName": "eSignal BG"
+    "displayName": "eSignal.bg"
   },
   "plugins": [
     {

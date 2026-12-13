@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Help with a non-urgent report in Bulgaria, identify the office, prepare a Bulgarian draft and review a possible filing. Covers unclear topics and questions about voluntary eSignal BG totals.
+description: Help with a non-urgent report in Bulgaria, identify the office, prepare a Bulgarian draft and review a possible filing. Covers unclear topics and questions about voluntary eSignal.bg totals.
 ---
 
 # Report a problem in Bulgaria
@@ -11,7 +11,7 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 
 - If someone needs urgent help, direct them to call [112](https://www.mvr.bg/112/) from safety and stop. Never encourage filming while driving or confronting anyone.
 - If the user may already have sent the report, pause filing and use [follow-up](../report-follow-up/SKILL.md). Never repeat an uncertain attempt.
-- Check the country of the incident. Ask if unclear. For other countries, permits, renewals and appeals, explain the scope and point to the appropriate local service without using an eSignal BG tool.
+- Check the country of the incident. Ask if unclear. For other countries, permits, renewals and appeals, explain the scope and point to the appropriate local service without using an eSignal.bg tool.
 - For public totals alone, use `get_report_statistics` without arguments if available. Give both figures, including zero. Explain that sharing is voluntary and counts are unverified. Never add a count or infer a private case status.
 
 ## Find the right office
@@ -37,7 +37,7 @@ Read the matching topic. Its filing limits apply in addition to the following ru
 
 An anonymous competition tip gets private guidance only. Stop before any account, agent, data collection, tool call, draft storage, filing, tracking or public count. Direct the sender to use the official channel privately.
 
-For other reports, if the connector is available, `get_reporting_guide` takes only the topic code and `language` (`bg` or `en`). Use `unsure` for an unclear Bulgarian problem. Without the connector, use the bundled official links. Never send incident details, contacts, locations or files to eSignal BG. For another topic, verify the responsible office directly. Do not force a match.
+For other reports, if the connector is available, `get_reporting_guide` takes only the topic code and `language` (`bg` or `en`). Use `unsure` for an unclear Bulgarian problem. Without the connector, use the bundled official links. Never send incident details, contacts, locations or files to eSignal.bg. For another topic, verify the responsible office directly. Do not force a match.
 
 ## Check facts and evidence
 
