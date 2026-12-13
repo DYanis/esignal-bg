@@ -8,6 +8,11 @@ const readOnly = {
   readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false
 }
 
+// Claude reads the annotation. Other clients use the tool's top-level title.
+function toolLabels(title, hints) {
+  return { title, annotations: { ...hints, title } }
+}
+
 function result(data) {
   return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data }
 }
@@ -18,38 +23,35 @@ function failure(text) {
 
 function createServer({ statistics, allowCount, publicURL }) {
   const server = new McpServer({ name: 'esignal-bg', version: '1.0.0' }, {
-    instructions: 'Use only topic codes and languages to get Bulgarian filing guidance. Never send names, evidence, addresses, contact details, reports or case numbers to this service. It cannot file a report or check a private case.'
+    instructions: 'Public guidance for reporting problems in Bulgaria and optional community counts. Inputs are limited to topic and language codes or a count outcome with explicit consent. No personal data, reports, evidence or case numbers are accepted. This service cannot file a report or look up a private case.'
   })
 
   server.registerTool('get_reporting_guide', {
-    title: 'Find the right Bulgarian authority',
-    description: 'Only for reports of incidents in Bulgaria. Skip permits, renewals, appeals, emergencies and issues in other countries. Get official links and a checklist. Use unsure only for an unclear Bulgarian report. Recheck the office and current form before filing. No personal data.',
+    ...toolLabels('Find the right Bulgarian authority', readOnly),
+    description: 'Returns official links and a checklist for reporting a non-urgent incident in Bulgaria. The unsure topic covers reports without a clear office. Permits, renewals, appeals, emergencies and incidents abroad are outside its scope. The office and current form may change.',
     inputSchema: z.strictObject({
       topic: z.enum(Object.keys(topics)),
       language: z.enum(['bg', 'en'])
-    }),
-    annotations: readOnly
+    })
   }, ({ topic, language }) => result({
     topic, ...topics[topic][language], guide: publicURL + '/' + language + '/guide/' + topic
   }))
 
   server.registerTool('get_report_statistics', {
-    title: 'Read community totals',
-    description: 'Read the voluntary public totals for submissions and receipts. Always explain that the totals are voluntary and unverified, even when zero. This cannot look up a case.',
-    inputSchema: z.strictObject({}),
-    annotations: readOnly
+    ...toolLabels('Read community totals', readOnly),
+    description: 'Returns both public totals for reports and receipts, including zero. Counts are voluntary and unverified. No individual case information is available.',
+    inputSchema: z.strictObject({})
   }, () => result(statistics.read()))
 
   server.registerTool('share_report_count', {
-    title: 'Add to the public totals',
-    description: 'Add one voluntary count only after the user separately chooses to share this outcome. Never use for a draft, test, unknown delivery, anonymous tip or a repeat. Use submitted_with_receipt for both at once. Use receipt_for_previous only for a later receipt of an already counted submission. Do not retry after an unclear result. Cannot be undone.',
-    inputSchema: z.strictObject({
-      outcome: z.enum(outcomes),
-      consent: z.literal(true).describe('The user explicitly chose to share one count for this outcome.')
-    }),
-    annotations: {
+    ...toolLabels('Add to the public totals', {
       readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true
-    }
+    }),
+    description: 'Adds one irreversible contribution to voluntary public totals with separate user consent for a confirmed outcome. Drafts, tests, anonymous tips, uncertain deliveries and repeats are ineligible. A retry can double count.',
+    inputSchema: z.strictObject({
+      outcome: z.enum(outcomes).describe('submitted adds a report without a receipt. submitted_with_receipt adds both. receipt_for_previous adds only a later receipt for a report already counted without one.'),
+      consent: z.literal(true).describe('The user explicitly chose to share one count for this outcome.')
+    })
   }, ({ outcome, consent }) => {
     if (!allowCount()) return failure('The count limit has been reached. No change was made.')
     const updated = statistics.count(outcome, consent)

@@ -184,6 +184,10 @@ test('an MCP client can read all guides and share only an explicit count', async
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
   assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])
+  for (const { title, annotations } of tools) {
+    assert.ok(title?.trim())
+    assert.equal(annotations.title, title)
+  }
   const call = (name, args) => client.callTool({ name, arguments: args })
   for (const topic of Object.keys(topics)) {
     for (const language of ['bg', 'en']) {
