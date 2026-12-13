@@ -1,0 +1,372 @@
+"""Offline tests. All records and PDF files use a new temporary home."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+from pypdf import PdfReader
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/esignal-bg/skills/report-bulgaria/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import local
+from private_files import Rejected, protect, write_private
+sys.path.pop(0)
+
+
+class LocalFiles(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve()
+        self.enterContext(patch.dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home)))
+        self.assertEqual(self.home, Path.home())
+        self.folder = self.home / ".esignal-bg"
+        self.file = self.home / "test.txt"
+        self.file.write_bytes(b"draft")
+        self.report = {
+            "topic": "parking", "lang": "bg", "recipient": "Тестова служба",
+            "url": "https://example.invalid/form", "channel": "form", "account": "Demo",
+            "fields": {"message": "Тестов сигнал <пример>", "email": "sender@example.invalid"},
+            "attachments": [str(self.file)],
+        }
+
+    def run_cli(self, value, *args):
+        data = value if isinstance(value, bytes) else json.dumps(value).encode()
+        proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / "local.py"), *args],
+                              input=data, capture_output=True, timeout=30)
+        self.assertEqual(proc.stderr, b"")
+        result = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, int("error" in result))
+        return result
+
+    def call(self, op, **args):
+        return local.execute(dict(op=op, **args))
+
+    def preview(self, saved=True, view="pdf"):
+        self.draft = self.call("preview", report=self.report, save_case=saved, view=view)
+        self.key = self.draft["case_id"]
+        self.pdf = Path(self.draft["pdf"]) if "pdf" in self.draft else None
+        digest = self.draft["digest"]
+        self.claim = dict(op="claim", case_id=self.key, report=self.report,
+                          digest=digest, approval=self.draft.get("approval_text", ""))
+
+    def stored(self):
+        data = (self.folder / "records").read_bytes()
+        if os.name == "nt":
+            self.assertNotIn(b'"cases"', data)
+        else:
+            self.assertEqual(self.folder.stat().st_mode & 0o777, 0o700)
+            for path in self.folder.iterdir():
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        return json.loads(protect(data, decrypt=True))
+
+    def test_preview_text_and_minimal_history(self):
+        self.preview()
+        text = PdfReader(self.pdf).pages[0].extract_text()
+        for value in ("Не е подадено", "Паркиране", "Тестова служба", "Demo", "test.txt",
+                      self.report["url"], *self.report["fields"].values(),
+                      hashlib.sha256(self.file.read_bytes()).hexdigest()):
+            self.assertIn(value, text)
+        self.assertNotIn(str(self.home), text)
+        state = self.stored()
+        self.assertFalse(state["profile"])
+        saved = json.dumps(state, ensure_ascii=False)
+        for value in ("sender@example.invalid", "Тестов сигнал", "Demo", "test.txt"):
+            self.assertNotIn(value, saved)
+
+    def test_long_english_preview(self):
+        self.report.update(channel="email", to="office@example.invalid", lang="en")
+        self.report["fields"].update(subject="Draft", message="Wide " * 2000 + "W" * 250 + "End.")
+        self.preview()
+        pages = PdfReader(self.pdf).pages
+        self.assertGreater(len(pages), 1)
+        self.assertIn("office@example.invalid", pages[0].extract_text())
+        self.assertIn("End.", pages[-1].extract_text())
+        for i, page in enumerate(pages, start=1):
+            self.assertIn(f"Page {i}", page.extract_text())
+            self.assertIn("Not submitted", page.extract_text())
+        self.report["to"] = "elsewhere@example.invalid"
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(self.claim)
+
+    def test_claim_binds_exact_report_and_evidence(self):
+        self.preview()
+        self.assertRegex(self.draft["approval_text"], r"^ИЗПРАТИ [0-9A-F]{10}$")
+        for key, value in (("approval", "yes"), ("digest", "0" * 64)):
+            with self.assertRaisesRegex(Rejected, "approval_mismatch"):
+                local.execute(self.claim | {key: value})
+        for key, other in (("url", "https://example.invalid/other"), ("recipient", "Other"),
+                           ("fields", {"message": "Changed"}), ("account", "Second"),
+                           ("topic", "food"), ("lang", "en"), ("attachments", [])):
+            with self.subTest(key=key), self.assertRaisesRegex(Rejected, "preview_changed"):
+                local.execute(self.claim | {"report": self.report | {key: other}})
+        self.file.write_bytes(b"other")
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(self.claim)
+        self.file.write_bytes(b"draft")
+        self.pdf.write_bytes(b"changed")
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(self.claim)
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            self.call("handoff", case_id=self.key)
+
+    def test_on_site_review_binds_the_same_inputs_without_a_pdf(self):
+        self.report["lang"] = "en"
+        with patch("local.preview_pdf", side_effect=AssertionError):
+            self.preview(view="form")
+        self.assertRegex(self.draft["approval_text"], r"^SEND [0-9A-F]{10}$")
+        self.assertNotIn("pdf", self.draft)
+        first = self.claim["approval"]
+        self.preview(view="form")
+        with self.assertRaisesRegex(Rejected, "approval_mismatch"):
+            local.execute(self.claim | {"approval": first})
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(self.claim | {"report": self.report | {"account": "Other"}})
+        self.assertEqual(local.execute(self.claim)["status"], "pending")
+        self.report["channel"] = "manual"
+        with self.assertRaises(Rejected):
+            self.preview(view="form")
+
+    def test_on_site_review_expires_and_temporary_records_clear(self):
+        self.preview(saved=False, view="form")
+        with patch.object(local, "now", return_value=local.now() + timedelta(minutes=16)):
+            self.call("list")
+            self.assertNotIn(self.key, self.stored()["cases"])
+            with self.assertRaises(Rejected):
+                local.execute(self.claim)
+
+    def test_simultaneous_claims_and_duplicate_preview(self):
+        self.preview()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            result = list(pool.map(self.run_cli, [self.claim, self.claim]))
+        self.assertCountEqual(result, [{"status": "pending", "case_id": self.key},
+                                       {"error": "preview_unavailable"}])
+        self.assertEqual(self.run_cli(self.claim), {"error": "preview_unavailable"})
+        self.call("update", case_id=self.key, status="uncertain", source="user")
+        self.report.update(lang="en")
+        self.preview()
+        with self.assertRaisesRegex(Rejected, "check_existing_case"):
+            local.execute(self.claim)
+
+    def test_expiry_temporary_draft_and_saved_history(self):
+        self.preview(False)
+        temp_key, temp_pdf = self.key, self.pdf
+        self.assertFalse(self.call("list")["cases"])
+        self.assertNotIn("recipient", self.stored()["cases"][temp_key])
+        self.preview()
+        future = local.now() + timedelta(minutes=15)
+        with patch.object(local, "now", return_value=future):
+            with self.assertRaises(Rejected):
+                local.execute(self.claim)
+            self.assertEqual(self.call("show", case_id=self.key)["status"], "expired")
+            self.assertNotIn(temp_key, self.stored()["cases"])
+            self.assertFalse(temp_pdf.exists())
+            self.assertFalse(self.pdf.exists())
+
+    def test_expired_temporary_case_can_be_deleted_directly(self):
+        self.preview(False)
+        with patch.object(local, "now", return_value=local.now() + timedelta(minutes=16)):
+            self.call("delete_case", case_id=self.key, confirm=True)
+            self.assertFalse(self.pdf.exists())
+            self.assertNotIn(self.key, self.stored()["cases"])
+
+    def test_temporary_claim_does_not_create_history(self):
+        self.preview(False)
+        self.assertEqual(local.execute(self.claim)["status"], "pending")
+        self.assertFalse(self.call("list")["cases"])
+        self.assertNotIn("history", self.call("show", case_id=self.key))
+        with self.assertRaises(Rejected):
+            self.call("update", case_id=self.key, source="portal", status="sent")
+        with self.assertRaises(Rejected):
+            local.execute(self.claim)
+
+    def test_unreadable_state_blocks_filing_and_is_not_replaced(self):
+        self.preview()
+        path = self.folder / "records"
+        path.write_bytes(b"invalid")
+        result = self.run_cli(self.claim)
+        self.assertEqual(set(result), {"error"})
+        self.assertEqual(path.read_bytes(), b"invalid")
+
+    def test_private_font_path_must_be_local(self):
+        for font in ("relative.ttf", "https://example.invalid/font.ttf"):
+            with self.assertRaises(Rejected):
+                self.call("preview", report=self.report, save_case=False, font=font)
+
+    def test_failed_record_write_does_not_leave_a_pdf(self):
+        self.call("list")
+        original = (self.folder / "records").read_bytes()
+
+        def fail_records(path, data):
+            if path.name == "records":
+                raise OSError("Test record error")
+            return write_private(path, data)
+
+        with patch("private_files.write_private", side_effect=fail_records):
+            with self.assertRaises(OSError):
+                self.preview(False)
+        self.assertEqual((self.folder / "records").read_bytes(), original)
+        self.assertFalse(list(self.folder.glob("*.pdf")))
+
+    def test_refuse_a_home_in_a_checkout(self):
+        (self.home / ".git").mkdir()
+        with self.assertRaisesRegex(Rejected, "unsafe_path"):
+            self.preview(False)
+        self.assertFalse(self.folder.exists())
+
+    def test_manual_handoff_and_references(self):
+        self.report.update(topic="tax")
+        with self.assertRaisesRegex(Rejected, "manual_only"):
+            self.preview()
+        self.report.update(channel="manual")
+        self.preview()
+        self.assertNotIn("approval_text", self.draft)
+        with self.assertRaisesRegex(Rejected, "manual_only"):
+            local.execute(self.claim)
+        self.call("handoff", case_id=self.key)
+        with self.assertRaises(Rejected):
+            self.call("handoff", case_id=self.key)
+        args = {"case_id": self.key, "source": "paper"}
+        self.call("update", **args, status="sent")
+        self.call("update", **args, status="confirmed", receipt="DEMO-1")
+        with self.assertRaises(Rejected):
+            self.call("update", **args, status="registered")
+        self.call("update", **args, status="registered", registration="TEST-2/3")
+        self.call("update", **args, status="registered", registration="TEST-2/4")
+        with self.assertRaises(Rejected):
+            self.call("update", **args, status="sent")
+        self.call("update", **args, status="closed")
+        case = self.call("show", case_id=self.key)
+        self.assertEqual(case["registration"], "TEST-2/4")
+        self.assertEqual(case["receipt"], "DEMO-1")
+        self.assertEqual([x["status"] for x in case["history"]],
+                         ["preview", "handoff", "sent", "confirmed", "registered",
+                          "registered", "closed"])
+        self.assertNotIn("receipt", self.call("list")["cases"][0])
+
+    def test_profile_consent_whitelist_and_delete(self):
+        fields = {"full_name": "Example Person", "email": "example@example.invalid",
+                  "phone": "+359 000 000 000", "postal_address": "Sample Street"}
+        with self.assertRaises(Rejected):
+            self.call("save_profile", fields=fields, consent=1)
+        for key in ("password", "captcha", "token", "national_id", "medical_records"):
+            with self.assertRaises(Rejected):
+                self.call("save_profile", fields=fields | {key: "x"}, consent=True)
+        self.call("save_profile", fields=fields, consent=True)
+        self.assertEqual(self.stored()["profile"], fields)
+        with self.assertRaises(Rejected):
+            self.call("read_profile", fields=["full_name"], consent=False)
+        self.assertEqual(self.call("read_profile", fields=["email"], consent=True),
+                         {"fields": {"email": fields["email"]}})
+        self.preview()
+        self.assertNotIn(fields["full_name"], PdfReader(self.pdf).pages[0].extract_text())
+        self.call("delete_profile", confirm=True)
+        self.assertEqual(self.stored()["profile"], {})
+        self.assertTrue(self.pdf.exists())
+
+    def test_autofill_needs_a_prior_choice_for_each_field(self):
+        fields = {"email": "sender@example.invalid", "full_name": "Example Person"}
+        self.assertEqual(self.call("profile_status"), {"saved_fields": [], "auto_fill": []})
+        with self.assertRaises(Rejected):
+            self.call("save_profile", fields=fields, auto_fill=["phone"], consent=True)
+        self.call("save_profile", fields=fields, auto_fill=["email"], consent=True)
+        self.assertEqual(self.call("profile_status"),
+                         {"saved_fields": ["email", "full_name"], "auto_fill": ["email"]})
+        self.assertEqual(self.call("reuse_profile", fields=["email"]),
+                         {"fields": {"email": fields["email"]}})
+        with self.assertRaisesRegex(Rejected, "permission_required"):
+            self.call("reuse_profile", fields=["email", "full_name"])
+        self.call("save_profile", fields=fields, consent=True)
+        with self.assertRaisesRegex(Rejected, "permission_required"):
+            self.call("reuse_profile", fields=["email"])
+        self.call("delete_profile", confirm=True)
+        self.assertEqual(self.call("profile_status")["auto_fill"], [])
+
+    def test_private_calendar_and_deletion(self):
+        self.preview()
+        start = local.now() + timedelta(days=1)
+        end = start + timedelta(days=28)
+        schedule = dict(case_id=self.key, interval_days=7, consent=True,
+                        start=start.strftime(local.UTC), end=end.strftime(local.UTC))
+        with self.assertRaises(Rejected):
+            self.call("reminder", **schedule)
+        local.execute(self.claim)
+        self.call("update", case_id=self.key, status="registered",
+                  source="portal", registration="DEMO-123")
+        for edit in ({"consent": False}, {"interval_days": True}, {"interval_days": 0},
+                     {"end": local.now().strftime(local.UTC)}):
+            with self.assertRaises(Rejected):
+                self.call("reminder", **(schedule | edit))
+        result = self.call("reminder", **schedule)
+        self.assertFalse(result["automatic_checks"])
+        path = Path(result["ics"])
+        data = path.read_bytes().decode("ascii")
+        self.assertIn(f"DTSTART:{start:%Y%m%dT%H%M%SZ}\r\n", data)
+        self.assertIn(f"INTERVAL=7;UNTIL={end:%Y%m%dT%H%M%SZ}\r\n", data)
+        self.assertIn(result["identifier"], data)
+        for item in ("example.invalid", "DEMO-123", "parking", self.key, "sender", "eSignal"):
+            self.assertNotIn(item, data)
+        self.call("update", case_id=self.key, status="closed", source="portal")
+        with self.assertRaises(Rejected):
+            self.call("reminder", **schedule)
+        with self.assertRaises(Rejected):
+            self.call("delete_case", case_id=self.key, confirm=False)
+        self.call("delete_case", case_id=self.key, confirm=True)
+        self.assertFalse(self.pdf.exists() or path.exists() or self.call("list")["cases"])
+        self.assertEqual(self.file.read_bytes(), b"draft")
+
+    def test_invalid_requests_do_not_echo_data(self):
+        for raw in (b'{"op":"list","op":"list"}', b'{"bad":"example@example.invalid"',
+                    b'x' * 262145, b"\xff", b'{"op":"show","case_id":"../sample"}'):
+            result = self.run_cli(raw)
+            self.assertEqual(set(result), {"error"})
+            self.assertNotIn("example", result["error"])
+        self.assertEqual(self.run_cli({"op": "list"}, "extra"), {"error": "invalid_request"})
+
+    def test_reject_unsafe_input(self):
+        for edit in ({"url": "http://example.invalid"}, {"url": "https://user@example.invalid"},
+                     {"url": "https://example.invalid/?tab=1"}, {"channel": "auto"},
+                     {"fields": {"message": "x", "national_id": "x"}},
+                     {"fields": {"message": "x", "email": "x@example.invalid\nX: test"}},
+                     {"attachments": ["../test.txt"]}, {"attachments": ["https://example.invalid"]},
+                     {"attachments": [str(self.home)]}, {"attachments": [str(self.file)] * 11},
+                     {"recipient": "Test\u202eX"}, {"account": ""}):
+            with self.subTest(edit=edit), self.assertRaises(Rejected):
+                self.call("preview", report=self.report | edit, save_case=False)
+        self.assertFalse(list(self.folder.glob("*.pdf")))
+
+    def test_linked_files_fail_closed(self):
+        alias = self.home / "copy.txt"
+        os.link(self.file, alias)
+        with self.assertRaisesRegex(Rejected, "unsafe_path"):
+            self.preview()
+        alias.unlink()
+        self.preview()
+        self.pdf.unlink()
+        os.link(self.file, self.pdf)
+        with self.assertRaisesRegex(Rejected, "unsafe_path"):
+            self.call("delete_case", case_id=self.key, confirm=True)
+        self.assertEqual(self.file.read_bytes(), b"draft")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permissions and symlinks")
+    def test_reject_symlink_and_public_directory(self):
+        self.folder.symlink_to(self.home, target_is_directory=True)
+        with self.assertRaises(Rejected):
+            self.preview()
+        self.folder.unlink()
+        self.folder.mkdir()
+        self.folder.chmod(0o755)
+        with self.assertRaises(Rejected):
+            self.preview()
+
+
+if __name__ == "__main__":
+    unittest.main()

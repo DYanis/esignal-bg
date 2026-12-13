@@ -1,0 +1,361 @@
+"""Offline drafts, one-use approval checks and optional local history."""
+
+import hashlib
+import json
+import os
+import re
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from private_files import Rejected, check_file, encode, locked_store, remove_private, require
+from report_pdf import FIELDS, TOPICS, preview_pdf
+
+
+CONTACTS = {"full_name", "email", "phone", "postal_address"}
+DNS = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
+UTC = "%Y-%m-%dT%H:%M:%SZ"
+OPS = {
+    "preview": ("report save_case", "font view"),
+    "claim": ("case_id report digest approval", ""),
+    "handoff": ("case_id", ""),
+    "list": ("", ""),
+    "show": ("case_id", ""),
+    "update": ("case_id status source", "receipt registration"),
+    "delete_case": ("case_id confirm", ""),
+    "save_profile": ("fields consent", "auto_fill"),
+    "read_profile": ("fields consent", ""),
+    "reuse_profile": ("fields", ""),
+    "profile_status": ("", ""),
+    "delete_profile": ("confirm", ""),
+    "reminder": ("case_id start end interval_days consent", ""),
+}
+OUTCOMES = {"uncertain", "sent", "confirmed", "registered", "closed"}
+NEXT = {
+    "pending": OUTCOMES,
+    "handoff": OUTCOMES,
+    "uncertain": OUTCOMES - {"uncertain"},
+    "sent": {"confirmed", "registered", "closed"},
+    "confirmed": {"registered", "closed"},
+    "registered": {"closed"},
+}
+
+
+def now():
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def schema(data, required, optional=""):
+    require(isinstance(data, dict))
+    keys = set(required.split())
+    require(keys <= data.keys() <= keys.union(optional.split()))
+
+
+def text(value, limit, multiline=False):
+    require(isinstance(value, str) and 0 < len(value) <= limit and value.strip())
+    require(all(c.isprintable() or (multiline and c == "\n") for c in value))
+    return value
+
+
+def email(value):
+    require(re.fullmatch(r"[a-zA-Z0-9_+%-]+(?:\.[a-zA-Z0-9_+%-]+)*@" + DNS, text(value, 254)))
+
+
+def official_page(value):
+    address = urlsplit(text(value, 1024))
+    require(value.startswith("https://") and re.fullmatch(DNS, address.netloc)
+            and not any(c.isspace() or c in "\\#" for c in value)
+            and address.query in ("", "tab=0"), "invalid_url")
+
+
+def validate_fields(fields, profile=False):
+    allowed = CONTACTS if profile else FIELDS.keys()
+    require(isinstance(fields, dict) and fields and fields.keys() <= allowed)
+    require(profile or "message" in fields)
+    for name, value in fields.items():
+        long = name in ("message", "request")
+        text(value, 24000 if long else 500, long)
+        if name == "email":
+            email(value)
+        elif name == "phone":
+            require(re.fullmatch(r"\+?[0-9 ()-]{6,30}", value)
+                    and 6 <= sum(c.isdigit() for c in value) <= 15)
+        elif name == "full_name":
+            require(len(value) <= 120 and any(c.isalpha() for c in value)
+                    and all(c.isalpha() or c in " .'-’" for c in value))
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def validate_report(report, folder):
+    schema(report, "topic lang recipient channel url fields attachments", "to account")
+    require(report["topic"] in TOPICS and report["lang"] in ("bg", "en"))
+    channel = report["channel"]
+    require(channel in ("form", "email", "manual"))
+    require(report["topic"] != "tax" or channel == "manual", "manual_only")
+    text(report["recipient"], 160)
+    if "account" in report:
+        text(report["account"], 80)
+    official_page(report["url"])
+    validate_fields(report["fields"])
+    require((channel == "email") == ("to" in report))
+    if channel == "email":
+        email(report["to"])
+        require("subject" in report["fields"])
+
+    paths = report["attachments"]
+    require(isinstance(paths, list) and len(paths) <= 10)
+    evidence = []
+    total = 0
+    for value in paths:
+        path = Path(text(value, 2048))
+        require(folder not in path.parents and path.name.strip(), "unsafe_path")
+        info = check_file(path)
+        total += info.st_size
+        require(info.st_size and total <= 512 * 1024 * 1024, "invalid_size")
+        with path.open("rb") as stream:
+            require(os.path.samestat(info, os.fstat(stream.fileno())), "changed_evidence")
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        after = check_file(path)
+        require(os.path.samestat(info, after) and info.st_mtime_ns == after.st_mtime_ns
+                and info.st_size == after.st_size, "changed_evidence")
+        evidence.append({"name": path.name, "size": info.st_size, "sha256": digest})
+    return evidence
+
+
+def fingerprint(report, evidence):
+    # A new language, filename or recipient label must not enable an accidental retry.
+    target = report.get("to", report["url"])
+    files = sorted(item["sha256"] for item in evidence)
+    return sha256(encode([target, report.get("account"), report["fields"], files]))
+
+
+def approval_digest(case, report, evidence):
+    return sha256(encode([case["case_id"], case["expires_at"], case["saved"],
+                          report, evidence, case["view"], case.get("pdf_hash")]))
+
+
+def approval_text(case):
+    word = "ИЗПРАТИ" if case["lang"] == "bg" else "SEND"
+    return word + " " + case["digest"][:10].upper()
+
+
+def change(case, status, source):
+    case["status"] = status
+    case["updated_at"] = now().strftime(UTC)
+    if case["saved"]:
+        case["history"].append({"at": case["updated_at"], "status": status, "source": source})
+
+
+def preview(request, folder, cases, exports):
+    saved = request["save_case"]
+    require(type(saved) is bool)
+    if "font" in request:
+        text(request["font"], 2048)
+    report = request["report"]
+    evidence = validate_report(report, folder)
+    view = request.get("view", "pdf")
+    require(view in ("pdf", "form"))
+    if view == "form":
+        require(report["channel"] == "form" and "font" not in request)
+    case_id = uuid.uuid4().hex
+    created = now()
+    case = {
+        "case_id": case_id, "saved": saved, "channel": report["channel"],
+        "view": view, "lang": report["lang"],
+        "created_at": created.strftime(UTC),
+        "expires_at": (created + timedelta(minutes=15)).strftime(UTC),
+        "fingerprint": fingerprint(report, evidence),
+    }
+    result = {"case_id": case_id, "expires_at": case["expires_at"], "status": "preview"}
+    if view == "pdf":
+        pdf = preview_pdf(report, evidence, case_id, request.get("font"))
+        path = folder / f"{case_id}.pdf"
+        exports[path] = pdf
+        case["pdf_hash"] = sha256(pdf)
+        result["pdf"] = str(path)
+    if saved:
+        case.update(topic=report["topic"], recipient=report["recipient"],
+                    url=report["url"], history=[])
+    change(case, "preview", "local")
+    case["digest"] = approval_digest(case, report, evidence)
+    cases[case_id] = case
+    result["digest"] = case["digest"]
+    if report["channel"] != "manual":
+        result["approval_text"] = approval_text(case)
+    return result
+
+
+def use_preview(request, folder, cases, case):
+    require(case["status"] == "preview", "preview_unavailable")
+    case_id = case["case_id"]
+    if case["view"] == "pdf":
+        path = folder / f"{case_id}.pdf"
+        require(check_file(path, private=True).st_size <= 16 * 1024 * 1024, "invalid_size")
+        require(sha256(path.read_bytes()) == case["pdf_hash"], "preview_changed")
+    status = "handoff"
+    if request["op"] == "claim":
+        require(case["channel"] != "manual", "manual_only")
+        digest = case["digest"]
+        require(request["digest"] == digest and request["approval"] == approval_text(case),
+                "approval_mismatch")
+        report = request["report"]
+        evidence = validate_report(report, folder)
+        require(approval_digest(case, report, evidence) == digest, "preview_changed")
+        status = "pending"
+    require(case["created_at"] <= now().strftime(UTC) < case["expires_at"], "expired")
+    require(not any(other["fingerprint"] == case["fingerprint"]
+                    and other["status"] not in ("preview", "expired") for other in cases.values()),
+            "check_existing_case")
+    change(case, status, "local")
+    return {"case_id": case_id, "status": status}
+
+
+def update(request, case):
+    status = request["status"]
+    source = request["source"]
+    require(source in ("user", "portal", "email", "phone", "paper"))
+    require(case["saved"] and case["status"] in NEXT, "update_unavailable")
+    refs = {key: request[key] for key in ("registration", "receipt") if key in request}
+    require(status in NEXT[case["status"]] or (status == case["status"] and
+            any(case.get(key) != value for key, value in refs.items())), "invalid_transition")
+    for value in refs.values():
+        require(re.fullmatch(r"[\w№][\w№ ./()-]*", text(value, 80)))
+    require(status != "registered" or "registration" in refs or "registration" in case)
+    require("registration" not in refs or status in ("registered", "closed"))
+    case.update(refs)
+    change(case, status, source)
+    return {"case_id": case["case_id"], "status": status}
+
+
+def reminder(request, folder, case, exports):
+    require(case["saved"] and case["status"] in NEXT, "reminder_unavailable")
+    start, end = [datetime.strptime(request[k], UTC).replace(tzinfo=timezone.utc)
+                  for k in ("start", "end")]
+    require(start.strftime(UTC) == request["start"] and end.strftime(UTC) == request["end"])
+    days = request["interval_days"]
+    require(now() < start <= end and type(days) is int and 1 <= days <= 365)
+    identifier = sha256(case["case_id"].encode())[:16]
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Offline Reminder//Calendar 1.0//EN",
+        "BEGIN:VEVENT", f"UID:{identifier}@local.invalid", f"DTSTAMP:{now():%Y%m%dT%H%M%SZ}",
+        f"DTSTART:{start:%Y%m%dT%H%M%SZ}", "DURATION:PT10M",
+        f"RRULE:FREQ=DAILY;INTERVAL={days};UNTIL={end:%Y%m%dT%H%M%SZ}",
+        f"SUMMARY:Check for an update {identifier}", "CLASS:PRIVATE",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", "DESCRIPTION:Check for an update",
+        "END:VALARM", "END:VEVENT", "END:VCALENDAR", "",
+    ]
+    path = folder / f"{case['case_id']}.ics"
+    exports[path] = "\r\n".join(lines).encode("ascii")
+    return {"ics": str(path), "identifier": identifier, "automatic_checks": False}
+
+
+def handle_profile(request, state):
+    op = request["op"]
+    if op == "delete_profile":
+        state["profile"] = {}
+        return {"deleted": True}
+    profile = state["profile"]
+    automatic = profile.get("auto_fill", [])
+    if op == "profile_status":
+        return {"saved_fields": sorted(CONTACTS.intersection(profile)), "auto_fill": automatic}
+    fields = request["fields"]
+    if op == "save_profile":
+        validate_fields(fields, profile=True)
+        automatic = request.get("auto_fill", [])
+        require(isinstance(automatic, list) and set(automatic) <= fields.keys()
+                and len(set(automatic)) == len(automatic))
+        state["profile"] = dict(fields)
+        if automatic:
+            state["profile"]["auto_fill"] = automatic
+        return {"saved_fields": sorted(fields), "auto_fill": automatic}
+    require(isinstance(fields, list) and fields and set(fields) <= CONTACTS
+            and set(fields) <= profile.keys(), "field_unavailable")
+    if op == "reuse_profile":
+        require(set(fields) <= set(automatic), "permission_required")
+    return {"fields": {key: profile[key] for key in fields}}
+
+
+def dispatch(request, folder, state, exports):
+    op = request["op"]
+    cases = state["cases"]
+    current = now().strftime(UTC)
+    for key, case in list(cases.items()):
+        require(re.fullmatch("[0-9a-f]{32}", key) and key == case["case_id"], "invalid_store")
+        if op == "delete_case" and request["case_id"] == key:
+            continue
+        if "digest" in case and current >= case["expires_at"]:
+            if "pdf_hash" in case:
+                remove_private(folder / f"{key}.pdf")
+                del case["pdf_hash"]
+            del case["digest"]
+            if not case["saved"]:
+                del cases[key]
+            elif case["status"] == "preview":
+                change(case, "expired", "local")
+    if op.endswith("_profile") or op == "profile_status":
+        return handle_profile(request, state)
+    if op == "preview":
+        return preview(request, folder, cases, exports)
+    if op == "list":
+        summary = ("case_id", "topic", "recipient", "status", "updated_at")
+        saved = [c for c in cases.values() if c["saved"]]
+        saved.sort(key=lambda c: c["updated_at"], reverse=True)
+        return {"cases": [{k: c[k] for k in summary} for c in saved]}
+    key = request["case_id"]
+    require(key in cases, "case_unavailable")
+    case = cases[key]
+    if op in ("claim", "handoff"):
+        return use_preview(request, folder, cases, case)
+    if op == "show":
+        return {k: v for k, v in case.items() if k not in ("digest", "fingerprint", "pdf_hash")}
+    if op == "update":
+        return update(request, case)
+    if op == "reminder":
+        return reminder(request, folder, case, exports)
+    require(op == "delete_case")
+    for suffix in ("pdf", "ics"):
+        remove_private(folder / f"{key}.{suffix}")
+    del cases[key]
+    return {"deleted": True}
+
+
+def execute(request):
+    require(isinstance(request, dict) and request.get("op") in OPS)
+    required, optional = OPS[request["op"]]
+    schema(request, "op " + required, optional)
+    for key in ("consent", "confirm"):
+        require(key not in request or request[key] is True, "permission_required")
+    with locked_store() as (folder, state, exports):
+        return dispatch(request, folder, state, exports)
+
+
+def unique_keys(items):
+    values = dict(items)
+    require(len(values) == len(items))
+    return values
+
+
+def main():
+    try:
+        require(len(sys.argv) == 1 and sys.version_info >= (3, 11))
+        raw = sys.stdin.buffer.read(262145)
+        require(len(raw) <= 262144)
+        request = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_keys)
+        result = execute(request)
+    except Rejected as error:
+        result = {"error": str(error)}
+    except (ValueError, KeyError, TypeError, RecursionError):
+        result = {"error": "invalid_request"}
+    except Exception:
+        result = {"error": "local_operation_failed"}
+    print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+    return int("error" in result)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
