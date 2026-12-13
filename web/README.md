@@ -17,6 +17,10 @@ Open [the local home page](http://localhost:3000). Local totals start in memory.
 
 The country download checks the file against the published SHA-256 sum. Without the file, local development uses the browser language. Production needs the file.
 
+## Link to the public listings
+
+The ChatGPT and Claude buttons open setup steps in the visitor's language. After each directory publishes the plugin, set `CHATGPT_PLUGIN_URL` or `CLAUDE_PLUGIN_URL` to its verified public page. Use the direct link without tracking codes. Keep each setting empty until the listing opens when signed out.
+
 ## Use the public tools
 
 The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
@@ -49,4 +53,5 @@ For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY`
 
 - [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
 - The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
-- [Lucide](public/lucide-license.txt) supplies the topic and navigation icons.
+- [Lucide](public/lucide-license.txt) supplies the navigation and checklist icons.
+- The eight [topic illustrations](topic-icons.mjs) are drawn for this project.

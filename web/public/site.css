@@ -54,16 +54,25 @@ header .wrap, footer .wrap, .languages, .brand, .hosts, nav, .git, .button, .act
   align-items: center;
 }
 header, .brand, nav, .languages, .button { font-weight: 650 }
-header { border-bottom: 1px solid var(--line) }
+header { background: #f2e9db; border-bottom: 1px solid #e8dccb }
 header .wrap { height: 88px; position: relative; gap: 30px }
 .brand { font-family: Manrope, sans-serif; font-size: 25px; letter-spacing: -.05em; font-weight: 800; line-height: 1 }
-.brand span { margin-left: 5px; color: var(--green) }
-.brand img { margin-right: 7px; filter: drop-shadow(0 1px 1.5px #25413453) }
+.brand span { color: var(--green); margin-left: .03em }
+.brand img { margin-right: 7px; filter: drop-shadow(0 2px 2px #56402d47) }
+@media (prefers-reduced-motion: no-preference) {
+  .brand img { animation: glide 1.2s cubic-bezier(.22, .64, .3, 1) }
+}
+@keyframes glide {
+  from { transform: translate(-11px, 5px) rotate(6deg) }
+  60% { transform: translate(-2px, -3px) rotate(-3deg) }
+  to { transform: none }
+}
 nav { gap: 31px; font-size: 15px }
 nav a:hover, .safe:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px }
 .desktop { margin-left: auto }
-.git { gap: 7px; border: 1px solid #cdd7db; padding: 10px 18px; border-radius: 40px }
-.languages { gap: 2px; padding: 3px; border: 1px solid var(--line); background: white; border-radius: 24px }
+.git, .languages { border: 1px solid #d8cdbd; background: #fffaf3 }
+.git { gap: 7px; padding: 10px 18px; border-radius: 40px }
+.languages { gap: 2px; padding: 3px; border-radius: 24px }
 .languages a { min-width: 39px; line-height: 35px; text-align: center; border-radius: 24px; font-size: 14px; font-weight: 740 }
 .languages a[aria-current] { color: white; background: var(--green) }
 .languages a:hover:not([aria-current]) { background: var(--mint) }
@@ -78,14 +87,28 @@ h3, .topic strong { font-size: 17px; font-weight: 750; line-height: 1.3; letter-
 .introtext { z-index: 1 }
 :lang(bg) .intro h1 { font-size: clamp(42px, 4.93vw, 71px); letter-spacing: -.045em }
 .city {
+  position: relative;
   width: 105%;
-  height: auto;
+  aspect-ratio: 1280 / 854;
   margin-left: -2%;
-  display: block;
+  pointer-events: none;
   mix-blend-mode: darken;
   mask-image: radial-gradient(ellipse 75% 73% at 50% 50%, #000 60%, transparent 98%);
 }
+.scene, .trail { position: absolute; inset: 0; width: 100%; height: 100% }
+.swallow {
+  position: absolute;
+  width: 21%;
+  height: auto;
+  left: 58%;
+  top: -1%;
+  filter: drop-shadow(0 5px 4px #163a3250);
+}
 .hosts { gap: 12px; font-size: 15px; letter-spacing: .035em; font-weight: 720; color: #116e62; margin-bottom: 20px }
+.hosts a { display: inline-flex; align-items: center; gap: 2px }
+.hosts a:hover, .intro .lead a { text-decoration: underline; text-underline-offset: .2em }
+.intro .lead a { text-decoration-color: #9cbbb2 }
+.intro .lead a:hover { color: var(--green); text-decoration-color: currentColor }
 .hosts i { width: 4px; height: 4px; border-radius: 50%; background: #d34539 }
 .lead { font-size: 19px; line-height: 1.5; color: var(--sub); margin-top: 22px; max-width: 475px; letter-spacing: -.017em }
 .actions { gap: 12px; margin-top: 30px }
@@ -127,12 +150,9 @@ h3, .topic strong { font-size: 17px; font-weight: 750; line-height: 1.3; letter-
 :lang(bg) .topic strong { letter-spacing: -.025em }
 .topic small { display: block; font-size: 14px; margin-top: 4px }
 .topic > svg { margin-left: auto; color: #627780 }
-.badge { flex: none; justify-content: center; color: var(--green); width: 45px; height: 45px; border-radius: 15px; background: #dff4ef }
-.driving .badge, .food .badge { background: #ffeadf; color: #a9421a }
-.parking .badge, .health .badge { background: #e5efff; color: #275eb1 }
-.competition .badge, .tax .badge { background: #f0ebff; color: #6b49b1 }
+.badge { flex: none; width: 45px; height: 45px }
+.badge svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px #163a3217) }
 .unsure { background: #eef6f2; border-color: #dbeae3 }
-.unsure .badge { background: #d7eae3 }
 
 #how { padding: 53px 0; border-top: 1px solid var(--line) }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 32px; gap: 42px }
@@ -175,8 +195,8 @@ article .back { display: inline-flex; gap: 8px; margin-bottom: 27px; font-size: 
 .guide-grid section { margin-top: 0 }
 .panel { background: white; border: 1px solid var(--line); padding: 28px; border-radius: 20px }
 .checklist { list-style: none; padding: 0; margin: 0 }
-.checklist li { align-items: flex-start; margin: 12px 0; gap: 12px }
-.checklist svg { margin-top: .2em }
+.checklist li { align-items: flex-start; margin: 16px 0; gap: 13px }
+.checklist svg { box-sizing: content-box; padding: 6px; margin-top: -3px; border-radius: 9px; background: var(--mint) }
 .notice { padding: 14px 18px; border-radius: 13px; background: #e9f4f0; font-size: 16px; margin-top: 23px }
 .links { border-top: 1px solid var(--line); padding-top: 32px }
 .links a { margin: 12px 0; gap: 8px; width: fit-content }
@@ -199,7 +219,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   header .wrap { gap: 22px }
   nav { gap: 22px }
   .topic { padding: 18px 13px; gap: 11px }
-  .badge { width: 38px; height: 38px; border-radius: 12px }
+  .badge { width: 38px; height: 38px }
   .topic > svg { display: none }
   h1 { font-size: 5.25vw }
   .ask p { text-align: right }
@@ -213,6 +233,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .mobile[open] summary { background: var(--mint); color: var(--green) }
   .mobile:not([open]) nav { display: none }
   .mobile nav {
+    color: var(--ink);
     display: grid;
     gap: 0;
     background: white;
@@ -263,8 +284,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .city { max-width: 455px; margin-top: 27px }
   .topics { gap: 10px; margin: 21px 0 33px }
   .topic { display: block; padding: 15px 11px 16px 13px; border-radius: 14px; overflow-wrap: anywhere }
-  .badge { margin-bottom: 12px; width: 37px; height: 37px; border-radius: 11px }
-  .badge svg { width: 22px }
+  .badge { margin-bottom: 12px; width: 38px; height: 38px }
   .topic > svg { position: absolute; top: 24px; right: 13px }
   .topic small { font-size: 13px; margin-top: 3px }
   .topic strong { font-size: 15px }
@@ -289,7 +309,8 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
 @media (max-width: 365px) {
   .brand { font-size: 18px }
   .brand img { width: 33px; height: 33px }
-  .actions { grid-template-columns: 1fr }
+  .hosts { font-size: 13px; letter-spacing: 0; gap: 7px }
+  .actions .button { padding-inline: 5px }
   .topic strong { font-size: 14px }
   header .wrap { gap: 6px }
   .languages a { min-width: 33px }

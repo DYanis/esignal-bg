@@ -10,6 +10,8 @@ Anyone can suggest a change. @DYanis reviews contributions. If you change the co
 
 Each report must still go to one verified recipient. Show the full draft and ask the sender for approval just before sending. Never make a test depend on a real account or an external submission.
 
+See the [review guide](REVIEWING.md) for examples and the [Codex rules](AGENTS.md) for checks specific to this project. These files do not turn on automatic reviews.
+
 ## Run the checks
 
 Use a private Python 3.12 environment. From the project root, run these commands.

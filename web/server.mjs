@@ -4,14 +4,14 @@ import { join } from 'node:path'
 import { createContact } from './contact.mjs'
 import { homeLanguage, loadCountries } from './language.mjs'
 import { serveMcp } from './mcp.mjs'
-import { pages, renderPage, sitemap } from './pages.mjs'
+import { cities, pages, renderPage, sitemap } from './pages.mjs'
 import { budget, openStatistics } from './statistics.mjs'
 import { topics } from './topics.mjs'
 
 const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
-  'sofia.webp': 'image/webp', 'swallow.webp': 'image/webp',
+  'swallow.webp': 'image/webp',
   'apple-touch-icon.png': 'image/png', 'favicon-32.png': 'image/png',
   'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',
   'manrope-latin-wght-normal.woff2': 'font/woff2', 'manrope-cyrillic-wght-normal.woff2': 'font/woff2',
@@ -19,6 +19,7 @@ const files = {
   'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain',
   'lucide-license.txt': 'text/plain'
 }
+for (const city of cities) files[city + '.webp'] = 'image/webp'
 if (existsSync(new URL('./public/demo.webm', import.meta.url))) files['demo.webm'] = 'video/webm'
 for (const [file, type] of Object.entries(files)) {
   assets.set('/' + file, { type, data: readFileSync(new URL('./public/' + file, import.meta.url)) })
@@ -131,15 +132,23 @@ function route(req, res, services) {
   res.setHeader('Content-Language', language)
   if (path === '/') res.setHeader('Vary', 'Accept-Language, Cookie, X-Real-IP')
   return send(res, 200, renderPage({
-    language, page, publicURL, contactEnabled: Boolean(services.contact),
+    language, page, publicURL, listings: services.listings, contactEnabled: Boolean(services.contact),
     demoAvailable: assets.has('/demo.webm'), statistics: statistics.read()
   }), 'text/html; charset=utf-8')
 }
 
-export function createApp({ publicURL, statistics, countries, contact, challenge }) {
+export function createApp({ publicURL, statistics, countries, contact, challenge, listings = {} }) {
+  // Use only direct public listings. Until approval, the buttons lead to local setup steps.
+  const directories = {
+    chatgpt: /^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/,
+    claude: /^https:\/\/claude\.com\/marketplace\/plugins\/[\w-]+\/?$/
+  }
+  for (const [platform, pattern] of Object.entries(directories)) {
+    if (listings[platform] && !pattern.test(listings[platform])) throw new Error('Invalid ' + platform + ' listing')
+  }
   // The directory supplies a public domain proof. Keep it separate from every credential.
   if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
-  const services = { publicURL, statistics, countries, contact, challenge, allowCount: budget(30, 60_000) }
+  const services = { publicURL, statistics, countries, contact, challenge, listings, allowCount: budget(30, 60_000) }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
     try {
       await route(req, res, services)
@@ -160,7 +169,8 @@ if (import.meta.main) {
   const statistics = openStatistics(volume ? join(volume, 'statistics.sqlite') : ':memory:')
   const app = createApp({
     publicURL: origin.origin, statistics, countries: loadCountries(), contact: createContact(process.env),
-    challenge: process.env.OPENAI_APPS_CHALLENGE
+    challenge: process.env.OPENAI_APPS_CHALLENGE,
+    listings: { chatgpt: process.env.CHATGPT_PLUGIN_URL, claude: process.env.CLAUDE_PLUGIN_URL }
   })
   app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal BG is listening'))
   for (const signal of ['SIGINT', 'SIGTERM']) {

@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -10,9 +11,9 @@ import { topics } from '../topics.mjs'
 
 const publicURL = 'https://example.org'
 
-async function listen(t, contact = null, challenge) {
+async function listen(t, contact = null, challenge, listings) {
   const statistics = openStatistics(':memory:')
-  const app = createApp({ publicURL, statistics, countries: null, contact, challenge })
+  const app = createApp({ publicURL, statistics, countries: null, contact, challenge, listings })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
   t.after(() => {
@@ -47,6 +48,7 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.equal(response.status, 200, path)
       assert.equal(response.headers.get('content-language'), language)
       assert.ok(html.includes('lang="' + language + '"'))
+      assert.match(html, /class="brand"[^>]*><img [^>]+src="\/swallow.webp"[^>]*>eSignal<span>\.bg<\/span>/)
       assert.ok(html.includes('rel="canonical" href="' + publicURL + path + '"'))
       assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
       for (const locale of ['bg', 'en']) {
@@ -54,7 +56,15 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       }
       for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) resources.add(match[1])
       assert.equal((html.match(/<h1>/g) ?? []).length, 1)
-      if (!page) assert.equal((html.match(/class="topic /g) ?? []).length, 8)
+      if (!page) {
+        const cards = [...html.matchAll(/<a class="topic ([a-z]+)"[^>]*>(.*?)<\/a>/gs)]
+        assert.deepEqual(cards.map(match => match[1]), Object.keys(topics))
+        for (const [, id, card] of cards) {
+          assert.match(card, /class="badge"><svg [^>]+aria-hidden="true"/)
+          assert.ok(card.includes('fill="url(#ink-' + id + ')"'))
+          assert.ok(card.includes('id="ink-' + id + '"'))
+        }
+      }
       if (page === 'support') assert.ok(!html.includes('id="feedback"'))
     }
   }
@@ -69,6 +79,81 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   assert.equal(home.headers.get('set-cookie'), null)
   for (const path of ['/en/guide/missing', '/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
     assert.equal((await fetch(url + path)).status, 404, path)
+  }
+})
+
+test('both home pages start with one scene and the same swallow over 27 distinct local illustrations', async t => {
+  const url = await listen(t)
+  let sources
+  for (const language of ['bg', 'en']) {
+    const home = await (await fetch(url + '/' + language + '/')).text()
+    const art = home.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
+    const paths = art[1].split(' ')
+    assert.equal(paths.length, 27)
+    assert.equal(new Set(paths).size, paths.length)
+    assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
+    assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
+    assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
+    assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
+    if (sources) assert.deepEqual(paths, sources)
+    sources = paths
+  }
+  const images = new Set()
+  for (const path of sources) {
+    assert.match(path, /^\/[a-z-]+\.webp(?:\?v=\d+)?$/)
+    const response = await fetch(url + path)
+    assert.equal(response.status, 200, path)
+    assert.equal(response.headers.get('content-type'), 'image/webp')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    images.add(createHash('sha256').update(bytes).digest('hex'))
+  }
+  assert.equal(images.size, 27)
+})
+
+test('home links lead to the right setup steps until each listing is live', async t => {
+  const local = await listen(t)
+  const chatgpt = 'https://chatgpt.com/plugins/example/app_123'
+  const claude = 'https://claude.com/marketplace/plugins/example'
+  const partial = await listen(t, null, null, { chatgpt })
+  const live = await listen(t, null, null, { chatgpt, claude })
+  for (const lang of ['bg', 'en']) {
+    const home = await (await fetch(`${local}/${lang}/`)).text()
+    const steps = await (await fetch(`${local}/${lang}/install`)).text()
+    for (const id of ['chatgpt', 'claude', 'codex']) {
+      assert.ok(home.includes(`href="/${lang}/install#${id}"`))
+      assert.ok(steps.includes(`<section id="${id}">`))
+    }
+    const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.match(chatSteps, /releases\/download\/v([\d.]+)\/esignal-bg-openai-\1\.zip/)
+    assert.match(claudeSteps, /releases\/download\/v([\d.]+)\/esignal-bg-claude-\1\.zip/)
+    const one = await (await fetch(`${partial}/${lang}/`)).text()
+    assert.ok(one.includes(`href="${chatgpt}"`))
+    assert.ok(one.includes(`href="/${lang}/install#claude"`))
+    for (const page of ['', 'install']) {
+      const both = await (await fetch(`${live}/${lang}/${page}`)).text()
+      assert.ok(both.includes(`href="${chatgpt}"`))
+      assert.ok(both.includes(`href="${claude}"`))
+      assert.doesNotMatch(both, /ZIP|\.zip/)
+    }
+  }
+  assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)
+  assert.throws(() => createApp({ listings: { chatgpt: 'https://chatgpt.com.example.org/plugins/example' } }))
+})
+
+test('each step has a distinct decorative icon that stays the same in both languages', async t => {
+  const url = await listen(t)
+  for (const [id, topic] of Object.entries(topics)) {
+    const icons = {}
+    for (const language of ['bg', 'en']) {
+      const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      const list = html.match(/<ul class="checklist">(.+?)<\/ul>/s)[1]
+      icons[language] = Array.from(list.matchAll(/<li>(<svg[^>]*aria-hidden="true".+?<\/svg>)/gs), m => m[1])
+      assert.equal(icons[language].length, topic[language].requirements.length, id)
+      assert.equal(new Set(icons[language]).size, icons[language].length, id)
+    }
+    assert.deepEqual(icons.bg, icons.en, id)
   }
 })
 

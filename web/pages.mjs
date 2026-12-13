@@ -1,17 +1,34 @@
 import {
-  ArrowLeft, Bell, CarFront, Check, ChevronRight, CircleHelp, CircleParking, Copy, ExternalLink,
-  FileCheck2, GitFork, HeartPulse, LockKeyhole, MapPinned, Menu, MessageSquareText, Puzzle,
-  ReceiptText, Scale, ShoppingBag, Utensils
+  ArrowLeft, Banknote, Bell, Building2, CalendarClock, CalendarRange, CalendarSync, Camera,
+  CarFront, ChevronRight, Contact, Copy, ExternalLink, Eye, EyeOff,
+  FileCheck2, Files, FileText, GitFork, Goal, Handshake, Images, LockKeyhole,
+  MapPin, Menu, MessageCircle, MessagesSquare, MessageSquareText, Package, Puzzle, ReceiptText,
+  ShoppingCart, Sparkles, Store, Tag, TrafficCone, Video
 } from 'lucide'
 import { topics } from './topics.mjs'
+import { topicIcons } from './topic-icons.mjs'
 import { policies } from './policies.mjs'
 
 const repo = 'https://github.com/DYanis/esignal-bg'
-const icons = {
-  parking: CircleParking, driving: CarFront, consumer: ShoppingBag, tax: ReceiptText,
-  competition: Scale, health: HeartPulse, food: Utensils, unsure: CircleHelp
+const checklistIcons = {
+  parking: [MapPin, CalendarClock, TrafficCone, Camera],
+  driving: [CalendarClock, MapPin, CarFront, Video],
+  consumer: [Store, ShoppingCart, MessagesSquare, Files],
+  tax: [Building2, Banknote, CalendarRange, Contact],
+  competition: [Building2, Eye, Handshake, FileText, EyeOff],
+  health: [MapPin, CalendarSync, Eye, Images],
+  food: [Store, Package, Tag, ReceiptText],
+  unsure: [MessageSquareText, MapPin, Goal]
 }
 const languages = ['bg', 'en']
+const release = '1.0.0'
+export const cities = [
+  'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
+  'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
+  'dobrich', 'kardzhali', 'pernik', 'kyustendil', 'yambol', 'sliven', 'pazardzhik',
+  'silistra', 'razgrad', 'stara-zagora', 'montana', 'haskovo', 'targovishte'
+]
+const scenes = cities.map(city => '/' + city + '.webp?v=2')
 export const pages = ['', 'install', 'support', 'privacy', 'terms', ...Object.keys(topics).map(k => 'guide/' + k)]
 
 function escape(text) {
@@ -27,7 +44,7 @@ function icon(shapes, size = 20) {
     stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${elements}</svg>`
 }
 
-function home({ t, base, title, statistics, install, how, stats }) {
+function home({ t, base, title, statistics, listings, how, stats }) {
   const steps = [
     [MessageSquareText, t('Опишете случилото се', 'Describe what happened'),
       t('Започнете в чата. Асистентът ще попита какво липсва и с какви доказателства разполагате.',
@@ -42,26 +59,36 @@ function home({ t, base, title, statistics, install, how, stats }) {
   const cards = Object.entries(topics).map(([id, value]) => {
     const { title, authority } = t(value.bg, value.en)
     return `<a class="topic ${id}" href="${base}guide/${id}">
-      <span class="badge">${icon(icons[id], 24)}</span>
+      <span class="badge">${topicIcons[id]}</span>
       <span><strong>${escape(title)}</strong><small>${escape(authority)}</small></span>
       ${icon(ChevronRight, 17)}</a>`
   })
   const format = new Intl.NumberFormat(t('bg-BG', 'en-GB'))
   return `<section class="intro">
     <div class="introtext">
-      <p class="hosts">ChatGPT <i></i> Codex <i></i> Claude</p>
+      <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
+        <a href="${base}install#codex">${t('Инсталирай в Codex', 'Install in Codex')} ${icon(ChevronRight, 15)}</a></p>
       <h1>${title}</h1>
-      <p class="lead">${t('Открийте точната институция и подгответе сигнал в чата. Прегледайте всичко преди изпращане.',
-        'Find the right authority and prepare a report in chat. You review every detail before it goes out.')}</p>
+      <p class="lead"><a href="#topics">${t('Открийте точната институция', 'Find the right authority')}</a>
+        ${t('и подгответе сигнал в чата. Прегледайте всичко преди изпращане.',
+          'and prepare a report in chat. You review every detail before it goes out.')}</p>
       <div class="actions">
-        <a class="button primary" href="${base}install">${icon(Puzzle, 19)} ${install}</a>
-        <a class="button" href="#topics">${icon(MapPinned, 19)} ${t('Намери институция', 'Find an authority')}</a>
+        <a class="button primary" href="${listings.chatgpt || base + 'install#chatgpt'}">
+          ${icon(MessageCircle, 20)} ${t('За ChatGPT', 'For ChatGPT')}</a>
+        <a class="button" href="${listings.claude || base + 'install#claude'}">
+          ${icon(Sparkles, 20)} ${t('За Claude', 'For Claude')}</a>
       </div>
       <a class="safe" href="${base}privacy">${icon(LockKeyhole, 16)}
         ${t('Сайтът не пази копия на сигналите ви.', 'This site keeps no copies of your reports.')}</a>
     </div>
-    <img class="city" src="/sofia.webp" width="1536" height="1024" fetchpriority="high"
-      alt="${t('Хартиено самолетче над София, трамвай и Витоша', 'A paper plane over Sofia, a tram and Vitosha mountain')}">
+    <div class="city" aria-hidden="true" data-scenes="${scenes.join(' ')}">
+      <img class="scene" src="${scenes[0]}" width="1280" height="854" fetchpriority="high" alt="">
+      <svg class="trail" viewBox="0 0 1536 1024" fill="none">
+        <path d="M170 300 C212 158 490 260 590 121 C667 14 441 29 475 137 C512 252 718 254 897 199"
+          stroke="#26997f" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 23"/>
+      </svg>
+      <img class="swallow" src="/swallow.webp" width="256" height="256" alt="">
+    </div>
   </section>
   <section id="topics">
     <div class="ask"><h2>${t('За какво искате да подадете сигнал?', 'What would you like to report?')}</h2>
@@ -86,14 +113,15 @@ function copyBox(text, t) {
     <button class="button copy" type="button" hidden>${icon(Copy, 17)}<span aria-live="polite">${t('Копирай', 'Copy')}</span></button></div>`
 }
 
-function guide({ topic, t, base, install }) {
+function guide({ topicId, topic, t, base, install }) {
   const links = topic.links.map(link =>
     `<a href="${escape(link.url)}" rel="noreferrer">${escape(link.label)} ${icon(ExternalLink, 17)}</a>`)
   return `<p class="lead">${escape(topic.summary)}</p>
     <div class="guide-grid">
       <section>
         <h2>${t('Какво да подготвите', 'What to prepare')}</h2>
-        <ul class="checklist">${topic.requirements.map(text => `<li>${icon(Check, 20)}${escape(text)}</li>`).join('')}</ul>
+        <ul class="checklist">${topic.requirements.map((text, index) =>
+          `<li>${icon(checklistIcons[topicId][index])}${escape(text)}</li>`).join('')}</ul>
         <p class="notice">${escape(topic.note)}</p>
       </section>
       <section class="panel">
@@ -107,14 +135,41 @@ function guide({ topic, t, base, install }) {
       'Check the latest requirements with the authority before filing. Call 112 in immediate danger.')}</p>`
 }
 
-function installation({ t, publicURL, base, demoAvailable }) {
+function installation({ t, publicURL, base, demoAvailable, listings }) {
+  const packageLink = (platform, zip) => {
+    const listing = listings[platform]
+    if (listing) {
+      return `<a href="${listing}">${t('Отвори в каталога', 'Open in the directory')} ${icon(ExternalLink, 15)}</a>`
+    }
+    const file = `esignal-bg-${zip}-${release}.zip`
+    return `<a href="${repo}/releases/download/v${release}/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
+  }
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
     'Choose where to use eSignal BG. Available features depend on your app and its settings.')}</p>
-    <section>
-      <h2>ChatGPT · Claude · Cowork</h2>
-      <p>${t('Ако приложението ви позволява да добавите плъгин от ZIP файл, изберете пакета за OpenAI или Claude от',
-        'If your app accepts plugin uploads, choose the OpenAI or Claude ZIP from')} <a href="${repo}/releases">GitHub Releases</a>.</p>
+    <section id="chatgpt">
+      <h2>ChatGPT</h2>
+      <p>${packageLink('chatgpt', 'openai')}</p>
+      <p>${listings.chatgpt
+        ? t('Добавете eSignal BG от каталога на ChatGPT.', 'Add eSignal BG from the ChatGPT directory.')
+        : t('Ако можете да качвате плъгини, добавете ZIP файла в ChatGPT.',
+          'If your workspace allows plugin uploads, add the ZIP in ChatGPT.')}
+        ${t('За достъп само до насоките и статистиката отворете', 'For guides and totals only, open')}
+        <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>,
+        ${t('изберете „+“, после „Add custom MCP server“ и въведете', 'select “+”, then “Add custom MCP server” and enter')}
+        <a href="#mcp">${t('адреса на сървъра', 'the server address')}</a>.</p>
+    </section>
+    <section id="claude">
+      <h2>Claude · Cowork</h2>
+      <p>${packageLink('claude', 'claude')}</p>
+      <p>${t('В Claude отворете', 'In Claude, open')} <a href="https://claude.ai/customize">Customize</a>,
+        ${listings.claude
+          ? t('изберете „Plugins“ и добавете eSignal BG.', 'choose “Plugins” and add eSignal BG.')
+          : t('изберете „Plugins“ и качете ZIP файла.', 'choose “Plugins” and upload the ZIP file.')}</p>
+      <p><a href="#claude-code">${t('Инсталирай в Claude Code', 'Install in Claude Code')}</a></p>
+    </section>
+    <section id="mcp">
+      <h2>${t('Връзка чрез MCP', 'Connect with MCP')}</h2>
       <p>${t('Ако приложението ви поддържа връзка с външен MCP сървър, добавете този адрес в настройките за приложения или конектори.',
         'If your app accepts a remote MCP server, add this address in your app or connector settings.')}</p>
       ${copyBox(publicURL + '/mcp', t)}
@@ -123,7 +178,7 @@ function installation({ t, publicURL, base, demoAvailable }) {
       <p class="inline"><a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">ChatGPT ${icon(ExternalLink, 15)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Claude ${icon(ExternalLink, 15)}</a></p>
     </section>
-    <section>
+    <section id="codex">
       <h2>Codex</h2>
       <p>${t('За да инсталирате плъгина от GitHub, изпълнете командите една по една в терминала.',
         'To install the plugin from GitHub, run these commands one at a time in your terminal.')}</p>
@@ -131,7 +186,7 @@ function installation({ t, publicURL, base, demoAvailable }) {
       ${copyBox('codex plugin add esignal-bg@esignal', t)}
       ${demoAvailable ? `<p><a href="/demo.webm">${t('Вижте пример с Codex и тестови данни', 'Watch a Codex demo with sample data')} (WebM)</a></p>` : ''}
     </section>
-    <section>
+    <section id="claude-code">
       <h2>Claude Code</h2>
       <p>${t('Въведете двете команди една по една в сесия на Claude Code.',
         'Enter each command in a Claude Code session.')}</p>
@@ -171,10 +226,11 @@ function support({ t, base, contactEnabled }) {
       'You can also describe a technical issue in public without personal details on')} <a href="${repo}/issues">GitHub Issues</a>.</p>`
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable }) {
+export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
-  const topic = page.startsWith('guide/') ? topics[page.slice(6)][language] : null
+  const topicId = page.startsWith('guide/') ? page.slice(6) : null
+  const topic = topicId ? topics[topicId][language] : null
   const install = t('Вземи плъгина', 'Get the plugin')
   const how = t('Как работи', 'How it works')
   const stats = t('Статистика', 'Statistics')
@@ -198,7 +254,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const switches = languages.map(code =>
     `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
        aria-label="${code === 'bg' ? 'БГ · Български' : 'EN · English'}"${code === language ? ' aria-current="true"' : ''}>${code === 'bg' ? 'БГ' : 'EN'}</a>`)
-  const context = { t, base, topic, publicURL, statistics, contactEnabled, demoAvailable, install, how, stats }
+  const context = { t, base, topicId, topic, publicURL, statistics, listings, contactEnabled, demoAvailable, install, how, stats }
   let content
   if (!page) {
     content = home({ ...context, title: t('Подайте сигнал <br>в <em>България.</em>', 'Report problems <br>in <em>Bulgaria.</em>') })
@@ -229,18 +285,18 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${publicURL}/sofia.webp">
   <meta property="og:url" content="${canonical}">
-  <meta name="theme-color" content="#fcfbf8">
+  <meta name="theme-color" content="#f2e9db">
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css">
-  <script defer src="/site.js"></script>
+  <link rel="stylesheet" href="/site.css?v=2">
+  <script defer src="/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
   <header><div class="wrap">
-    <a class="brand" href="${base}"><img width="54" height="54" src="/swallow.webp" alt="">eSignal <span>BG</span></a>
+    <a class="brand" href="${base}"><img width="54" height="54" src="/swallow.webp" alt="">eSignal<span>.bg</span></a>
     <nav class="desktop" aria-label="${t('Основно меню', 'Main menu')}">${menu}</nav>
     <div class="languages" role="group" aria-label="${t('Език', 'Language')}">${switches.join('')}</div>
     <details class="mobile"><summary aria-label="${t('Меню', 'Menu')}">${icon(Menu, 24)}</summary>
