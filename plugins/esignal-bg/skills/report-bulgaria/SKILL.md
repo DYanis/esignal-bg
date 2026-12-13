@@ -1,21 +1,21 @@
 ---
 name: report-bulgaria
-description: Help someone report a problem in Bulgaria, choose a public authority, prepare a Bulgarian draft, check the evidence and file once after final approval. Use when the office is unclear, a topic skill needs the common steps, or someone wants to read the public eSignal.bg totals.
+description: Use when choosing a Bulgarian office, preparing or revising a report, checking final approval or reading public totals.
 ---
 
 # Report a problem in Bulgaria
 
-Reply in the user's language. Draft in Bulgarian unless the office and sender agree on another language. A request to find an office or write a draft ends there. This is independent help. Never claim to be an authority or promise a result.
+Reply in the user's language. Draft in Bulgarian unless the office and sender agree otherwise. Stop at the requested step. Never claim to be an authority or promise a result.
 
-Check the scope before using any eSignal.bg tool. The reporting guides cover incidents in Bulgaria. For another country or an unrelated service such as a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call. Use `unsure` only for a Bulgarian problem with no clear office. If the country is unclear, ask where the incident happened first.
+## Check before using tools
 
-If the user is unsure whether a report went through, pause all filing and check the existing receipt. Do not start a new report or count it.
-
-For a question about community totals, use `get_report_statistics` without arguments. Give both numbers, even when zero. Explain that people share counts by choice and nobody verifies them. This is separate from looking up a case. Never add a count when answering a question.
+- For immediate danger, tell the user to call [112](https://www.mvr.bg/112/) from safety and stop. Never encourage filming while driving or confronting anyone.
+- For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
+- If the report may already have gone through, pause filing and check the existing receipt. Never resubmit or count an uncertain attempt.
+- For public totals alone, use `get_report_statistics` without arguments. Give both numbers, even when zero. Explain that sharing is voluntary and counts are unverified. Never add a count or infer a private case status.
+- Check the incident country. Ask if unclear. For another country, a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call.
 
 ## Find one recipient
-
-First check for immediate danger. If urgent help is needed, tell the user to call [112](https://www.mvr.bg/112/) from safety and stop. Never encourage filming while driving or confronting anyone.
 
 Ask only for missing facts. Start with what happened, where and when, whether it continues, and the result the user wants. Check who is filing and their right to act. Separate two issues into two drafts, each with its own recipient, evidence and approval. Use the incident location, never the chat language or IP address, to find the office.
 
@@ -44,7 +44,7 @@ Open the official source yourself. Check the office, channel, address, current f
 
 Ask one short group of questions. Distinguish required facts from optional proof. Ask for available photos, clips, receipts or messages only if missing and useful. State what is missing if required evidence is unavailable. Never invent details, dates, attachments, motives, legal findings or file numbers. Preserve originals. Use only approved copies stripped of unrelated people and private details. Check exactly what will be public.
 
-Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. Ask the user to supply restricted fields and files directly to the authority, outside this workflow. The user handles sign-in, verification challenges, declarations, signature and payment. Do not see or store secrets. For an anonymous competition tip, stop at private guidance, without personal data, records, counts, account access or delegated work.
+Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. Ask the user to supply restricted fields and files directly to the authority, outside this workflow. The user handles sign-in, verification challenges, declarations, signature and payment. Do not see or store secrets.
 
 ## Prepare a private draft
 
@@ -54,7 +54,7 @@ Write a short subject, factual timeline, place, direct observations, uncertainty
 
 ## Review and send once
 
-Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. Every change cancels prior approval.
+Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. On a change or cancellation, stop and [cancel the old local preview](references/local-files.md#cancel-or-edit) before making any edits.
 
 Use a supported browser or email tool for one approved action only. Never use the public MCP service, project support form or GitHub to file. If you cannot show and verify the full draft, establish approval, or safely perform the action, let the sender finish on the official page. Do not retry an uncertain result.
 

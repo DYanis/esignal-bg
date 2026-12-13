@@ -1,11 +1,11 @@
 ---
 name: report-profile
-description: Save, change, reuse or forget the sender's contact details for future named Bulgarian reports on their own device. Use only with a private local session.
+description: Use when saving, changing, reusing or deleting local contacts for named reports in Bulgaria.
 ---
 
 # Personal contacts
 
-Use [local files](../report-bulgaria/references/local-files.md) only on the sender's own trusted computer. Never load a profile for an anonymous tip, another person, a shared chat or a public browser session. Keep profile values away from delegated agents, the public service, site support and search queries.
+Use [local files](../report-bulgaria/references/local-files.md) only on the sender's own trusted computer. For a competition tip, stop before any lookup unless the sender has chosen a named route. Never load a profile for an anonymous tip, another person, a shared chat or a public browser session. Keep profile values away from delegated agents, the public service, site support and search queries.
 
 1. For a named draft, first check which fields the verified recipient actually requires. Use `profile_status` to see only field names and reuse choices. Do not fetch a whole profile by default.
 2. Use `reuse_profile` for the intersection of required fields and the user's prior `auto_fill` choices. Use only those values in the private draft. For an existing field without that choice, ask permission for this recipient before `read_profile`. Ask for missing required details once. Skip optional details unless requested.

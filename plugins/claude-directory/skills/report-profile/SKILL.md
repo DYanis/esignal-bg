@@ -1,11 +1,11 @@
 ---
 name: report-profile
-description: Help the sender decide which contact fields a Bulgarian office needs, or how to fill them privately in the Claude directory edition. This edition has no saved profile.
+description: Use when a sender wants to fill, save or reuse contacts for a Bulgarian report. This edition has no saved profile.
 ---
 
 # Contact choices
 
-For an anonymous tip, stop before contact questions. For a named draft, verify which fields the recipient actually needs and explain why. Use blanks unless the sender chooses to supply a required field in this private conversation for this report. Offer to let the sender enter details directly on the official form.
+For an anonymous tip or an undecided competition sender, stop before any tools or contact questions. For a named draft, verify which fields the recipient actually needs and explain why. Use blanks unless the sender chooses to supply a required field in this private conversation for this report. Offer to let the sender enter details directly on the official form.
 
 Never ask for identifiers, access codes, signatures, bank or card details or health records. Never look up earlier conversations, memory, summaries or user files. Do not build, store or reuse a contact profile. A saved name in a form does not establish who is filing.
 
