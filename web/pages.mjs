@@ -270,7 +270,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${publicURL}/sofia.webp">
   <meta property="og:url" content="${canonical}">
-  <meta name="theme-color" content="#fcfbf8">
+  <meta name="theme-color" content="#092a37">
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -281,7 +281,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
   <header><div class="wrap">
-    <a class="brand" href="${base}"><img width="54" height="54" src="/swallow.webp" alt="">eSignal <span>BG</span></a>
+    <a class="brand" href="${base}"><img width="54" height="54" src="/swallow.webp" alt="">eSignal<span>.bg</span></a>
     <nav class="desktop" aria-label="${t('Основно меню', 'Main menu')}">${menu}</nav>
     <div class="languages" role="group" aria-label="${t('Език', 'Language')}">${switches.join('')}</div>
     <details class="mobile"><summary aria-label="${t('Меню', 'Menu')}">${icon(Menu, 24)}</summary>

@@ -54,19 +54,32 @@ header .wrap, footer .wrap, .languages, .brand, .hosts, nav, .git, .button, .act
   align-items: center;
 }
 header, .brand, nav, .languages, .button { font-weight: 650 }
-header { border-bottom: 1px solid var(--line) }
+header { background: var(--ink); color: #fff }
+header :focus-visible { outline-color: #80ebcd }
+.mobile nav :focus-visible { outline-color: #185bbb }
 header .wrap { height: 88px; position: relative; gap: 30px }
 .brand { font-family: Manrope, sans-serif; font-size: 25px; letter-spacing: -.05em; font-weight: 800; line-height: 1 }
-.brand span { margin-left: 5px; color: var(--green) }
-.brand img { margin-right: 7px; filter: drop-shadow(0 1px 1.5px #25413453) }
+.brand span { color: #80ebcd; margin-left: .03em }
+.brand img { margin-right: 7px }
+@media (prefers-reduced-motion: no-preference) {
+  .brand img { animation: glide 1.2s cubic-bezier(.22, .64, .3, 1) }
+}
+@keyframes glide {
+  from { transform: translate(-11px, 5px) rotate(6deg) }
+  60% { transform: translate(-2px, -3px) rotate(-3deg) }
+  to { transform: none }
+}
 nav { gap: 31px; font-size: 15px }
 nav a:hover, .safe:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px }
 .desktop { margin-left: auto }
+.desktop a:hover { color: #80ebcd }
+.desktop .git { border-color: #57717a }
+.desktop .git:hover { color: var(--ink) }
 .git { gap: 7px; border: 1px solid #cdd7db; padding: 10px 18px; border-radius: 40px }
-.languages { gap: 2px; padding: 3px; border: 1px solid var(--line); background: white; border-radius: 24px }
+.languages { gap: 2px; padding: 3px; border: 1px solid #57717a; border-radius: 24px }
 .languages a { min-width: 39px; line-height: 35px; text-align: center; border-radius: 24px; font-size: 14px; font-weight: 740 }
-.languages a[aria-current] { color: white; background: var(--green) }
-.languages a:hover:not([aria-current]) { background: var(--mint) }
+.languages a[aria-current] { color: var(--ink); background: #80ebcd }
+.languages a:hover:not([aria-current]) { background: #234856 }
 .mobile { display: none }
 
 h1, h2, h3, .topic strong, .metric b { font-family: Manrope, Arial, sans-serif }
@@ -217,6 +230,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .mobile[open] summary { background: var(--mint); color: var(--green) }
   .mobile:not([open]) nav { display: none }
   .mobile nav {
+    color: var(--ink);
     display: grid;
     gap: 0;
     background: white;

@@ -47,6 +47,7 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.equal(response.status, 200, path)
       assert.equal(response.headers.get('content-language'), language)
       assert.ok(html.includes('lang="' + language + '"'))
+      assert.match(html, /class="brand"[^>]*><img [^>]+src="\/swallow.webp"[^>]*>eSignal<span>\.bg<\/span>/)
       assert.ok(html.includes('rel="canonical" href="' + publicURL + path + '"'))
       assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
       for (const locale of ['bg', 'en']) {
