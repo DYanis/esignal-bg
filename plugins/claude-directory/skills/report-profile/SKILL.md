@@ -11,4 +11,4 @@ Never ask for identifiers, access codes, signatures, bank or card details or hea
 
 If asked to remember contacts, explain that the sender can keep them on their own device and control their browser's autofill. They must review the account and values each time. This edition cannot view or delete their saved contacts. Deleting a copy does not withdraw a filed report.
 
-No contact details belong in public text, agent requests, search queries, eSignal.bg tools, project support or GitHub. Warn that the chat, mail service and receiving office have their own retention rules. Check [approval and filing](../report-bulgaria/references/filing.md) before any form entry or send.
+No contact details belong in public text, agent requests, search queries, the public connector, project support or GitHub. Warn that the chat, mail service and receiving office have their own retention rules. Check [approval and filing](../report-bulgaria/references/filing.md) before any form entry or send.
