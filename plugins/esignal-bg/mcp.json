@@ -3,14 +3,7 @@
   "mcpServers": {
     "esignal-bg": {
       "type": "streamable-http",
-      "url": "https://esignal-bg-production.up.railway.app/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "none"
-          }
-        }
-      }
+      "url": "https://esignal-bg-production.up.railway.app/mcp"
     }
   }
 }

@@ -45,6 +45,10 @@
       "I did not get a receipt. What does the Bulgarian revenue office need?"
     ],
     "composerIcon": "./assets/icon.png",
-    "logo": "./assets/icon.png"
+    "logo": "./assets/icon.png",
+    "brandColor": "#007564",
+    "brandColorDark": "#007564",
+    "composerIconDark": "./assets/icon.png",
+    "logoDark": "./assets/icon.png"
   }
 }
