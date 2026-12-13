@@ -12,6 +12,9 @@ import yaml
 
 from tools.package import BUNDLES, PLUGIN, ROOT, SHARED, SKILLS, build
 
+DIRECTORY = ROOT / "plugins" / "claude-directory"
+TOPICS = set(SKILLS) - {"bulgaria", "profile", "follow-up"}
+
 
 def read(name, root=PLUGIN):
     return json.loads((root / name).read_text(encoding="utf-8"))
@@ -74,14 +77,6 @@ class Packages(unittest.TestCase):
             self.assertNotIn("@", ui[key])
         self.assertEqual(len(set(ui["defaultPrompt"])), 3)
         self.assertTrue(all(0 < len(item) <= 128 for item in ui["defaultPrompt"]))
-        for key in ("composerIcon", "logo", "composerIconDark", "logoDark"):
-            if key.endswith("Dark") and key not in ui:
-                continue
-            icon = (PLUGIN / ui[key]).read_bytes()
-            self.assertTrue(icon.startswith(b"\x89PNG\r\n\x1a\n"))
-            self.assertLess(len(icon), 5 * 1024 * 1024)
-            self.assertEqual(struct.unpack(">II", icon[16:24]), (512, 512))
-            self.assertFalse(any(tag in icon for tag in (b"iTXt", b"eXIf", b"caBX")))
         cases = info["review"]["test_cases"]
         self.assertEqual(len(cases["positive"]), 5)
         self.assertEqual(len(cases["negative"]), 3)
@@ -93,19 +88,29 @@ class Packages(unittest.TestCase):
         for case in cases["negative"]:
             self.assertEqual(set(case), {"description", "prompt"})
 
+    def test_both_listings_use_the_same_swallow(self):
+        icon = (PLUGIN / "assets/icon.png").read_bytes()
+        self.assertTrue(icon.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertLess(len(icon), 5 * 1024 * 1024)
+        self.assertEqual(struct.unpack(">II", icon[16:24]), (512, 512))
+        self.assertEqual(icon[25], 6, "The swallow uses RGBA for a transparent background")
+        self.assertFalse(any(tag in icon for tag in (b"iTXt", b"eXIf", b"caBX")))
+        ui = read("plugin.json")["extensions"]["com.openai"]["interface"]
+        for key in ("composerIcon", "logo", "composerIconDark", "logoDark"):
+            self.assertEqual(ui[key], "./assets/icon.png", key)
+        claude = read(".claude-plugin/plugin.json", DIRECTORY)
+        self.assertEqual(claude["icon"], "./.claude-plugin/icon.png")
+        self.assertEqual((DIRECTORY / claude["icon"]).read_bytes(), icon)
+
     def test_skills_have_unique_triggers_and_reachable_references(self):
         self.check_skills(PLUGIN, set(SHARED))
 
     def test_claude_directory_contains_only_the_script_free_edition(self):
-        folder = ROOT / "plugins" / "claude-directory"
-        shared = {
-            ".claude-plugin/plugin.json", ".mcp.json", "agents/office-check.md",
-            "agents/evidence-check.md",
-            *(f"skills/report-{name}/SKILL.md" for name in SKILLS
-              if name not in {"bulgaria", "profile", "follow-up"}),
-        }
+        folder = DIRECTORY
+        shared = {".mcp.json", "agents/office-check.md", "agents/evidence-check.md"}
         allowed = shared | {
-            ".claude-plugin/icon.png", "README.md", "LICENSE",
+            ".claude-plugin/plugin.json", ".claude-plugin/icon.png", "README.md", "LICENSE",
+            *(f"skills/report-{name}/SKILL.md" for name in TOPICS),
             "skills/report-bulgaria/SKILL.md", "skills/report-bulgaria/references/filing.md",
             "skills/report-profile/SKILL.md", "skills/report-follow-up/SKILL.md",
         }
@@ -118,9 +123,33 @@ class Packages(unittest.TestCase):
         for name in shared:
             self.assertEqual((folder / name).read_bytes(), (PLUGIN / name).read_bytes(), name)
         self.assertEqual((folder / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
-        self.assertEqual((folder / ".claude-plugin/icon.png").read_bytes(),
-                         (PLUGIN / "assets/icon.png").read_bytes())
         self.check_skills(folder, allowed)
+
+    def test_claude_directory_listing_keeps_the_same_identity(self):
+        name = ".claude-plugin/plugin.json"
+        manifest = read(name, DIRECTORY)
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+        expected = read(name)
+        expected.update(version=manifest["version"], icon="./.claude-plugin/icon.png")
+        self.assertEqual(manifest, expected)
+
+    def test_claude_directory_keeps_official_links_in_the_readme(self):
+        readme = (DIRECTORY / "README.md").read_text(encoding="utf-8")
+        link = re.compile(r"\[([^\]\n]+)\]\((https://[^)\n]+)\)")
+        urls = {url for _, url in link.findall(readme)}
+        self.assertIn("https://www.mvr.bg/112/", urls)
+        for topic in TOPICS:
+            path = f"skills/report-{topic}/SKILL.md"
+            original = (PLUGIN / path).read_text(encoding="utf-8")
+            for _, url in link.findall(original):
+                self.assertIn(url, urls, topic)
+            expected = link.sub(r"\1", original).replace("any eSignal.bg tool", "the public connector")
+            self.assertEqual((DIRECTORY / path).read_text(encoding="utf-8"), expected, topic)
+        for folder in ("skills", "agents"):
+            for file in (DIRECTORY / folder).rglob("*.md"):
+                text = file.read_text(encoding="utf-8")
+                for address in ("http://", "https://", "eSignal.bg"):
+                    self.assertNotIn(address, text, file)
 
     def check_skills(self, root, allowed):
         actual = set((root / "skills").glob("*/SKILL.md"))

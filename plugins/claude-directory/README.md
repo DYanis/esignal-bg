@@ -8,7 +8,7 @@ Report problems in Bulgaria with a clear draft in Bulgarian. Ask in Bulgarian or
 - A shop refused my warranty claim in Bulgaria. Help me draft a complaint for KZP. Do not send it.
 - I paid in cash and got no receipt in Bulgaria. What does the revenue agency need?
 
-Other topics include unsafe driving, suspected price fixing, indoor smoking and unsafe food. In immediate danger, call 112 from a safe place.
+Other topics include unsafe driving, suspected price fixing, indoor smoking and unsafe food. In immediate danger, call [112](https://www.mvr.bg/112/) from a safe place.
 
 ## Before you send
 
@@ -22,6 +22,18 @@ This edition uses the features available in Claude. It has no scripts or saved c
 - Before entering anything, check the exact office, website or email address. With your permission, your browser or mail service can pass the approved fields to that office. A form may save entries as you type. Sending needs a separate final approval.
 - Depending on the issue, the recipient may be a municipality, Traffic Police, the consumer commission (KZP), the revenue agency (NAP), the competition commission (KZK), a regional health inspectorate (RZI) or the food safety agency (BFSA). You file tax reports, anonymous tips and formal competition petitions yourself.
 - If you ask for a reminder, your scheduler can receive a neutral title and dates. Your chat, browser, mail service, scheduler and the receiving office have their own rules for keeping data.
+
+## Official sources
+
+Start with the place where the problem happened. Check the current form and rules for that office before sharing details.
+
+- **Parking.** For Sofia, see [Call Sofia](https://call.sofia.bg/bg/Signal/Create/), [tracking](https://www.sofia.bg/web/svc/w/kontakten-cent-2) and the [privacy notice](https://call.sofia.bg/privacy). Other local routes include [Burgas](https://www.burgas.bg/bg/polezni-telefoni), [Plovdiv](https://www.plovdiv.bg/fmenu/signals/), [Varna](https://signal.varna.bg/), [Ruse](https://signali.obshtinaruse.bg/) and [Stara Zagora](https://signals.starazagora.bg/bg/signals/add).
+- **Unsafe driving.** Start with the [Traffic Police directory](https://www.mvr.bg/opp/полезна-информация1/полезна-пътна-информация/контакти). Check the local rules for [Sofia city](https://www.mvr.bg/sdvr/дейности/пътна-полиция/сигнали-за-нарушения/сигнали-за-нарушения-на-правилата-за-движение), [Sofia Province](https://mvr.bg/sofia/bg/contacts) or [Silistra](https://mvr.bg/silistra/обществен-ред-и-сигурност/пътен-контрол/signali) if the incident happened there.
+- **Consumer rights.** See the [KZP instructions](https://kzp.bg/bg/kak-se-podava-zhalba-signal), [complaint form](https://kzp.bg/bg/signals), [contacts](https://kzp.bg/bg/kontakti/) and [follow-up steps](https://kzp.bg/bg/kakvo-se-sluchva-sled-podavane-na-zhalba-signal).
+- **Tax and social insurance.** Check [revenue agency rules](https://nra.bg/wps/portal/nra/kontakti/connection.nap) and [office contacts](https://nra.bg/wps/portal/nra/kontakti).
+- **Competition.** Read the [CPC reporting options](https://www.cpc.bg/signals) and [FAQ](https://www.cpc.bg/faq). A [named tip](https://www.cpc.bg/signal?tab=0) and a [formal petition](https://www.cpc.bg/e-forms) follow different rules. Use the CPC instructions privately for anonymous tips.
+- **Public health.** Find the [regional health inspectorate](https://www.mh.government.bg/bg/ministerstvo/vtorostepenni-razporediteli/regionalni-zdravni-inspektsii). Sofia city has its own [form](https://srzi.bg/bg/poday-signal) and [contacts](https://srzi.bg/bg/kontakti/). See the separate steps for [patient complaints](https://mh.government.bg/bg/informaciya-za-grazhdani/signali-i-zhalbi).
+- **Food safety.** Check [which office can help](https://kzp.bg/bg/za-kakvo-e-vashata-zhalba-signal), the [BFSA form](https://babh.web.egov.bg/bfsa-web/contacts/form-of-contact), [district offices](https://babh.web.egov.bg/bfsa-web/contacts/obdh-contacts) and [other contacts](https://babh.web.egov.bg/bfsa-web/contacts).
 
 ## Public guides and totals
 
