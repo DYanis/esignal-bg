@@ -2,8 +2,8 @@ import {
   ArrowLeft, Banknote, Bell, Building2, CalendarClock, CalendarRange, CalendarSync, Camera,
   CarFront, ChevronRight, CircleHelp, CircleParking, Contact, Copy, ExternalLink, Eye, EyeOff,
   FileCheck2, Files, FileText, GitFork, Goal, Handshake, HeartPulse, Images, LockKeyhole,
-  MapPin, MapPinned, Menu, MessagesSquare, MessageSquareText, Package, Puzzle, ReceiptText,
-  Scale, ShoppingBag, ShoppingCart, Store, Tag, TrafficCone, Utensils, Video
+  MapPin, Menu, MessageCircle, MessagesSquare, MessageSquareText, Package, Puzzle, ReceiptText,
+  Scale, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TrafficCone, Utensils, Video
 } from 'lucide'
 import { topics } from './topics.mjs'
 import { policies } from './policies.mjs'
@@ -39,7 +39,7 @@ function icon(shapes, size = 20) {
     stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${elements}</svg>`
 }
 
-function home({ t, base, title, statistics, install, how, stats }) {
+function home({ t, base, title, statistics, listings, how, stats }) {
   const steps = [
     [MessageSquareText, t('Опишете случилото се', 'Describe what happened'),
       t('Започнете в чата. Асистентът ще попита какво липсва и с какви доказателства разполагате.',
@@ -61,13 +61,17 @@ function home({ t, base, title, statistics, install, how, stats }) {
   const format = new Intl.NumberFormat(t('bg-BG', 'en-GB'))
   return `<section class="intro">
     <div class="introtext">
-      <p class="hosts">ChatGPT <i></i> Codex <i></i> Claude</p>
+      <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
+        <a href="${base}install#codex">${t('Инсталирай в Codex', 'Install in Codex')} ${icon(ChevronRight, 15)}</a></p>
       <h1>${title}</h1>
-      <p class="lead">${t('Открийте точната институция и подгответе сигнал в чата. Прегледайте всичко преди изпращане.',
-        'Find the right authority and prepare a report in chat. You review every detail before it goes out.')}</p>
+      <p class="lead"><a href="#topics">${t('Открийте точната институция', 'Find the right authority')}</a>
+        ${t('и подгответе сигнал в чата. Прегледайте всичко преди изпращане.',
+          'and prepare a report in chat. You review every detail before it goes out.')}</p>
       <div class="actions">
-        <a class="button primary" href="${base}install">${icon(Puzzle, 19)} ${install}</a>
-        <a class="button" href="#topics">${icon(MapPinned, 19)} ${t('Намери институция', 'Find an authority')}</a>
+        <a class="button primary" href="${listings.chatgpt || base + 'install#chatgpt'}">
+          ${icon(MessageCircle, 20)} ${t('За ChatGPT', 'For ChatGPT')}</a>
+        <a class="button" href="${listings.claude || base + 'install#claude'}">
+          ${icon(Sparkles, 20)} ${t('За Claude', 'For Claude')}</a>
       </div>
       <a class="safe" href="${base}privacy">${icon(LockKeyhole, 16)}
         ${t('Сайтът не пази копия на сигналите ви.', 'This site keeps no copies of your reports.')}</a>
@@ -120,14 +124,37 @@ function guide({ topicId, topic, t, base, install }) {
       'Check the latest requirements with the authority before filing. Call 112 in immediate danger.')}</p>`
 }
 
-function installation({ t, publicURL, base, demoAvailable }) {
+function installation({ t, publicURL, base, demoAvailable, listings }) {
+  const packageLink = (platform, zip) => {
+    const listing = listings[platform]
+    if (listing) {
+      return `<a href="${listing}">${t('Отвори в каталога', 'Open in the directory')} ${icon(ExternalLink, 15)}</a>`
+    }
+    const file = `esignal-bg-${zip}-1.0.0.zip`
+    return `<a href="${repo}/releases/download/v1.0.0/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
+  }
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
     'Choose where to use eSignal BG. Available features depend on your app and its settings.')}</p>
-    <section>
-      <h2>ChatGPT · Claude · Cowork</h2>
-      <p>${t('Ако приложението ви позволява да добавите плъгин от ZIP файл, изберете пакета за OpenAI или Claude от',
-        'If your app accepts plugin uploads, choose the OpenAI or Claude ZIP from')} <a href="${repo}/releases">GitHub Releases</a>.</p>
+    <section id="chatgpt">
+      <h2>ChatGPT</h2>
+      <p>${packageLink('chatgpt', 'openai')}</p>
+      <p>${t('Ако имате възможност да качвате плъгини, добавете ZIP файла в ChatGPT. За достъп само до насоките и статистиката отворете',
+        'If your workspace allows plugin uploads, add the ZIP in ChatGPT. For guides and totals only, open')}
+        <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>,
+        ${t('изберете „+“, после „Add custom MCP server“ и въведете', 'select “+”, then “Add custom MCP server” and enter')}
+        <a href="#mcp">${t('адреса на сървъра', 'the server address')}</a>.</p>
+    </section>
+    <section id="claude">
+      <h2>Claude · Cowork</h2>
+      <p>${packageLink('claude', 'claude')}</p>
+      <p>${t('В Claude отворете', 'In Claude, open')} <a href="https://claude.ai/customize">Customize</a>,
+        ${t('изберете „Plugins“ и добавете плъгина. Ако използвате ZIP файл, изберете опцията за качване.',
+          'choose “Plugins” and add the plugin. If you have the ZIP, use the upload option.')}</p>
+      <p><a href="#claude-code">${t('Инсталирай в Claude Code', 'Install in Claude Code')}</a></p>
+    </section>
+    <section id="mcp">
+      <h2>${t('Връзка чрез MCP', 'Connect with MCP')}</h2>
       <p>${t('Ако приложението ви поддържа връзка с външен MCP сървър, добавете този адрес в настройките за приложения или конектори.',
         'If your app accepts a remote MCP server, add this address in your app or connector settings.')}</p>
       ${copyBox(publicURL + '/mcp', t)}
@@ -136,7 +163,7 @@ function installation({ t, publicURL, base, demoAvailable }) {
       <p class="inline"><a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">ChatGPT ${icon(ExternalLink, 15)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Claude ${icon(ExternalLink, 15)}</a></p>
     </section>
-    <section>
+    <section id="codex">
       <h2>Codex</h2>
       <p>${t('За да инсталирате плъгина от GitHub, изпълнете командите една по една в терминала.',
         'To install the plugin from GitHub, run these commands one at a time in your terminal.')}</p>
@@ -144,7 +171,7 @@ function installation({ t, publicURL, base, demoAvailable }) {
       ${copyBox('codex plugin add esignal-bg@esignal', t)}
       ${demoAvailable ? `<p><a href="/demo.webm">${t('Вижте пример с Codex и тестови данни', 'Watch a Codex demo with sample data')} (WebM)</a></p>` : ''}
     </section>
-    <section>
+    <section id="claude-code">
       <h2>Claude Code</h2>
       <p>${t('Въведете двете команди една по една в сесия на Claude Code.',
         'Enter each command in a Claude Code session.')}</p>
@@ -184,7 +211,7 @@ function support({ t, base, contactEnabled }) {
       'You can also describe a technical issue in public without personal details on')} <a href="${repo}/issues">GitHub Issues</a>.</p>`
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable }) {
+export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
   const topicId = page.startsWith('guide/') ? page.slice(6) : null
@@ -212,7 +239,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const switches = languages.map(code =>
     `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
        aria-label="${code === 'bg' ? 'БГ · Български' : 'EN · English'}"${code === language ? ' aria-current="true"' : ''}>${code === 'bg' ? 'БГ' : 'EN'}</a>`)
-  const context = { t, base, topicId, topic, publicURL, statistics, contactEnabled, demoAvailable, install, how, stats }
+  const context = { t, base, topicId, topic, publicURL, statistics, listings, contactEnabled, demoAvailable, install, how, stats }
   let content
   if (!page) {
     content = home({ ...context, title: t('Подайте сигнал <br>в <em>България.</em>', 'Report problems <br>in <em>Bulgaria.</em>') })

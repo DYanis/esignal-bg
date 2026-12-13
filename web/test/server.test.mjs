@@ -10,9 +10,9 @@ import { topics } from '../topics.mjs'
 
 const publicURL = 'https://example.org'
 
-async function listen(t, contact = null, challenge) {
+async function listen(t, contact = null, challenge, listings) {
   const statistics = openStatistics(':memory:')
-  const app = createApp({ publicURL, statistics, countries: null, contact, challenge })
+  const app = createApp({ publicURL, statistics, countries: null, contact, challenge, listings })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
   t.after(() => {
@@ -70,6 +70,34 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   for (const path of ['/en/guide/missing', '/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
     assert.equal((await fetch(url + path)).status, 404, path)
   }
+})
+
+test('home links lead to the right setup steps until each listing is live', async t => {
+  const local = await listen(t)
+  const chatgpt = 'https://chatgpt.com/plugins/example/app_123'
+  const claude = 'https://claude.com/marketplace/plugins/example'
+  const partial = await listen(t, null, null, { chatgpt })
+  const live = await listen(t, null, null, { chatgpt, claude })
+  for (const lang of ['bg', 'en']) {
+    const home = await (await fetch(`${local}/${lang}/`)).text()
+    const steps = await (await fetch(`${local}/${lang}/install`)).text()
+    for (const id of ['chatgpt', 'claude', 'codex']) {
+      assert.ok(home.includes(`href="/${lang}/install#${id}"`))
+      assert.ok(steps.includes(`<section id="${id}">`))
+    }
+    assert.match(steps, /id="chatgpt"[^]*?esignal-bg-openai-[\d.]+\.zip/)
+    assert.match(steps, /id="claude"[^]*?esignal-bg-claude-[\d.]+\.zip/)
+    const one = await (await fetch(`${partial}/${lang}/`)).text()
+    assert.ok(one.includes(`href="${chatgpt}"`))
+    assert.ok(one.includes(`href="/${lang}/install#claude"`))
+    for (const page of ['', 'install']) {
+      const both = await (await fetch(`${live}/${lang}/${page}`)).text()
+      assert.ok(both.includes(`href="${chatgpt}"`))
+      assert.ok(both.includes(`href="${claude}"`))
+    }
+  }
+  assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)
+  assert.throws(() => createApp({ listings: { chatgpt: 'https://chatgpt.com.example.org/plugins/example' } }))
 })
 
 test('each step has a distinct decorative icon that stays the same in both languages', async t => {
