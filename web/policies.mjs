@@ -4,8 +4,10 @@ function privacy({ t, base }) {
   <section><h2>${t('Вашите сигнали', 'Your reports')}</h2>
     <p>${t('Сайтът и MCP сървърът не изискват и не пазят вашия сигнал, доказателства или входящ номер. За насоките са нужни само тема и език. Не въвеждайте лични данни в заявките към сървъра.',
       'The site and MCP server do not ask for or store your reports, evidence or reference numbers. Guides need only a topic and language. Keep personal details out of server requests.')}</p>
-    <p>${t('При ваше съгласие плъгинът може да запази контакти, история и напомняния в лични файлове на устройството ви. Можете да поискате изтриване на местния профил или на отделен запис. Изтрийте сами изтеглените копия, резервните копия и събитията в календара.',
-      'With your permission, the plugin can keep contact details, history and reminders in personal files on your device. Ask it to delete your local profile or a case record. Remove downloaded copies, backups and calendar events separately.')}</p>
+    <p>${t('При ваше съгласие пълната версия може да запази контакти, история и напомняния в лични файлове на устройството ви. Можете да поискате изтриване на местния профил или на отделен запис. Изтрийте сами изтеглените копия, резервните копия и събитията в календара.',
+      'With your permission, the full plugin can keep contact details, history and reminders in personal files on your device. You can ask the full plugin to delete your local profile or a case record. Remove downloaded copies, backups and calendar events separately.')}</p>
+    <p>${t('Версията за каталога на Claude не пази профил и не чете вашите файлове. Вие прилагате доказателствата и пазите копията си.',
+      'The Claude directory edition keeps no profile and does not read your files. You attach evidence and keep your own copies.')}</p>
     <p>${t('Чатът, браузърът, пощата и институцията имат свои правила. Те могат да пазят въведения текст и файловете ви. Някои форми записват данни още при попълване. Прегледайте условията им, преди да споделите информация.',
       'Your chat, browser, mail provider and the receiving authority have their own rules. They may keep text and files you give them. Some forms save entries as you type. Check their terms before sharing details.')}</p>
   </section>

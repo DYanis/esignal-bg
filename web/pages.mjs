@@ -142,7 +142,10 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       return `<a href="${listing}">${t('Отвори в каталога', 'Open in the directory')} ${icon(ExternalLink, 15)}</a>`
     }
     const file = `esignal-bg-${zip}-${release}.zip`
-    return `<a href="${repo}/releases/download/v${release}/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
+    const label = platform === 'claude'
+      ? t('Изтегли пълната версия от GitHub', 'Download the full GitHub edition')
+      : t('Изтегли плъгина', 'Download the plugin')
+    return `<a href="${repo}/releases/download/v${release}/${file}">${label} (ZIP)</a>`
   }
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
@@ -166,6 +169,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
         ${listings.claude
           ? t('изберете „Plugins“ и добавете eSignal BG.', 'choose “Plugins” and add eSignal BG.')
           : t('изберете „Plugins“ и качете ZIP файла.', 'choose “Plugins” and upload the ZIP file.')}</p>
+      <p>${t('Във версията за каталога на Claude вие добавяте доказателствата и пазите входящия номер. За автоматично попълване от личен профил използвайте пълната версия от GitHub на свой компютър.',
+        'In the Claude directory edition, you attach evidence and keep the case number yourself. To fill in your contact details automatically, use the full GitHub edition on your own computer.')}</p>
       <p><a href="#claude-code">${t('Инсталирай в Claude Code', 'Install in Claude Code')}</a></p>
     </section>
     <section id="mcp">
@@ -175,6 +180,11 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       ${copyBox(publicURL + '/mcp', t)}
       <p>${t('MCP дава на чата достъп до насоките и общата статистика. За преглед на лични файлове и работа с формуляри са нужни допълнителни функции на приложението.',
         'MCP lets your chat read guides and community totals. Your app needs separate tools to open your files or fill out forms.')}</p>
+      <p>${t('Не ви трябват профил в eSignal BG или ключ. Попитайте къде да съобщите за паркиране в София, какви документи иска КЗП или колко сигнала са споделили потребителите.',
+        'No eSignal BG account or key is needed. Ask where to report parking in Sofia, what evidence KZP needs or how many reports people have chosen to count.')}</p>
+      <p>${t('След успешно подаване можете да изберете дали сигналът да се брои в статистиката. Това не може да се отмени. Не изпращайте лични данни към сървъра. Ако няма връзка, ползвайте',
+        'After a confirmed filing you can choose to add a count. This cannot be undone. Keep personal details out of server requests. If the connection fails, use the')}
+        <a href="${base}#topics">${t('насоките по теми', 'topic guides')}</a>.</p>
       <p class="inline"><a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">ChatGPT ${icon(ExternalLink, 15)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Claude ${icon(ExternalLink, 15)}</a></p>
     </section>

@@ -1,6 +1,6 @@
 # Website and reporting tools
 
-One Node.js 24 service runs the English and Bulgarian site and the remote tools. It has no user accounts. The plugin handles personal files on the sender's computer.
+One Node.js 24 service runs the English and Bulgarian site and the remote tools. It has no user accounts. The full plugin handles personal files on the sender's computer. In the Claude directory edition, senders keep their own records.
 
 ## Run locally
 

@@ -1,4 +1,4 @@
-"""Check both deliverables, their links and the install instructions."""
+"""Check the full packages, Claude directory files and links."""
 
 import json
 import re
@@ -89,10 +89,39 @@ class Packages(unittest.TestCase):
             self.assertEqual(set(case), {"description", "prompt"})
 
     def test_skills_have_unique_triggers_and_reachable_references(self):
-        actual = set((PLUGIN / "skills").glob("*/SKILL.md"))
-        self.assertEqual(actual, {PLUGIN / "skills" / ("report-" + name) / "SKILL.md" for name in SKILLS})
+        self.check_skills(PLUGIN, set(SHARED))
+
+    def test_claude_directory_contains_only_the_script_free_edition(self):
+        folder = ROOT / "plugins" / "claude-directory"
+        shared = {
+            ".claude-plugin/plugin.json", ".mcp.json", "agents/office-check.md",
+            "agents/evidence-check.md",
+            *(f"skills/report-{name}/SKILL.md" for name in SKILLS
+              if name not in {"bulgaria", "profile", "follow-up"}),
+        }
+        allowed = shared | {
+            ".claude-plugin/icon.png", "README.md", "LICENSE",
+            "skills/report-bulgaria/SKILL.md", "skills/report-bulgaria/references/filing.md",
+            "skills/report-profile/SKILL.md", "skills/report-follow-up/SKILL.md",
+        }
+        files = set()
+        for path in folder.rglob("*"):
+            self.assertFalse(path.is_symlink(), path)
+            if path.is_file():
+                files.add(path.relative_to(folder).as_posix())
+        self.assertEqual(files, allowed)
+        for name in shared:
+            self.assertEqual((folder / name).read_bytes(), (PLUGIN / name).read_bytes(), name)
+        self.assertEqual((folder / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
+        self.assertEqual((folder / ".claude-plugin/icon.png").read_bytes(),
+                         (PLUGIN / "assets/icon.png").read_bytes())
+        self.check_skills(folder, allowed)
+
+    def check_skills(self, root, allowed):
+        actual = set((root / "skills").glob("*/SKILL.md"))
+        self.assertEqual(actual, {root / "skills" / ("report-" + name) / "SKILL.md" for name in SKILLS})
         descriptions = set()
-        for file in actual | set((PLUGIN / "agents").glob("*.md")):
+        for file in actual | set((root / "agents").glob("*.md")):
             before, header, body = file.read_text(encoding="utf-8").split("---", 2)
             self.assertEqual(before, "")
             meta = yaml.safe_load(header)
@@ -101,13 +130,13 @@ class Packages(unittest.TestCase):
             self.assertNotIn(meta["description"], descriptions)
             descriptions.add(meta["description"])
             self.assertTrue(body.strip())
-        for file in (PLUGIN / "skills").rglob("*.md"):
+        for file in (root / "skills").rglob("*.md"):
             content = file.read_text(encoding="utf-8")
             for link in re.findall(r"\]\(([^)]+)\)", content):
                 if link.startswith("https://"):
                     continue
-                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(PLUGIN).as_posix()
-                self.assertIn(target, SHARED)
+                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(root).as_posix()
+                self.assertIn(target, allowed)
             for block in re.findall(r"^" + chr(96) * 3 + r"json\n(.*?)\n" + chr(96) * 3, content, re.M | re.S):
                 self.assertIn("op", json.loads(block))
 

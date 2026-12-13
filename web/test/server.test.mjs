@@ -131,11 +131,15 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
+    const fullDownload = lang === 'bg' ? 'Изтегли пълната версия от GitHub' : 'Download the full GitHub edition'
+    assert.ok(claudeSteps.includes(fullDownload))
+    assert.ok(!chatSteps.includes(fullDownload))
     for (const page of ['', 'install']) {
       const both = await (await fetch(`${live}/${lang}/${page}`)).text()
       assert.ok(both.includes(`href="${chatgpt}"`))
       assert.ok(both.includes(`href="${claude}"`))
       assert.doesNotMatch(both, /ZIP|\.zip/)
+      assert.ok(!both.includes(fullDownload))
     }
   }
   assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)
@@ -184,6 +188,10 @@ test('an MCP client can read all guides and share only an explicit count', async
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
   assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])
+  for (const { title, annotations } of tools) {
+    assert.ok(title?.trim())
+    assert.equal(annotations.title, title)
+  }
   const call = (name, args) => client.callTool({ name, arguments: args })
   for (const topic of Object.keys(topics)) {
     for (const language of ['bg', 'en']) {
