@@ -35,6 +35,8 @@ On browsers that support WebMCP, the open page also offers read-only tools for g
 
 Build the [Docker image](Dockerfile) from this directory. Use one instance and a persistent volume. Railway supplies `PORT` and `RAILWAY_VOLUME_MOUNT_PATH`. Set `PUBLIC_URL` to the public HTTPS origin. The health check is `GET /health`.
 
+For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
+
 To include the optional demo in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
 SQLite stores a single row of totals in `statistics.sqlite` on the volume. There is no visitor or event table. The totals can be inaccurate because there is no way to match a contribution to a person or verify it with an office.

@@ -97,6 +97,10 @@ function route(req, res, services) {
     return send(res, 405, { error: 'Method not allowed.' })
   }
 
+  if (path === '/.well-known/openai-apps-challenge' && services.challenge) {
+    res.setHeader('X-Robots-Tag', 'noindex, noarchive')
+    return send(res, 200, services.challenge, 'text/plain; charset=utf-8')
+  }
   if (path === '/health') return send(res, 200, { ok: true })
   if (assets.has(path)) {
     const { type, data } = assets.get(path)
@@ -132,8 +136,10 @@ function route(req, res, services) {
   }), 'text/html; charset=utf-8')
 }
 
-export function createApp({ publicURL, statistics, countries, contact }) {
-  const services = { publicURL, statistics, countries, contact, allowCount: budget(30, 60_000) }
+export function createApp({ publicURL, statistics, countries, contact, challenge }) {
+  // The directory supplies a public domain proof. Keep it separate from every credential.
+  if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
+  const services = { publicURL, statistics, countries, contact, challenge, allowCount: budget(30, 60_000) }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
     try {
       await route(req, res, services)
@@ -153,7 +159,8 @@ if (import.meta.main) {
   if (production && origin.protocol !== 'https:') throw new Error('Use an HTTPS address')
   const statistics = openStatistics(volume ? join(volume, 'statistics.sqlite') : ':memory:')
   const app = createApp({
-    publicURL: origin.origin, statistics, countries: loadCountries(), contact: createContact(process.env)
+    publicURL: origin.origin, statistics, countries: loadCountries(), contact: createContact(process.env),
+    challenge: process.env.OPENAI_APPS_CHALLENGE
   })
   app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal BG is listening'))
   for (const signal of ['SIGINT', 'SIGTERM']) {

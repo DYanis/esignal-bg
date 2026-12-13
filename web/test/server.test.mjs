@@ -10,9 +10,9 @@ import { topics } from '../topics.mjs'
 
 const publicURL = 'https://example.org'
 
-async function listen(t, contact = null) {
+async function listen(t, contact = null, challenge) {
   const statistics = openStatistics(':memory:')
-  const app = createApp({ publicURL, statistics, countries: null, contact })
+  const app = createApp({ publicURL, statistics, countries: null, contact, challenge })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
   t.after(() => {
@@ -21,6 +21,19 @@ async function listen(t, contact = null) {
   })
   return 'http://127.0.0.1:' + app.address().port
 }
+
+test('domain proof is off by default and isolated to the verification path', async t => {
+  const path = '/.well-known/openai-apps-challenge'
+  assert.equal((await fetch(await listen(t) + path)).status, 404)
+  const proof = 'public-test-value'
+  const url = await listen(t, null, proof)
+  const result = await fetch(url + path)
+  assert.equal(result.headers.get('cache-control'), 'no-store')
+  assert.match(result.headers.get('content-type'), /^text\/plain/)
+  assert.equal(await result.text(), proof)
+  assert.ok(!(await (await fetch(url + '/en/')).text()).includes(proof))
+  assert.throws(() => createApp({ challenge: 'two\nlines' }))
+})
 
 test('the sitemap, local links, both languages and the selected topic agree', async t => {
   const url = await listen(t)
