@@ -53,6 +53,13 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
       for (const locale of ['bg', 'en']) {
         assert.ok(html.includes('hreflang="' + locale + '" href="' + publicURL + '/' + locale + '/' + page + '"'))
+        const name = locale === 'bg' ? 'Български' : 'English'
+        const link = html.match(new RegExp(`<a [^>]*data-language="${locale}"[^>]*>.*?</a>`, 's'))?.[0]
+        assert.ok(link?.includes(`href="/${locale}/${page}"`))
+        assert.ok(link.includes(`aria-label="${name}"`))
+        assert.ok(link.includes(`title="${name}"`))
+        assert.equal(link.includes('aria-current="true"'), locale === language)
+        assert.match(link, /<svg [^>]*aria-hidden="true"/)
       }
       for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) resources.add(match[1])
       assert.equal((html.match(/<h1>/g) ?? []).length, 1)

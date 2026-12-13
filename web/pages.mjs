@@ -20,7 +20,17 @@ const checklistIcons = {
   food: [Store, Package, Tag, ReceiptText],
   unsure: [MessageSquareText, MapPin, Goal]
 }
-const languages = ['bg', 'en']
+const languageFlags = {
+  bg: `<path fill="white" d="M0 0h36v8H0z"/>
+    <path fill="#00966e" d="M0 8h36v8H0z"/>
+    <path fill="#d62612" d="M0 16h36v8H0z"/>`,
+  en: `<path fill="#012169" d="M0 0h36v24H0z"/>
+    <path stroke="white" stroke-width="5" d="M0 0l36 24M0 24L36 0"/>
+    <path fill="#c8102e" d="M0 0l18 12h-3L0 2zM36 0L18 12V10L33 0zM36 24L18 12h3L36 22zM0 24l18-12v2L3 24z"/>
+    <path stroke="white" stroke-width="8" d="M18 0v24M0 12h36"/>
+    <path stroke="#c8102e" stroke-width="4.8" d="M18 0v24M0 12h36"/>`
+}
+const languages = Object.keys(languageFlags)
 const release = '1.0.0'
 export const cities = [
   'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
@@ -261,9 +271,13 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const description = escape(topic?.summary || descriptions[page])
   const canonical = publicURL + base + page
   const links = languages.map(code => `<link rel="alternate" hreflang="${code}" href="${publicURL}/${code}/${page}">`)
-  const switches = languages.map(code =>
-    `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
-       aria-label="${code === 'bg' ? 'БГ · Български' : 'EN · English'}"${code === language ? ' aria-current="true"' : ''}>${code === 'bg' ? 'БГ' : 'EN'}</a>`)
+  const switches = languages.map(code => {
+    const name = code === 'bg' ? 'Български' : 'English'
+    return `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
+       title="${name}" aria-label="${name}"${code === language ? ' aria-current="true"' : ''}>
+       <svg width="24" height="16" viewBox="0 0 36 24" aria-hidden="true">${languageFlags[code]}</svg>
+     </a>`
+  })
   const context = { t, base, topicId, topic, publicURL, statistics, listings, contactEnabled, demoAvailable, install, how, stats }
   let content
   if (!page) {
@@ -300,13 +314,13 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=3">
+  <link rel="stylesheet" href="/site.css?v=4">
   <script defer src="/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
   <header><div class="wrap">
-    <a class="brand" href="${base}"><img width="54" height="54" src="/swallow.webp" alt="">eSignal<span>.bg</span></a>
+    <a class="brand" href="${base}"><img width="72" height="72" src="/swallow.webp" alt="">eSignal<span>.bg</span></a>
     <nav class="desktop" aria-label="${t('Основно меню', 'Main menu')}">${menu}</nav>
     <div class="languages" role="group" aria-label="${t('Език', 'Language')}">${switches.join('')}</div>
     <details class="mobile"><summary aria-label="${t('Меню', 'Menu')}">${icon(Menu, 24)}</summary>
