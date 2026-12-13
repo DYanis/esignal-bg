@@ -1,0 +1,11 @@
+node_modules
+*.mmdb
+.env*
+*.log
+*.tmp
+*.db*
+*.sqlite*
+test/*
+!test/public.test.mjs
+coverage
+.git

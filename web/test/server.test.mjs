@@ -1,0 +1,123 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { createApp } from '../server.mjs'
+import { openStatistics } from '../statistics.mjs'
+import { pages } from '../pages.mjs'
+import { topics } from '../topics.mjs'
+
+const publicURL = 'https://example.org'
+
+async function listen(t, contact = null, challenge) {
+  const statistics = openStatistics(':memory:')
+  const app = createApp({ publicURL, statistics, countries: null, contact, challenge })
+  app.listen(0, '127.0.0.1')
+  await once(app, 'listening')
+  t.after(() => {
+    app.close()
+    statistics.close()
+  })
+  return 'http://127.0.0.1:' + app.address().port
+}
+
+test('domain proof is off by default and isolated to the verification path', async t => {
+  const path = '/.well-known/openai-apps-challenge'
+  assert.equal((await fetch(await listen(t) + path)).status, 404)
+  const proof = 'public-test-value'
+  const url = await listen(t, null, proof)
+  const result = await fetch(url + path)
+  assert.equal(result.headers.get('cache-control'), 'no-store')
+  assert.match(result.headers.get('content-type'), /^text\/plain/)
+  assert.equal(await result.text(), proof)
+  assert.ok(!(await (await fetch(url + '/en/')).text()).includes(proof))
+  assert.throws(() => createApp({ challenge: 'two\nlines' }))
+})
+
+test('the sitemap, local links, both languages and the selected topic agree', async t => {
+  const url = await listen(t)
+  const map = await (await fetch(url + '/sitemap.xml')).text()
+  const resources = new Set()
+  for (const page of pages) {
+    for (const language of ['en', 'bg']) {
+      const path = '/' + language + '/' + page
+      const response = await fetch(url + path, { headers: { cookie: 'esignal_lang=bg' } })
+      const html = await response.text()
+      assert.equal(response.status, 200, path)
+      assert.equal(response.headers.get('content-language'), language)
+      assert.ok(html.includes('lang="' + language + '"'))
+      assert.ok(html.includes('rel="canonical" href="' + publicURL + path + '"'))
+      assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
+      for (const locale of ['bg', 'en']) {
+        assert.ok(html.includes('hreflang="' + locale + '" href="' + publicURL + '/' + locale + '/' + page + '"'))
+      }
+      for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) resources.add(match[1])
+      assert.equal((html.match(/<h1>/g) ?? []).length, 1)
+      if (!page) assert.equal((html.match(/class="topic /g) ?? []).length, 8)
+      if (page === 'support') assert.ok(!html.includes('id="feedback"'))
+    }
+  }
+  for (const path of resources) {
+    const response = await fetch(url + path, { method: 'HEAD' })
+    assert.equal(response.status, 200, path)
+    assert.equal(await response.text(), '')
+  }
+  const home = await fetch(url, { headers: { cookie: 'esignal_lang=en' } })
+  assert.equal(home.headers.get('content-language'), 'en')
+  assert.equal(home.headers.get('cache-control'), 'no-store')
+  assert.equal(home.headers.get('set-cookie'), null)
+  for (const path of ['/en/guide/missing', '/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
+    assert.equal((await fetch(url + path)).status, 404, path)
+  }
+})
+
+test('contact is same-origin only, requires JSON and cannot act as an arbitrary mail relay', async t => {
+  let calls = 0
+  const url = await listen(t, async () => { calls++; return 202 })
+  const post = (path, body = '{}', origin = publicURL, type = 'application/json') =>
+    fetch(url + path, { method: 'POST', headers: { origin, 'content-type': type }, body })
+  assert.ok((await (await fetch(url + '/bg/support')).text()).includes('id="feedback"'))
+  assert.equal((await post('/contact', '{}', 'https://other.invalid')).status, 403)
+  assert.equal((await post('/contact', '{}', publicURL, 'text/plain')).status, 415)
+  assert.equal((await post('/contact', 'x'.repeat(13000))).status, 413)
+  assert.equal((await post('/contact', '[1]')).status, 400)
+  assert.equal((await post('/contact', 'invalid')).status, 400)
+  assert.equal((await post('/mcp', '{}', 'null')).status, 403)
+  assert.equal((await post('/en/')).status, 405)
+  assert.equal((await fetch(url + '/mcp')).status, 405)
+  assert.equal(calls, 0)
+  assert.equal((await post('/contact')).status, 202)
+  assert.equal(calls, 1)
+})
+
+test('an MCP client can read all guides and share only an explicit count', async t => {
+  const url = await listen(t)
+  const client = new Client({ name: 'local-check', version: '1.0.0' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp')))
+  t.after(() => client.close())
+  const { tools } = await client.listTools()
+  assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
+  assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])
+  const call = (name, args) => client.callTool({ name, arguments: args })
+  for (const topic of Object.keys(topics)) {
+    for (const language of ['bg', 'en']) {
+      const data = await call('get_reporting_guide', { topic, language })
+      const page = await (await fetch(url + '/api/guides/' + language + '/' + topic)).json()
+      assert.deepEqual(data.structuredContent, page)
+      assert.equal(data.structuredContent.prompt, topics[topic][language].prompt)
+    }
+  }
+  const count = args => call('share_report_count', args)
+  const read = async () => (await call('get_report_statistics', {})).structuredContent
+  for (const args of [
+    { outcome: 'submitted' }, { outcome: 'submitted', consent: false },
+    { consent: true, outcome: 'draft' }, { consent: true, outcome: 'submitted', name: 'Example' },
+    { consent: true, outcome: 'receipt_for_previous' }
+  ]) assert.equal((await count(args)).isError, true)
+  assert.deepEqual(await read(), { submitted: 0, receipts: 0 })
+  const confirmed = await count({ consent: true, outcome: 'submitted_with_receipt' })
+  assert.deepEqual(confirmed.structuredContent, { submitted: 1, receipts: 1 })
+  assert.deepEqual(await read(), await (await fetch(url + '/api/statistics')).json())
+  assert.equal((await call('get_reporting_guide', { topic: 'tax', language: 'en', text: 'Example' })).isError, true)
+})

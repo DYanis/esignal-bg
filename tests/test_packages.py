@@ -1,0 +1,145 @@
+"""Check both deliverables, their links and the install instructions."""
+
+import json
+import re
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+import yaml
+
+from tools.package import BUNDLES, PLUGIN, ROOT, SHARED, SKILLS, build
+
+
+def read(name, root=PLUGIN):
+    return json.loads((root / name).read_text(encoding="utf-8"))
+
+
+class Packages(unittest.TestCase):
+    def test_manifests_track_the_same_plugin(self):
+        manifest = read("plugin.json")
+        schema = "https://agent-plugins.org/schemas/1.0.0/"
+        self.assertEqual(manifest["$schema"], schema + "plugin.schema.json")
+        self.assertEqual(read("mcp.json")["$schema"], schema + "mcp.schema.json")
+        self.assertEqual(manifest["version"], read("web/package.json", ROOT)["version"])
+        self.assertEqual(manifest["name"], "esignal-bg")
+        self.assertEqual(manifest["author"]["name"], "DYanis")
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertNotIn("apps", manifest)
+        self.assertFalse((PLUGIN / ".app.json").exists())
+        openai = manifest["extensions"]["com.openai"]
+        self.assertNotIn("apps", openai)
+        codex = read(".codex-plugin/plugin.json")
+        claude = read(".claude-plugin/plugin.json")
+        for other in (codex, claude):
+            for field in ("version", "name", "license", "author", "repository", "homepage"):
+                self.assertEqual(other[field], manifest[field], field)
+            self.assertNotIn("apps", other)
+        self.assertEqual(codex["interface"], openai["interface"])
+        self.assertEqual(claude["privacyPolicyUrl"], openai["interface"]["privacyPolicyURL"])
+        for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+            market = read(path, ROOT)
+            self.assertEqual(market["name"], "esignal")
+            item, = market["plugins"]
+            self.assertEqual(item["name"], manifest["name"])
+            source = item["source"]
+            if isinstance(source, dict):
+                source = source["path"]
+            self.assertEqual(source, "./plugins/esignal-bg")
+        servers = read("mcp.json")["mcpServers"]
+        self.assertEqual(list(servers), [manifest["name"]])
+        remote = servers[manifest["name"]]
+        self.assertEqual(remote["type"], "streamable-http")
+        self.assertEqual(set(remote), {"type", "url"})
+        self.assertEqual(remote["url"], manifest["homepage"].removesuffix("/en/") + "/mcp")
+        self.assertEqual(read(".mcp.json")["mcpServers"],
+                         {"esignal-bg": {"type": "http", "url": remote["url"]}})
+
+    def test_listing_and_review_metadata(self):
+        info = read("plugin.json")["extensions"]["com.openai"]
+        ui = info["interface"]
+        self.assertEqual(ui["category"], "Productivity")
+        for field, limit in (("displayName", 30), ("shortDescription", 30),
+                             ("longDescription", 4000), ("developerName", 80)):
+            self.assertTrue(0 < len(ui[field].strip()) <= limit)
+        for key in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"):
+            self.assertTrue(ui[key].startswith("https://"))
+            self.assertNotIn("@", ui[key])
+        self.assertEqual(len(set(ui["defaultPrompt"])), 3)
+        self.assertTrue(all(0 < len(item) <= 128 for item in ui["defaultPrompt"]))
+        for key in ("composerIcon", "logo", "composerIconDark", "logoDark"):
+            if key.endswith("Dark") and key not in ui:
+                continue
+            icon = (PLUGIN / ui[key]).read_bytes()
+            self.assertTrue(icon.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertLess(len(icon), 5 * 1024 * 1024)
+            self.assertEqual(struct.unpack(">II", icon[16:24]), (512, 512))
+            self.assertFalse(any(tag in icon for tag in (b"iTXt", b"eXIf", b"caBX")))
+        cases = info["review"]["test_cases"]
+        self.assertEqual(len(cases["positive"]), 5)
+        self.assertEqual(len(cases["negative"]), 3)
+        all_cases = cases["positive"] + cases["negative"]
+        self.assertEqual(len({case["prompt"] for case in all_cases}), 8)
+        for case in cases["positive"]:
+            self.assertIn(case["tools_triggered"], ["get_reporting_guide", "get_report_statistics"])
+            self.assertTrue(case["expected_behavior"])
+        for case in cases["negative"]:
+            self.assertEqual(set(case), {"description", "prompt"})
+
+    def test_skills_have_unique_triggers_and_reachable_references(self):
+        actual = set((PLUGIN / "skills").glob("*/SKILL.md"))
+        self.assertEqual(actual, {PLUGIN / "skills" / ("report-" + name) / "SKILL.md" for name in SKILLS})
+        descriptions = set()
+        for file in actual | set((PLUGIN / "agents").glob("*.md")):
+            before, header, body = file.read_text(encoding="utf-8").split("---", 2)
+            self.assertEqual(before, "")
+            meta = yaml.safe_load(header)
+            self.assertEqual(meta["name"], file.parent.name if file.name == "SKILL.md" else file.stem)
+            self.assertTrue(meta["description"].strip())
+            self.assertNotIn(meta["description"], descriptions)
+            descriptions.add(meta["description"])
+            self.assertTrue(body.strip())
+        for file in (PLUGIN / "skills").rglob("*.md"):
+            content = file.read_text(encoding="utf-8")
+            for link in re.findall(r"\]\(([^)]+)\)", content):
+                if link.startswith("https://"):
+                    continue
+                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(PLUGIN).as_posix()
+                self.assertIn(target, SHARED)
+            for block in re.findall(r"^" + chr(96) * 3 + r"json\n(.*?)\n" + chr(96) * 3, content, re.M | re.S):
+                self.assertIn("op", json.loads(block))
+
+    def test_verified_demo_applies_to_the_openai_upload_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            url = read("plugin.json")["homepage"].removesuffix("/en/") + "/demo.webm"
+            with ZipFile(build("openai", Path(tmp), url)) as archive:
+                info = json.loads(archive.read("plugin.json"))["extensions"]["com.openai"]
+                self.assertEqual(info["review"]["demo_recording_url"], url)
+                self.assertFalse(info["review"]["commerce"])
+                self.assertEqual(info["publication"]["countries"], [])
+            with ZipFile(build("claude", Path(tmp), url)) as archive:
+                self.assertNotIn(url.encode(), archive.read(".claude-plugin/plugin.json"))
+            with self.assertRaises(ValueError):
+                build("openai", Path(tmp), "https://example.invalid/video")
+
+    def test_reproducible_archives_only_have_public_components(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for target, selected in BUNDLES.items():
+                file = build(target, Path(tmp))
+                original = file.read_bytes()
+                self.assertEqual(build(target, Path(tmp)).read_bytes(), original)
+                with ZipFile(file) as archive:
+                    self.assertEqual(set(archive.namelist()), set(SHARED + selected + ["LICENSE"]))
+                    for name in archive.namelist():
+                        root = ROOT if name == "LICENSE" else PLUGIN
+                        if name == "mcp.json":
+                            doc = json.loads(archive.read(name))
+                            remote = doc["mcpServers"]["esignal-bg"]
+                            self.assertEqual(remote.pop("extensions"), {"com.openai": {"auth": {"type": "none"}}})
+                            self.assertEqual(doc, read(name))
+                        else:
+                            self.assertEqual(archive.read(name), (root / name).read_bytes())
+                        if name.endswith(".json"):
+                            json.loads(archive.read(name))

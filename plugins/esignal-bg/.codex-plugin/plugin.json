@@ -1,0 +1,54 @@
+{
+  "name": "esignal-bg",
+  "version": "1.0.0",
+  "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
+  "author": {
+    "name": "DYanis",
+    "url": "https://github.com/DYanis"
+  },
+  "homepage": "https://esignal-bg-production.up.railway.app/en/",
+  "repository": "https://github.com/DYanis/esignal-bg",
+  "license": "MIT",
+  "keywords": [
+    "Bulgaria",
+    "report",
+    "complaint",
+    "parking",
+    "traffic police",
+    "consumer rights",
+    "KZP",
+    "NAP",
+    "KZK",
+    "RZI",
+    "BFSA"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "eSignal BG",
+    "shortDescription": "Report problems in Bulgaria",
+    "longDescription": "Find the Bulgarian office that handles your problem. Get official links and a checklist for parking, unsafe driving, consumer rights, taxes, competition, public health or food safety. Draft a report in Bulgarian. Check the recipient, text and files before you give final approval.\n\nWhere your app supports it, you can review a PDF or a form, file once after approval, save contacts and case numbers on your own device, and choose a follow-up reminder. You handle sign-in, signatures and restricted details yourself. The public service provides guides and voluntary totals. It cannot file reports or check private cases. This is an independent project. In immediate danger, call 112.",
+    "developerName": "DYanis",
+    "category": "Productivity",
+    "capabilities": [
+      "Find an authority",
+      "Prepare a draft",
+      "Read community totals"
+    ],
+    "websiteURL": "https://esignal-bg-production.up.railway.app/en/",
+    "supportURL": "https://esignal-bg-production.up.railway.app/en/support",
+    "privacyPolicyURL": "https://esignal-bg-production.up.railway.app/en/privacy",
+    "termsOfServiceURL": "https://esignal-bg-production.up.railway.app/en/terms",
+    "defaultPrompt": [
+      "A car is blocking a pavement in Sofia. Where can I report it?",
+      "A shop refused my warranty claim. Help me draft a complaint in Bulgarian.",
+      "I did not get a receipt. What does the Bulgarian revenue office need?"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "brandColor": "#007564",
+    "brandColorDark": "#007564",
+    "composerIconDark": "./assets/icon.png",
+    "logoDark": "./assets/icon.png"
+  }
+}

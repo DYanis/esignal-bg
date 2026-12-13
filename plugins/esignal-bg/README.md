@@ -1,0 +1,37 @@
+# eSignal BG
+
+Report problems in Bulgaria with help from your chat app.
+
+Describe what happened in your own words. eSignal BG helps you find the right office, asks for missing facts and evidence, and prepares a report in Bulgarian. You can ask questions in English or Bulgarian.
+
+> A car is blocking a pavement in Sofia. Where can I report it? Help me prepare a draft. Do not send it.
+
+You can also ask about unsafe driving, a warranty dispute, a missing receipt, a suspected cartel, indoor smoking or unsafe food. If you are unsure where to start, ask which office can help.
+
+## What happens next
+
+1. Check the official link and the fields the office needs. Review any public text and files.
+2. Review a private PDF or the visible form. You decide whether to send that version. A change needs new approval.
+3. If the app supports an approved send, the assistant can make one attempt. You handle sign-in, human checks, declarations, sensitive details and signatures. Some reports need personal filing.
+4. Save the reference number in your own files if you want. Choose a follow-up check or a reminder. A calendar file only reminds you to check.
+
+In immediate danger, call 112 from a safe place. This independent project does not represent the Bulgarian government.
+
+## Setup
+
+In Claude Code, enter each command separately.
+
+```text
+/plugin marketplace add DYanis/esignal-bg
+/plugin install esignal-bg@esignal
+```
+
+See [installation and examples](https://esignal-bg-production.up.railway.app/en/install). The plugin includes ten skills. Two helpers check public sources in apps that support them. The optional online connection provides guides and community totals with no account. A connection by itself does not install the skills.
+
+For local records use a private computer with Python 3.11 or newer. The PDF option also needs ReportLab and a TrueType font with Bulgarian letters. A visible form review works without ReportLab. See [local file controls](skills/report-bulgaria/references/local-files.md). If private files are unavailable, you can still ask for a draft and keep your own copy.
+
+## Privacy and help
+
+The public server takes a topic and a language for a guide. Sharing a count is a separate choice. Never send the server report text, contacts, evidence or reference numbers. Your chat app and the receiving authority have their own rules.
+
+[Privacy](https://esignal-bg-production.up.railway.app/en/privacy) · [Terms](https://esignal-bg-production.up.railway.app/en/terms) · [Support](https://esignal-bg-production.up.railway.app/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)
