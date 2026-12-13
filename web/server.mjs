@@ -1,0 +1,142 @@
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createContact } from './contact.mjs'
+import { homeLanguage, loadCountries } from './language.mjs'
+import { serveMcp } from './mcp.mjs'
+import { pages, renderPage, sitemap } from './pages.mjs'
+import { budget, openStatistics } from './statistics.mjs'
+import { topics } from './topics.mjs'
+
+const assets = new Map()
+const files = {
+  'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
+  'sofia.webp': 'image/webp', 'swallow.webp': 'image/webp',
+  'apple-touch-icon.png': 'image/png', 'favicon-32.png': 'image/png',
+  'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',
+  'manrope-latin-wght-normal.woff2': 'font/woff2', 'manrope-cyrillic-wght-normal.woff2': 'font/woff2',
+  'dm-sans-latin-wght-normal.woff2': 'font/woff2',
+  'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain'
+}
+for (const [file, type] of Object.entries(files)) {
+  assets.set('/' + file, { type, data: readFileSync(new URL('./public/' + file, import.meta.url)) })
+}
+
+function send(res, status, content, type = 'application/json; charset=utf-8') {
+  const data = Buffer.isBuffer(content) || typeof content === 'string' ? content : JSON.stringify(content)
+  res.writeHead(status, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(data) })
+  res.end(data)
+}
+
+async function parseBody(req, res, limit) {
+  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return send(res, 415, { error: 'Use JSON.' })
+  }
+  const chunks = []
+  let length = 0
+  for await (const chunk of req) {
+    length += chunk.length
+    if (length > limit) return send(res, 413, { error: 'Request too large.' })
+    chunks.push(chunk)
+  }
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString())
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value
+  } catch {
+    // Reply without sending the submitted text back or writing it to a log.
+  }
+  send(res, 400, { error: 'Expected one JSON object.' })
+}
+
+async function post(req, res, path, services) {
+  const contact = path === '/contact'
+  const origin = req.headers.origin
+  if ((contact || origin !== undefined) && origin !== services.publicURL) {
+    return send(res, 403, { error: 'Origin not allowed.' })
+  }
+  if (contact && !services.contact) return send(res, 503, { error: 'Support is unavailable.' })
+  const body = await parseBody(req, res, contact ? 12_288 : 65_536)
+  if (!body) return
+  if (contact) {
+    const status = await services.contact(body)
+    return send(res, status, { accepted: status === 202 })
+  }
+  await serveMcp(req, res, body, services)
+}
+
+function route(req, res, services) {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'")
+  res.setHeader('Cache-Control', 'no-store')
+  const path = req.url.split('?')[0]
+  const { publicURL, statistics, countries } = services
+  const writable = path === '/contact' || path === '/mcp'
+  if (writable && req.method === 'POST') return post(req, res, path, services)
+  if (writable || !['HEAD', 'GET'].includes(req.method)) {
+    res.setHeader('Allow', writable ? 'POST' : 'GET, HEAD')
+    return send(res, 405, { error: 'Method not allowed.' })
+  }
+
+  if (path === '/health') return send(res, 200, { ok: true })
+  if (assets.has(path)) {
+    const { type, data } = assets.get(path)
+    res.setHeader('Cache-Control', 'public, max-age=3600')
+    return send(res, 200, data, type)
+  }
+  if (path === '/robots.txt') {
+    return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /contact\nDisallow: /mcp\nSitemap: ${publicURL}/sitemap.xml\n`, 'text/plain')
+  }
+  if (path === '/sitemap.xml') return send(res, 200, sitemap(publicURL), 'application/xml; charset=utf-8')
+  if (path === '/api/statistics') return send(res, 200, statistics.read())
+  const guide = path.match(/^\/api\/guides\/(bg|en)\/([a-z]+)$/)
+  if (guide && Object.hasOwn(topics, guide[2])) {
+    const [, language, topic] = guide
+    return send(res, 200, { topic, ...topics[topic][language], guide: publicURL + '/' + language + '/guide/' + topic })
+  }
+  if (['/en', '/bg'].includes(path)) {
+    res.writeHead(308, { Location: path + '/' })
+    return res.end()
+  }
+  const localized = path.match(/^\/(bg|en)\/(.*)$/)
+  if (path !== '/' && (!localized || !pages.includes(localized[2]))) {
+    return send(res, 404, '<!doctype html><html lang="en"><title>eSignal BG</title><p>Page not found. <a href="/">eSignal BG</a></p></html>', 'text/html; charset=utf-8')
+  }
+  const language = localized?.[1] || homeLanguage(req.headers, countries)
+  const page = localized?.[2] || ''
+  res.setHeader('Content-Language', language)
+  if (path === '/') res.setHeader('Vary', 'Accept-Language, Cookie, X-Real-IP')
+  return send(res, 200, renderPage({
+    language, page, publicURL, contactEnabled: Boolean(services.contact), statistics: statistics.read()
+  }), 'text/html; charset=utf-8')
+}
+
+export function createApp({ publicURL, statistics, countries, contact }) {
+  const services = { publicURL, statistics, countries, contact, allowCount: budget(30, 60_000) }
+  return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
+    try {
+      await route(req, res, services)
+    } catch {
+      console.error('Request could not be completed.')
+      if (!res.headersSent) send(res, 500, { error: 'Service unavailable.' })
+      else res.end()
+    }
+  })
+}
+
+if (import.meta.main) {
+  const { PORT = '3000', PUBLIC_URL, RAILWAY_VOLUME_MOUNT_PATH: volume, NODE_ENV } = process.env
+  const production = NODE_ENV === 'production'
+  if (production && (!volume || !PUBLIC_URL)) throw new Error('Production needs a volume and public URL')
+  const origin = new URL(PUBLIC_URL || 'http://localhost:' + PORT)
+  if (production && origin.protocol !== 'https:') throw new Error('Use an HTTPS address')
+  const statistics = openStatistics(volume ? join(volume, 'statistics.sqlite') : ':memory:')
+  const app = createApp({
+    publicURL: origin.origin, statistics, countries: loadCountries(), contact: createContact(process.env)
+  })
+  app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal BG is listening'))
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, () => app.close(() => statistics.close()))
+  }
+}
