@@ -7,6 +7,7 @@ import {
 } from 'lucide'
 import { topics } from './topics.mjs'
 import { topicIcons } from './topic-icons.mjs'
+import { swallow } from './swallow.mjs'
 import { policies } from './policies.mjs'
 import pkg from './package.json' with { type: 'json' }
 
@@ -127,6 +128,12 @@ function copyBox(text, t) {
 function guide({ topicId, topic, t, base, install }) {
   const links = topic.links.map(link =>
     `<a href="${escape(link.url)}" rel="noreferrer">${escape(link.label)} ${icon(ExternalLink, 17)}</a>`)
+  const choices = topicId === 'unsure'
+    ? Object.entries(topics).filter(([id]) => id !== 'unsure').map(([id, value]) => {
+        const { heading } = t(value.bg, value.en)
+        return `<a href="${base}guide/${id}">${escape(heading)} ${icon(ChevronRight, 17)}</a>`
+      })
+    : []
   return `<p class="lead">${escape(topic.summary)}</p>
     <div class="guide-grid">
       <section>
@@ -142,6 +149,7 @@ function guide({ topicId, topic, t, base, install }) {
       </section>
     </div>
     ${links.length ? `<section class="links"><h2>${t('Официални страници', 'Official pages')}</h2>${links.join('')}</section>` : ''}
+    ${choices.length ? `<section class="links"><h2>${t('Изберете според случая', 'Choose a guide')}</h2>${choices.join('')}</section>` : ''}
     <p class="small">${t('Проверете актуалните условия на институцията преди подаване. При непосредствена опасност се обадете на 112.',
       'Check the latest requirements with the authority before filing. Call 112 in immediate danger.')}</p>`
 }
@@ -247,6 +255,20 @@ function support({ t, base, contactEnabled }) {
       'You can also describe a technical issue in public without personal details on')} <a href="${repo}/issues">GitHub Issues</a>.</p>`
 }
 
+function searchData({ publicURL, base, page, heading }) {
+  const data = page ? {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'eSignal.bg', item: publicURL + base },
+      { '@type': 'ListItem', position: 2, name: heading, item: publicURL + base + page }
+    ]
+  } : {
+    '@type': 'WebSite', name: 'eSignal.bg', url: publicURL + '/',
+    inLanguage: languages, creator: { '@type': 'Person', name: 'DYanis' }
+  }
+  return JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')
+}
+
 export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
@@ -263,12 +285,21 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const descriptions = {
     '': t('Подайте сигнал до общината, Пътна полиция, КЗП, НАП, КЗК, РЗИ или БАБХ. Вижте какво е нужно и подгответе чернова с ChatGPT, Codex или Claude.',
       'Find the right Bulgarian authority for parking, traffic, consumer, tax, competition, health or food problems. Prepare a draft with ChatGPT, Codex or Claude.'),
-    install: t('Как да добавите eSignal.bg към ChatGPT, Codex или Claude.', 'How to use eSignal.bg with ChatGPT, Codex and Claude.'),
-    support: t('Връзка с автора на eSignal.bg за техническа помощ.', 'Get help from the creator of eSignal.bg.'),
-    privacy: t('Какво се пази при вас и как работи статистиката.', 'What stays in your files and how the public counts work.'),
-    terms: t('Условия за ползване на eSignal.bg.', 'Read the terms for using eSignal.bg.')
+    install: t('Вижте как да добавите безплатния плъгин eSignal.bg в ChatGPT, Codex или Claude. Сравнете версиите и опитайте с примерен сигнал.',
+      'Set up the free eSignal.bg plugin in ChatGPT, Codex or Claude. Compare the editions and try a sample report.'),
+    support: t('Свържете се с DYanis за проблем с плъгина или сайта. Не изпращайте тук сигнали до институции или лични документи.',
+      'Contact DYanis for help with the plugin or website. Keep reports for public offices and personal documents out of support messages.'),
+    privacy: t('Вижте как да управлявате личния си профил, историята и напомнянията и какво се споделя при доброволно участие в статистиката.',
+      'Learn where the plugin saves your profile, case history and reminders, how to remove them and what the optional statistics include.'),
+    terms: t('Как да използвате eSignal.bg за подготовка на сигнал, какво да проверите преди подаване и кога е нужно вашето одобрение.',
+      'Read how to use eSignal.bg to prepare a report, what to check before you file and when your approval is needed.')
   }
-  const title = escape(topic?.heading || labels[page])
+  const heading = topic?.heading || {
+    install: t('Инсталиране в ChatGPT, Codex и Claude', 'Install in ChatGPT, Codex and Claude'),
+    support: t('Техническа помощ за плъгина', 'Plugin support'),
+    terms: t('Условия за ползване', 'Terms of use')
+  }[page] || labels[page]
+  const title = escape(heading)
   const description = escape(topic?.summary || descriptions[page])
   const canonical = publicURL + base + page
   const links = languages.map(code => `<link rel="alternate" hreflang="${code}" href="${publicURL}/${code}/${page}">`)
@@ -308,20 +339,28 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:site_name" content="eSignal.bg">
   <meta property="og:title" content="${title} | eSignal.bg">
   <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${publicURL}/sofia.webp">
+  <meta property="og:locale" content="${t('bg_BG', 'en_GB')}">
+  <meta property="og:locale:alternate" content="${t('en_GB', 'bg_BG')}">
+  <meta property="og:image" content="${publicURL}${scenes[0]}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="854">
+  <meta property="og:image:alt" content="${t('Хартиен макет на София с трамвай и Витоша', 'A paper model of Sofia with a tram and Vitosha Mountain')}">
+  <script type="application/ld+json">${searchData({ publicURL, base, page, heading })}</script>
   <meta property="og:url" content="${canonical}">
   <meta name="theme-color" content="#f8fcfb">
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=4">
+  <link rel="stylesheet" href="/site.css?v=5">
+  <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
   <script defer src="/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
   <header><div class="wrap">
-    <a class="brand" href="${base}"><img width="72" height="72" src="/swallow.webp" alt="">eSignal<span>.bg</span></a>
+    <a class="brand" href="${base}" aria-label="eSignal.bg">${swallow}eSignal<span>.bg</span></a>
     <nav class="desktop" aria-label="${t('Основно меню', 'Main menu')}">${menu}</nav>
     <div class="languages" role="group" aria-label="${t('Език', 'Language')}">${switches.join('')}</div>
     <details class="mobile"><summary aria-label="${t('Меню', 'Menu')}">${icon(Menu, 24)}</summary>
