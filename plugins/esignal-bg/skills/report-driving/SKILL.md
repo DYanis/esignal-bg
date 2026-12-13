@@ -1,11 +1,11 @@
 ---
 name: report-driving
-description: Report past unsafe driving or a traffic violation to Bulgarian Traffic Police, including a dashcam incident. Stop for emergencies.
+description: Use when reporting past unsafe driving or a traffic violation in Bulgaria, including dashcam footage.
 ---
 
 # Unsafe driving
 
-If someone may need urgent help, direct the user to call [112](https://www.mvr.bg/112/) from safety. Do not collect evidence or continue a complaint while the user is driving.
+If someone may need urgent help, direct the user to call [112](https://www.mvr.bg/112/) from safety and stop. Do not collect evidence or continue a complaint while the user is driving.
 
 For a past event, follow the [shared reporting steps](../report-bulgaria/SKILL.md) with topic `driving`. Ask for the date, local time, road and direction, a nearby junction or landmark, what the person saw and who saw it. Ask whether they have the original clip or photo, a useful time in the clip and any known clock error. Never ask someone to follow a vehicle.
 

@@ -56,10 +56,10 @@ Write a short subject, factual timeline, place, direct observations, uncertainty
 
 Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. On a change or cancellation, stop and [cancel the old local preview](references/local-files.md#cancel-or-edit) before making any edits.
 
-Use a supported browser or email tool for one approved action only. Never use the public MCP service, project support form or GitHub to file. If you cannot show and verify the full draft, establish approval, or safely perform the action, let the sender finish on the official page. Do not retry an uncertain result.
+Respect manual routes. Only the sender files tax reports and formal competition petitions. For other eligible reports, use a supported browser or email tool for one approved action only. Never use the public MCP service, project support form or GitHub to file. If you cannot show and verify the full draft, establish approval, or safely perform the action, let the sender finish on the official page. Do not retry an uncertain result.
 
 ## Record the result
 
-Check the actual receipt. Distinguish a draft, manual handoff, uncertain delivery, transmission, acknowledgement and registration. Give the user any real reference and next step. Offer [follow-up](../report-follow-up/SKILL.md), including records in their files and a choice of recurring checks.
+Check for a new receipt matching this attempt. Distinguish a draft, manual handoff, uncertain delivery, transmission, acknowledgement and registration. Give the user safe references and the next step privately. Leave access codes with the sender. Offer [follow-up](../report-follow-up/SKILL.md), including records in their files and a choice of recurring checks.
 
 Only after a real, confirmed outcome, offer to share one optional count with the public service. Explain what changes and that it cannot be undone. Never assume permission, count a test or infer consent from filing. Follow the [count rules](references/filing.md). Skip this for anonymous tips and uncertain results.

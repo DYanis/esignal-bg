@@ -51,7 +51,7 @@ Ask once for missing facts. Include place, time, what the person observed, wheth
 
 ## Prepare and review
 
-Name one recipient and link to its official page. Use only facts the sender gives for this request. Draft a subject, timeline, observations, uncertainties, specific request, list of available evidence and a reply route. Mark missing details. Never invent a date, file, motive, violation or legal result.
+Name one recipient and link to its official page. Use only facts the sender gives for this request. Draft a subject, timeline, observations, uncertainties, specific request, list of available evidence and a reply route. State what is available without claiming that a file is attached. Mark missing details. Never invent a date, file, motive, violation or legal result.
 
 Follow [approval and filing](references/filing.md) before entering any data. Offer a private PDF or the visible official form where available. If these are unavailable, show the draft in a private conversation and leave filing to the sender. Never file with missing required facts.
 

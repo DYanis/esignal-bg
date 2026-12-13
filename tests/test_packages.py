@@ -169,8 +169,12 @@ class Packages(unittest.TestCase):
             for link in re.findall(r"\]\(([^)]+)\)", content):
                 if link.startswith("https://"):
                     continue
-                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(root).as_posix()
-                self.assertIn(target, allowed)
+                path, _, anchor = link.partition("#")
+                target = (file.parent / path).resolve()
+                self.assertIn(target.relative_to(root).as_posix(), allowed)
+                if anchor:
+                    headings = re.findall(r"^#{1,6} (.+)$", target.read_text(encoding="utf-8"), re.M)
+                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], link)
             for block in re.findall(r"^" + chr(96) * 3 + r"json\n(.*?)\n" + chr(96) * 3, content, re.M | re.S):
                 self.assertIn("op", json.loads(block))
 
