@@ -285,12 +285,12 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${publicURL}/sofia.webp">
   <meta property="og:url" content="${canonical}">
-  <meta name="theme-color" content="#f2e9db">
+  <meta name="theme-color" content="#f8fcfb">
   <link rel="icon" sizes="any" href="/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=2">
+  <link rel="stylesheet" href="/site.css?v=3">
   <script defer src="/site.js?v=2"></script>
 </head>
 <body>
