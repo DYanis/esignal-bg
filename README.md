@@ -2,7 +2,7 @@
   <img src="plugins/esignal-bg/assets/icon.png" width="104" height="104" alt="A white origami swallow with green and red folds">
 </p>
 
-<h1 align="center">eSignal BG</h1>
+<h1 align="center">eSignal.bg</h1>
 <p align="center"><b>Report problems in Bulgaria</b></p>
 <p align="center">
   <a href="https://esignal-bg-production.up.railway.app/en/">English</a> ·
@@ -12,11 +12,11 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-Describe a problem in Bulgarian or English. eSignal BG helps you find the right office, gather evidence and write a report in Bulgarian. You review the full draft before anything goes out.
+Describe a problem in Bulgarian or English. eSignal.bg helps you find the right office, gather evidence and write a report in Bulgarian. You review the full draft before anything goes out.
 
 > A car blocked the pavement in Sofia yesterday. Where can I report it? Help me prepare a draft. Do not send it.
 
-**In immediate danger, call 112 from a safe place.** eSignal BG is a free, independent project by [DYanis](https://github.com/DYanis). It covers incidents in Bulgaria. It has no government affiliation.
+**In immediate danger, call 112 from a safe place.** eSignal.bg is a free, independent project by [DYanis](https://github.com/DYanis). It covers incidents in Bulgaria. It has no government affiliation.
 
 ## Get started
 
@@ -44,7 +44,7 @@ The [Claude directory edition](plugins/claude-directory) has the same seven topi
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install). MCP is a way for a chat app to call a tool. This connection works without an eSignal BG account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 

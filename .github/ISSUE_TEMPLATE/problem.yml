@@ -1,5 +1,5 @@
 name: Report a plugin or website problem
-description: Help improve eSignal BG. This issue is public.
+description: Help improve eSignal.bg. This issue is public.
 title: "[Problem] "
 body:
   - type: markdown

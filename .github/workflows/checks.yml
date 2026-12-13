@@ -1,4 +1,4 @@
-name: Check eSignal BG
+name: Check eSignal.bg
 
 on:
   push:
