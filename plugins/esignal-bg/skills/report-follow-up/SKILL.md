@@ -5,7 +5,7 @@ description: Use when checking a Bulgarian report, saving its reference, listing
 
 # Follow up on a report
 
-For a competition tip, stop before any lookup if the sender is anonymous or has not chosen whether to give a name. Give private guidance only. Never open records, save a reference, use tools or accounts, schedule checks or add counts. The sender checks replies privately.
+For any anonymous report, or a competition tip where the sender has not decided whether to give a name, stop before asking for details. Give private guidance only. Leave reply checks to the sender. Skip tools, accounts, records, reminders and counts even if the office is unknown.
 
 Check which case and source the user means. With permission, use [local files](../report-bulgaria/references/local-files.md) to `list` saved summaries and `show` only the matching case. Use the original local ID for a temporary case. If the office and date match more than one, ask for a distinguishing detail and wait. If no record is available, ask for the minimum safe details. Never request private links, credentials or a reference that grants access. The sender handles sign-in, codes and signatures.
 

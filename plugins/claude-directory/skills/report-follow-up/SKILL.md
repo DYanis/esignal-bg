@@ -5,7 +5,7 @@ description: Use when checking a Bulgarian report, keeping a private reference o
 
 # Follow up
 
-For a competition tip, stop before any lookup if the sender is anonymous or has not chosen whether to give a name. Give private guidance only. Never open records, save a reference, use tools or accounts, schedule checks or add counts. The sender checks replies privately.
+For any anonymous report, or a competition tip where the sender has not decided whether to give a name, stop before asking for details. Give private guidance only. Leave reply checks to the sender. Skip tools, accounts, records, reminders and counts even if the office is unknown.
 
 Never ask for a private link, password, code or identifier. Never search chat history, memory, summaries or user files.
 
