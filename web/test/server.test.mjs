@@ -131,11 +131,15 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
+    const fullDownload = lang === 'bg' ? 'Изтегли пълната версия от GitHub' : 'Download the full GitHub edition'
+    assert.ok(claudeSteps.includes(fullDownload))
+    assert.ok(!chatSteps.includes(fullDownload))
     for (const page of ['', 'install']) {
       const both = await (await fetch(`${live}/${lang}/${page}`)).text()
       assert.ok(both.includes(`href="${chatgpt}"`))
       assert.ok(both.includes(`href="${claude}"`))
       assert.doesNotMatch(both, /ZIP|\.zip/)
+      assert.ok(!both.includes(fullDownload))
     }
   }
   assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)

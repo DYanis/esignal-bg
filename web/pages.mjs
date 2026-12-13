@@ -142,7 +142,10 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       return `<a href="${listing}">${t('Отвори в каталога', 'Open in the directory')} ${icon(ExternalLink, 15)}</a>`
     }
     const file = `esignal-bg-${zip}-${release}.zip`
-    return `<a href="${repo}/releases/download/v${release}/${file}">${t('Изтегли плъгина', 'Download the plugin')} (ZIP)</a>`
+    const label = platform === 'claude'
+      ? t('Изтегли пълната версия от GitHub', 'Download the full GitHub edition')
+      : t('Изтегли плъгина', 'Download the plugin')
+    return `<a href="${repo}/releases/download/v${release}/${file}">${label} (ZIP)</a>`
   }
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
