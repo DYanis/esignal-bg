@@ -322,7 +322,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
   <header><div class="wrap">
-    <a class="brand" href="${base}">${swallow}eSignal<span>.bg</span></a>
+    <a class="brand" href="${base}" aria-label="eSignal.bg">${swallow}eSignal<span>.bg</span></a>
     <nav class="desktop" aria-label="${t('Основно меню', 'Main menu')}">${menu}</nav>
     <div class="languages" role="group" aria-label="${t('Език', 'Language')}">${switches.join('')}</div>
     <details class="mobile"><summary aria-label="${t('Меню', 'Menu')}">${icon(Menu, 24)}</summary>

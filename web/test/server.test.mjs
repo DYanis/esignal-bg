@@ -52,6 +52,7 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.ok(html.includes(' | eSignal.bg</title>'))
       assert.ok(html.includes('property="og:site_name" content="eSignal.bg"'))
       const brand = html.match(/<a class="brand".*?<\/a>/s)?.[0]
+      assert.ok(brand?.includes('aria-label="eSignal.bg"'))
       assert.match(brand, /<svg class="brand-bird"[^>]*aria-hidden="true"[^>]*focusable="false"/)
       assert.match(brand, /<\/svg>eSignal<span>\.bg<\/span>/)
       assert.ok(brand.includes('class="far-wing"') && brand.includes('class="near-wing"'))
