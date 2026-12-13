@@ -26,7 +26,8 @@ def check_path(path):
     require(path.is_absolute() and ".." not in path.parts, "unsafe_path")
     if os.name == "nt":
         require(len(path.drive) == 2 and ":" not in str(path)[2:], "unsafe_path")
-        require(not path.is_reserved() and ctypes.windll.kernel32.GetDriveTypeW(path.anchor)
+        reserved = os.path.isreserved(path) if hasattr(os.path, "isreserved") else path.is_reserved()
+        require(not reserved and ctypes.windll.kernel32.GetDriveTypeW(path.anchor)
                 in (2, 3, 5, 6), "unsafe_path")
     for item in (*reversed(path.parents), path):
         info = item.lstat()
