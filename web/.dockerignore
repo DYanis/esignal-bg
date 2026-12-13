@@ -5,6 +5,7 @@ node_modules
 *.tmp
 *.db*
 *.sqlite*
-test
+test/*
+!test/public.test.mjs
 coverage
 .git

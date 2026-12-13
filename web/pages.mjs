@@ -107,12 +107,14 @@ function guide({ topic, t, base, install }) {
       'Check the latest requirements with the authority before filing. Call 112 in immediate danger.')}</p>`
 }
 
-function installation({ t, publicURL, base }) {
+function installation({ t, publicURL, base, demoAvailable }) {
   return `<p class="lead">${t(
     'Изберете къде искате да ползвате eSignal BG. Достъпните функции зависят от приложението и настройките ви.',
     'Choose where to use eSignal BG. Available features depend on your app and its settings.')}</p>
     <section>
       <h2>ChatGPT · Claude · Cowork</h2>
+      <p>${t('Ако приложението ви позволява да добавите плъгин от ZIP файл, изберете пакета за OpenAI или Claude от',
+        'If your app accepts plugin uploads, choose the OpenAI or Claude ZIP from')} <a href="${repo}/releases">GitHub Releases</a>.</p>
       <p>${t('Ако приложението ви поддържа връзка с външен MCP сървър, добавете този адрес в настройките за приложения или конектори.',
         'If your app accepts a remote MCP server, add this address in your app or connector settings.')}</p>
       ${copyBox(publicURL + '/mcp', t)}
@@ -127,6 +129,7 @@ function installation({ t, publicURL, base }) {
         'To install the plugin from GitHub, run these commands one at a time in your terminal.')}</p>
       ${copyBox('codex plugin marketplace add DYanis/esignal-bg', t)}
       ${copyBox('codex plugin add esignal-bg@esignal', t)}
+      ${demoAvailable ? `<p><a href="/demo.webm">${t('Вижте пример с Codex и тестови данни', 'Watch a Codex demo with sample data')} (WebM)</a></p>` : ''}
     </section>
     <section>
       <h2>Claude Code</h2>
@@ -168,7 +171,7 @@ function support({ t, base, contactEnabled }) {
       'You can also describe a technical issue in public without personal details on')} <a href="${repo}/issues">GitHub Issues</a>.</p>`
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled }) {
+export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
   const topic = page.startsWith('guide/') ? topics[page.slice(6)][language] : null
@@ -195,7 +198,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const switches = languages.map(code =>
     `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
        aria-label="${code === 'bg' ? 'БГ · Български' : 'EN · English'}"${code === language ? ' aria-current="true"' : ''}>${code === 'bg' ? 'БГ' : 'EN'}</a>`)
-  const context = { t, base, topic, publicURL, statistics, contactEnabled, install, how, stats }
+  const context = { t, base, topic, publicURL, statistics, contactEnabled, demoAvailable, install, how, stats }
   let content
   if (!page) {
     content = home({ ...context, title: t('Подайте сигнал <br>в <em>България.</em>', 'Report problems <br>in <em>Bulgaria.</em>') })

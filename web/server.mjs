@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createContact } from './contact.mjs'
 import { homeLanguage, loadCountries } from './language.mjs'
@@ -16,8 +16,10 @@ const files = {
   'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',
   'manrope-latin-wght-normal.woff2': 'font/woff2', 'manrope-cyrillic-wght-normal.woff2': 'font/woff2',
   'dm-sans-latin-wght-normal.woff2': 'font/woff2',
-  'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain'
+  'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain',
+  'lucide-license.txt': 'text/plain'
 }
+if (existsSync(new URL('./public/demo.webm', import.meta.url))) files['demo.webm'] = 'video/webm'
 for (const [file, type] of Object.entries(files)) {
   assets.set('/' + file, { type, data: readFileSync(new URL('./public/' + file, import.meta.url)) })
 }
@@ -26,6 +28,22 @@ function send(res, status, content, type = 'application/json; charset=utf-8') {
   const data = Buffer.isBuffer(content) || typeof content === 'string' ? content : JSON.stringify(content)
   res.writeHead(status, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(data) })
   res.end(data)
+}
+
+// A player can seek to one section of the short public recording.
+export function sendRecording(res, data, range) {
+  res.setHeader('Accept-Ranges', 'bytes')
+  const type = 'video/webm'
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range || '')
+  if (!match || (!match[1] && !match[2])) return send(res, 200, data, type)
+  const start = match[1] ? Number(match[1]) : Math.max(0, data.length - Number(match[2]))
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), data.length - 1) : data.length - 1
+  if (start > end) {
+    res.setHeader('Content-Range', 'bytes */' + data.length)
+    return send(res, 416, '', type)
+  }
+  res.setHeader('Content-Range', `bytes ${start}-${end}/${data.length}`)
+  return send(res, 206, data.subarray(start, end + 1), type)
 }
 
 async function parseBody(req, res, limit) {
@@ -83,6 +101,7 @@ function route(req, res, services) {
   if (assets.has(path)) {
     const { type, data } = assets.get(path)
     res.setHeader('Cache-Control', 'public, max-age=3600')
+    if (type === 'video/webm') return sendRecording(res, data, req.headers.range)
     return send(res, 200, data, type)
   }
   if (path === '/robots.txt') {
@@ -108,7 +127,8 @@ function route(req, res, services) {
   res.setHeader('Content-Language', language)
   if (path === '/') res.setHeader('Vary', 'Accept-Language, Cookie, X-Real-IP')
   return send(res, 200, renderPage({
-    language, page, publicURL, contactEnabled: Boolean(services.contact), statistics: statistics.read()
+    language, page, publicURL, contactEnabled: Boolean(services.contact),
+    demoAvailable: assets.has('/demo.webm'), statistics: statistics.read()
   }), 'text/html; charset=utf-8')
 }
 
