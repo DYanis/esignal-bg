@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.zip
+*.pdf
+*.ics
+*.sqlite*
+*.db*
+*.private.json
+.env
+.env.*
+.DS_Store
+Thumbs.db
