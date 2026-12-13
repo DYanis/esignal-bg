@@ -23,7 +23,7 @@ function createServer({ statistics, allowCount, publicURL }) {
 
   server.registerTool('get_reporting_guide', {
     title: 'Find the right Bulgarian authority',
-    description: 'Get an official link, a checklist and a sample chat request. Choose unsure if the issue spans several authorities. Recheck the office and current form before filing. No personal data.',
+    description: 'Only for reports of incidents in Bulgaria. Skip permits, renewals, appeals, emergencies and issues in other countries. Get official links and a checklist. Use unsure only for an unclear Bulgarian report. Recheck the office and current form before filing. No personal data.',
     inputSchema: z.strictObject({
       topic: z.enum(Object.keys(topics)),
       language: z.enum(['bg', 'en'])
@@ -35,7 +35,7 @@ function createServer({ statistics, allowCount, publicURL }) {
 
   server.registerTool('get_report_statistics', {
     title: 'Read community totals',
-    description: 'Read the voluntary public totals for submissions and receipts. These are unverified counts. This cannot look up a case.',
+    description: 'Read the voluntary public totals for submissions and receipts. Always explain that the totals are voluntary and unverified, even when zero. This cannot look up a case.',
     inputSchema: z.strictObject({}),
     annotations: readOnly
   }, () => result(statistics.read()))
