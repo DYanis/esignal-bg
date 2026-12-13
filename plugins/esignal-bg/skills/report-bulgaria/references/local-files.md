@@ -46,7 +46,7 @@ Show the exact short phrase from `approval_text` and ask the sender to reply wit
 
 Immediately before the one approved action, compare the live destination, sending account, fields and files with the preview. Pass the current full `report` to `claim`, together with `case_id`, `digest` and `approval` containing the exact reply. Never reuse a previous reply. If there is a mismatch, a changed page, a delay past expiry or any doubt, stop.
 
-Only a successful `claim` returning `pending` lets the host make that one attempt. A preview expires after 15 minutes. The claim records that the attempt may start. It never proves transmission. Keep the approved files unchanged through submission. If no safe host action is possible, stop. A repeated or parallel claim, a changed file or PDF, or a duplicate recorded attempt blocks another send. Duplicate checks end on record deletion or temporary record expiry. Never rely on a new draft as proof that an earlier attempt failed.
+Only a successful `claim` returning `pending` lets the host make that one attempt. A preview expires after 15 minutes. The claim records that the attempt may start. It never proves transmission. Keep the approved files unchanged through submission. If no safe host action is possible, stop. A repeated or parallel claim, a changed file or PDF, or a duplicate recorded attempt blocks another send. The duplicate check compares destination, fields and file contents regardless of the account label. The full approval still binds the exact account. For temporary cases the check lasts 15 minutes from claim or handoff. Deleting a record ends its protection. Never rely on a new draft as proof that an earlier attempt failed.
 
 For personal filing use `{"op":"handoff","case_id":"<id>"}` instead of claiming. It prevents later host submission. Let the user check the official page, documents and evidence again. A handoff proves no delivery. If already claimed, check the outcome before suggesting any manual filing.
 
@@ -60,6 +60,16 @@ For personal filing use `{"op":"handoff","case_id":"<id>"}` instead of claiming.
 ```json
 {"op":"update","case_id":"<id>","status":"registered","source":"portal","registration":"SAMPLE-1"}
 ```
+
+### Start tracking later
+
+If a report was filed separately or the sender chose a temporary draft, ask whether to save only the result for follow-up. Check for an existing record first. Use `update` on a matching saved case. With new permission, use `save_outcome` for an observed result. Use the same topic, office and public page as the draft. Include `case_id` for a temporary claim or handoff that is still available. Omit it for an independent filing or an expired record. Include `reported_on` only if the original filing date is known. Use the same sources, status values and references as for `update`.
+
+```json
+{"op":"save_outcome","consent":true,"topic":"parking","recipient":"Example municipal office","url":"https://example.invalid/form","reported_on":"2025-11-01","source":"paper","status":"registered","registration":"SAMPLE-1"}
+```
+
+This creates no draft or permission to send. A record with `follow_up_only` can receive updates and reminders. Never share a public count for it. A record created without a draft has no file or message hashes to compare. Always check existing cases before any new filing.
 
 ## Optional count check
 
@@ -115,4 +125,4 @@ The result points to a local `ics` file with a neutral identifier. The user must
 
 Records live in `.esignal-bg` in the current user's home, outside the plugin. Windows protects the records with current-user DPAPI encryption and restricts folder access to the owner. POSIX uses mode `0700` on the folder and `0600` on files. PDFs and calendars are readable files. Use a private, local, unsynced home directory. Avoid shared accounts.
 
-A temporary draft needs a short-lived record with an opaque ID, channel, dates, status and comparison hashes. It is absent from `list`. Use `delete_case` as soon as the user finishes with a temporary draft. Otherwise the next successful command after expiry clears the temporary record and expired PDFs. There is no background cleanup. Saved cases and profiles remain until deleted.
+A temporary draft needs a short-lived record with an opaque ID, channel, dates, status and comparison hashes. It is absent from `list`. The review copy expires 15 minutes after creation. A temporary attempt stays for 15 minutes after claim or handoff to prevent duplicate sends. The next successful command after each deadline clears the expired data. Delete earlier only at the user's request. There is no background cleanup. Saved cases and profiles remain until deleted.

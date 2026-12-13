@@ -36,6 +36,6 @@ For verified transmission only, ask if the user wants to add one to the public n
 - Use `submitted_with_receipt` once when both are already confirmed.
 - Use `receipt_for_previous` only for a later acknowledgement of a previously counted report with no counted receipt.
 
-With a saved case, record the filing outcome first. Use [the local count check](local-files.md#optional-count-check) before the public call. Stop if that check fails. Without a local case, use the sender's history and skip the count if past sharing is unclear.
+Skip public counts for records saved later for follow-up only. With a saved case, record the filing outcome first. Use [the local count check](local-files.md#optional-count-check) before the public call. Stop if that check fails. Without a local case, use the sender's history and skip the count if past sharing is unclear.
 
 Send only `outcome` and `consent` set to `true`. Never retry a failed or uncertain count automatically. No count is needed to use any other feature. `get_report_statistics` returns community totals, never case status.

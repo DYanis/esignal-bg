@@ -156,6 +156,38 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, "check_existing_case"):
             local.execute(self.claim)
 
+    def test_temporary_attempt_survives_review_expiry(self):
+        for method in ("claim", "handoff"):
+            first = local.now()
+            with self.subTest(method=method), patch.object(local, "now", return_value=first) as clock:
+                self.preview(False)
+                original, key, pdf = self.claim, self.key, self.pdf
+                clock.return_value = first + timedelta(minutes=5)
+                self.preview(False, view="form")
+                clock.return_value = first + timedelta(minutes=14, seconds=59)
+                if method == "claim":
+                    local.execute(original)
+                else:
+                    self.call("handoff", case_id=key)
+                for seconds in (900, 1199):
+                    clock.return_value = first + timedelta(seconds=seconds)
+                    self.assertFalse(self.call("list")["cases"])
+                    self.assertFalse(pdf.exists())
+                    self.assertNotIn("digest", self.stored()["cases"][key])
+                    with self.assertRaisesRegex(Rejected, "check_existing_case"):
+                        local.execute(self.claim)
+                clock.return_value = first + timedelta(minutes=29, seconds=59)
+                self.call("list")
+                self.assertFalse(self.stored()["cases"])
+
+    def test_changing_only_account_label_never_allows_a_duplicate(self):
+        self.preview(view="form")
+        local.execute(self.claim)
+        self.report["account"] = "Personal"
+        self.preview(view="form")
+        with self.assertRaisesRegex(Rejected, "check_existing_case"):
+            local.execute(self.claim)
+
     def test_expiry_temporary_draft_and_saved_history(self):
         self.preview(False)
         temp_key, temp_pdf = self.key, self.pdf
@@ -187,6 +219,54 @@ class LocalFiles(unittest.TestCase):
             self.call("update", case_id=self.key, source="portal", status="sent")
         with self.assertRaises(Rejected):
             local.execute(self.claim)
+
+    def test_optional_follow_up_after_temporary_or_independent_filing(self):
+        details = {key: self.report[key] for key in ("topic", "recipient", "url")}
+        details.update(status="registered", source="portal", registration="SAMPLE-1",
+                       reported_on="2025-11-01", consent=True)
+        self.preview(False, view="form")
+        with self.assertRaisesRegex(Rejected, "save_unavailable"):
+            self.call("save_outcome", case_id=self.key, **details)
+        local.execute(self.claim)
+        with self.assertRaisesRegex(Rejected, "permission_required"):
+            self.call("save_outcome", case_id=self.key, **(details | {"consent": False}))
+        self.assertFalse(self.call("list")["cases"])
+        with self.assertRaisesRegex(Rejected, "office_mismatch"):
+            self.call("save_outcome", case_id=self.key, **(details | {"topic": "tax"}))
+        saved = self.call("save_outcome", case_id=self.key, **details)
+        self.assertEqual(saved, {"case_id": self.key, "status": "registered"})
+        with self.assertRaises(Rejected):
+            self.call("save_outcome", case_id=self.key, **details)
+        with patch.object(local, "now", return_value=local.now() + timedelta(days=1)):
+            self.preview(False, view="form")
+            with self.assertRaisesRegex(Rejected, "check_existing_case"):
+                local.execute(self.claim)
+        details.update(registration="SAMPLE-2", topic="tax")
+        for change in ({"consent": False}, {"url": "https://example.invalid/?id=123"},
+                       {"registration": ""}, {"status": "pending"}, {"fields": {}},
+                       {"topic": "other"}, {"reported_on": "3000-02-01"}):
+            with self.assertRaises(Rejected):
+                self.call("save_outcome", **(details | change))
+        other = self.call("save_outcome", **details)
+        self.assertEqual(len(self.call("list")["cases"]), 2)
+        for result in (saved, other):
+            key = result["case_id"]
+            case = self.call("show", case_id=key)
+            self.assertEqual(case["reported_on"], "2025-11-01")
+            self.assertEqual([x["status"] for x in case["history"]], ["registered"])
+            self.assertTrue(case["follow_up_only"])
+            with self.assertRaises(Rejected):
+                self.call("handoff", case_id=key)
+            with self.assertRaises(Rejected):
+                local.execute(self.claim | {"case_id": key})
+            with self.assertRaisesRegex(Rejected, "count_unavailable"):
+                self.call("prepare_count", case_id=key, consent=True, outcome="submitted_with_receipt")
+            start = (local.now() + timedelta(days=1)).strftime(local.UTC)
+            result = self.call("reminder", case_id=key, interval_days=7, consent=True,
+                               start=start, end=start)
+            self.assertTrue(Path(result["ics"]).is_file())
+            self.call("update", case_id=key, status="closed", source="user")
+        self.assertFalse(list(self.folder.glob("*.pdf")))
 
     def test_unreadable_state_blocks_filing_and_is_not_replaced(self):
         self.preview()

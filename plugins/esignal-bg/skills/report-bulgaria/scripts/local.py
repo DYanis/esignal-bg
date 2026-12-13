@@ -24,6 +24,7 @@ OPS = {
     "list": ("", ""),
     "show": ("case_id", ""),
     "update": ("case_id status source", "receipt registration"),
+    "save_outcome": ("topic recipient url status source consent", "case_id receipt registration reported_on"),
     "delete_case": ("case_id confirm", ""),
     "prepare_count": ("case_id outcome consent", ""),
     "confirm_count": ("case_id outcome", ""),
@@ -130,10 +131,14 @@ def validate_report(report, folder):
 
 
 def fingerprint(report, evidence):
-    # A new language, filename or recipient label must not enable an accidental retry.
+    # Display labels can vary between previews of the same attempt.
     target = report.get("to", report["url"])
     files = sorted(item["sha256"] for item in evidence)
-    return sha256(encode([target, report.get("account"), report["fields"], files]))
+    return sha256(encode([target, report["fields"], files]))
+
+
+def office_digest(data):
+    return sha256(encode([data["topic"], data["recipient"], data["url"]]))
 
 
 def approval_digest(case, report, evidence):
@@ -183,6 +188,8 @@ def preview(request, folder, cases, exports):
     if saved:
         case.update(topic=report["topic"], recipient=report["recipient"],
                     url=report["url"], history=[])
+    else:
+        case["office_digest"] = office_digest(report)
     change(case, "preview", "local")
     case["digest"] = approval_digest(case, report, evidence)
     cases[case_id] = case
@@ -209,22 +216,54 @@ def use_preview(request, folder, cases, case):
         evidence = validate_report(report, folder)
         require(approval_digest(case, report, evidence) == digest, "preview_changed")
         status = "pending"
-    require(case["created_at"] <= now().strftime(UTC) < case["expires_at"], "expired")
-    require(not any(other["fingerprint"] == case["fingerprint"]
+    started = now()
+    require(case["created_at"] <= started.strftime(UTC) < case["expires_at"], "expired")
+    require(not any(other.get("fingerprint") == case["fingerprint"]
                     and other["status"] not in ("preview", "expired") for other in cases.values()),
             "check_existing_case")
+    if not case["saved"]:
+        # A late claim must outlive the review copy while the host is sending.
+        case["discard_at"] = (started + timedelta(minutes=15)).strftime(UTC)
     change(case, status, "local")
     return {"case_id": case_id, "status": status}
+
+
+def save_outcome(request, cases):
+    require(request["topic"] in TOPICS)
+    text(request["recipient"], 160)
+    official_page(request["url"])
+    if "case_id" in request:
+        case = cases.get(request["case_id"])
+        require(case and not case["saved"] and case["status"] in ("pending", "handoff"),
+                "save_unavailable")
+        require(case.get("office_digest") == office_digest(request), "office_mismatch")
+        del case["office_digest"]
+        case.pop("discard_at", None)
+    else:
+        case = {"case_id": uuid.uuid4().hex, "created_at": now().strftime(UTC)}
+    if "reported_on" in request:
+        reported = datetime.strptime(request["reported_on"], "%Y-%m-%d").date()
+        require(reported.isoformat() == request["reported_on"] and
+                reported <= (now() + timedelta(hours=14)).date())
+        case["reported_on"] = reported.isoformat()
+    case.update(topic=request["topic"], recipient=request["recipient"], url=request["url"],
+                saved=True, follow_up_only=True, history=[])
+    result = update(request, case)
+    cases[case["case_id"]] = case
+    return result
 
 
 def update(request, case):
     status = request["status"]
     source = request["source"]
     require(source in ("user", "portal", "email", "phone", "paper"))
-    require(case["saved"] and case["status"] in NEXT, "update_unavailable")
     refs = {key: request[key] for key in ("registration", "receipt") if key in request}
-    require(status in NEXT[case["status"]] or (status == case["status"] and
-            any(case.get(key) != value for key, value in refs.items())), "invalid_transition")
+    if request["op"] == "save_outcome":
+        require(status in OUTCOMES, "invalid_transition")
+    else:
+        require(case["saved"] and case["status"] in NEXT, "update_unavailable")
+        require(status in NEXT[case["status"]] or (status == case["status"] and
+                any(case.get(key) != value for key, value in refs.items())), "invalid_transition")
     for value in refs.values():
         require(re.fullmatch(r"[\w№][\w№ ./()-]*", text(value, 80)))
     require(status != "registered" or "registration" in refs or "registration" in case)
@@ -236,6 +275,7 @@ def update(request, case):
 
 def local_count(request, case):
     # Reserve once before the public call. A lost reply must never trigger a retry.
+    require(not case.get("follow_up_only"), "count_unavailable")
     outcome = request["outcome"]
     if request["op"] == "confirm_count":
         require("count_attempt" in case and case["count_attempt"] == outcome, "count_unavailable")
@@ -317,14 +357,16 @@ def dispatch(request, folder, state, exports):
                 remove_private(folder / f"{key}.pdf")
                 del case["pdf_hash"]
             del case["digest"]
-            if not case["saved"]:
-                del cases[key]
-            elif case["status"] == "preview":
+            if case["saved"] and case["status"] == "preview":
                 change(case, "expired", "local")
+        if not case["saved"] and current >= case.get("discard_at", case["expires_at"]):
+            del cases[key]
     if op.endswith("_profile") or op == "profile_status":
         return handle_profile(request, state)
     if op == "preview":
         return preview(request, folder, cases, exports)
+    if op == "save_outcome":
+        return save_outcome(request, cases)
     if op == "list":
         summary = ("case_id", "topic", "recipient", "status", "updated_at")
         saved = [c for c in cases.values() if c["saved"]]
@@ -336,7 +378,7 @@ def dispatch(request, folder, state, exports):
     if op in ("claim", "handoff"):
         return use_preview(request, folder, cases, case)
     if op == "show":
-        return {k: v for k, v in case.items() if k not in ("digest", "fingerprint", "pdf_hash")}
+        return {k: v for k, v in case.items() if k not in ("digest", "office_digest", "fingerprint", "pdf_hash")}
     if op == "update":
         return update(request, case)
     if op in ("prepare_count", "confirm_count"):
