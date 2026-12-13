@@ -175,8 +175,8 @@ article .back { display: inline-flex; gap: 8px; margin-bottom: 27px; font-size: 
 .guide-grid section { margin-top: 0 }
 .panel { background: white; border: 1px solid var(--line); padding: 28px; border-radius: 20px }
 .checklist { list-style: none; padding: 0; margin: 0 }
-.checklist li { align-items: flex-start; margin: 12px 0; gap: 12px }
-.checklist svg { margin-top: .2em }
+.checklist li { align-items: flex-start; margin: 16px 0; gap: 13px }
+.checklist svg { box-sizing: content-box; padding: 6px; margin-top: -3px; border-radius: 9px; background: var(--mint) }
 .notice { padding: 14px 18px; border-radius: 13px; background: #e9f4f0; font-size: 16px; margin-top: 23px }
 .links { border-top: 1px solid var(--line); padding-top: 32px }
 .links a { margin: 12px 0; gap: 8px; width: fit-content }

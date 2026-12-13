@@ -72,6 +72,21 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   }
 })
 
+test('each step has a distinct decorative icon that stays the same in both languages', async t => {
+  const url = await listen(t)
+  for (const [id, topic] of Object.entries(topics)) {
+    const icons = {}
+    for (const language of ['bg', 'en']) {
+      const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      const list = html.match(/<ul class="checklist">(.+?)<\/ul>/s)[1]
+      icons[language] = Array.from(list.matchAll(/<li>(<svg[^>]*aria-hidden="true".+?<\/svg>)/gs), m => m[1])
+      assert.equal(icons[language].length, topic[language].requirements.length, id)
+      assert.equal(new Set(icons[language]).size, icons[language].length, id)
+    }
+    assert.deepEqual(icons.bg, icons.en, id)
+  }
+})
+
 test('contact is same-origin only, requires JSON and cannot act as an arbitrary mail relay', async t => {
   let calls = 0
   const url = await listen(t, async () => { calls++; return 202 })

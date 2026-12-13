@@ -1,7 +1,9 @@
 import {
-  ArrowLeft, Bell, CarFront, Check, ChevronRight, CircleHelp, CircleParking, Copy, ExternalLink,
-  FileCheck2, GitFork, HeartPulse, LockKeyhole, MapPinned, Menu, MessageSquareText, Puzzle,
-  ReceiptText, Scale, ShoppingBag, Utensils
+  ArrowLeft, Banknote, Bell, Building2, CalendarClock, CalendarRange, CalendarSync, Camera,
+  CarFront, ChevronRight, CircleHelp, CircleParking, Contact, Copy, ExternalLink, Eye, EyeOff,
+  FileCheck2, Files, FileText, GitFork, Goal, Handshake, HeartPulse, Images, LockKeyhole,
+  MapPin, MapPinned, Menu, MessagesSquare, MessageSquareText, Package, Puzzle, ReceiptText,
+  Scale, ShoppingBag, ShoppingCart, Store, Tag, TrafficCone, Utensils, Video
 } from 'lucide'
 import { topics } from './topics.mjs'
 import { policies } from './policies.mjs'
@@ -10,6 +12,16 @@ const repo = 'https://github.com/DYanis/esignal-bg'
 const icons = {
   parking: CircleParking, driving: CarFront, consumer: ShoppingBag, tax: ReceiptText,
   competition: Scale, health: HeartPulse, food: Utensils, unsure: CircleHelp
+}
+const checklistIcons = {
+  parking: [MapPin, CalendarClock, TrafficCone, Camera],
+  driving: [CalendarClock, MapPin, CarFront, Video],
+  consumer: [Store, ShoppingCart, MessagesSquare, Files],
+  tax: [Building2, Banknote, CalendarRange, Contact],
+  competition: [Building2, Eye, Handshake, FileText, EyeOff],
+  health: [MapPin, CalendarSync, Eye, Images],
+  food: [Store, Package, Tag, ReceiptText],
+  unsure: [MessageSquareText, MapPin, Goal]
 }
 const languages = ['bg', 'en']
 export const pages = ['', 'install', 'support', 'privacy', 'terms', ...Object.keys(topics).map(k => 'guide/' + k)]
@@ -86,14 +98,15 @@ function copyBox(text, t) {
     <button class="button copy" type="button" hidden>${icon(Copy, 17)}<span aria-live="polite">${t('Копирай', 'Copy')}</span></button></div>`
 }
 
-function guide({ topic, t, base, install }) {
+function guide({ topicId, topic, t, base, install }) {
   const links = topic.links.map(link =>
     `<a href="${escape(link.url)}" rel="noreferrer">${escape(link.label)} ${icon(ExternalLink, 17)}</a>`)
   return `<p class="lead">${escape(topic.summary)}</p>
     <div class="guide-grid">
       <section>
         <h2>${t('Какво да подготвите', 'What to prepare')}</h2>
-        <ul class="checklist">${topic.requirements.map(text => `<li>${icon(Check, 20)}${escape(text)}</li>`).join('')}</ul>
+        <ul class="checklist">${topic.requirements.map((text, index) =>
+          `<li>${icon(checklistIcons[topicId][index])}${escape(text)}</li>`).join('')}</ul>
         <p class="notice">${escape(topic.note)}</p>
       </section>
       <section class="panel">
@@ -174,7 +187,8 @@ function support({ t, base, contactEnabled }) {
 export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
-  const topic = page.startsWith('guide/') ? topics[page.slice(6)][language] : null
+  const topicId = page.startsWith('guide/') ? page.slice(6) : null
+  const topic = topicId ? topics[topicId][language] : null
   const install = t('Вземи плъгина', 'Get the plugin')
   const how = t('Как работи', 'How it works')
   const stats = t('Статистика', 'Statistics')
@@ -198,7 +212,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   const switches = languages.map(code =>
     `<a href="/${code}/${page}" lang="${code}" hreflang="${code}" data-language="${code}"
        aria-label="${code === 'bg' ? 'БГ · Български' : 'EN · English'}"${code === language ? ' aria-current="true"' : ''}>${code === 'bg' ? 'БГ' : 'EN'}</a>`)
-  const context = { t, base, topic, publicURL, statistics, contactEnabled, demoAvailable, install, how, stats }
+  const context = { t, base, topicId, topic, publicURL, statistics, contactEnabled, demoAvailable, install, how, stats }
   let content
   if (!page) {
     content = home({ ...context, title: t('Подайте сигнал <br>в <em>България.</em>', 'Report problems <br>in <em>Bulgaria.</em>') })
