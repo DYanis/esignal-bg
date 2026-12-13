@@ -1,0 +1,27 @@
+{
+  "name": "esignal-bg",
+  "version": "1.0.0",
+  "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
+  "author": {
+    "name": "DYanis",
+    "url": "https://github.com/DYanis"
+  },
+  "homepage": "https://esignal-bg-production.up.railway.app/en/",
+  "repository": "https://github.com/DYanis/esignal-bg",
+  "license": "MIT",
+  "keywords": [
+    "Bulgaria",
+    "report",
+    "complaint",
+    "parking",
+    "traffic police",
+    "consumer rights",
+    "KZP",
+    "NAP",
+    "KZK",
+    "RZI",
+    "BFSA"
+  ],
+  "displayName": "eSignal BG",
+  "privacyPolicyUrl": "https://esignal-bg-production.up.railway.app/en/privacy"
+}
