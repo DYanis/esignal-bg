@@ -8,7 +8,7 @@ Use Python 3.11 or newer. PDF creation also needs ReportLab and a TrueType font 
 python -B scripts/local.py
 ```
 
-Pass one UTF-8 JSON object on standard input. Read one JSON result in private. Never put personal details in command arguments, a shell command, logs, a public link or the plugin folder. Do not copy private input into a script or a transcript. A nonzero exit means stop. Errors contain a short code. If a call was interrupted, use `show` to check its outcome before doing anything else.
+Pass one UTF-8 JSON object on standard input. Read one JSON result in private. Never put personal details in command arguments, a shell command, logs, a public link or the plugin folder. Do not copy private input into a script or a transcript. A nonzero exit means stop. Errors contain a short code. If a case operation was interrupted, check its outcome with `show` before continuing. For a switch to anonymity, use the exception under Cancel or edit.
 
 ## Review a draft
 
@@ -50,6 +50,8 @@ Each `preview` starts a separate case. It cannot tell that one draft replaces an
 
 Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history and leaves the review copy to expire as usual. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
 
+When the sender withdraws the choice to give a name for a competition tip, the only allowed local action is to cancel the known unused named preview. Skip `show` even after an interruption. If cancellation is uncertain, warn that the old draft may still be active. Leave any check for earlier delivery to the sender before they file privately.
+
 On cancellation, stop there. For an edit, only a confirmed cancellation or known unused expiry allows a fresh preview. Review it and get new approval even if the sender restores the original text.
 
 ## One filing attempt
@@ -66,7 +68,7 @@ For personal filing use `{"op":"handoff","case_id":"<id>"}` instead of claiming.
 
 - Use `{"op":"list"}` for saved summaries and `{"op":"show","case_id":"<id>"}` for one record. Saved cases keep the topic, office, public page, channel, dates, status history, optional references and comparison hashes. They omit the report text, contact values, account label and evidence paths. The temporary PDF contains the actual review details.
 - For a saved case, record the observed outcome with `update`. Use `source` set to `user`, `portal`, `email`, `paper` or `phone`. For a timeout or unknown result use `uncertain`. Check the same case for evidence before any further action. Use `sent` only for evidence of transmission, `confirmed` for an acknowledgement, `registered` for an official number and `closed` when finished. Do not promote a case without evidence.
-- Add an optional short `receipt` reference. For `registered` include `registration`. To correct a reference, repeat the current open status with the new reference. Never save a private URL or a receipt document. The helper stores the latest references and a dated list of status changes.
+- Add an optional short `receipt` reference. For `registered` include `registration`. To correct a reference, repeat the current open status with the new reference. Never save a private URL, a reference that grants access or a receipt document. The helper stores the latest references and a dated list of status changes.
 - Delete one case, its PDF and local calendar file only on request with `{"op":"delete_case","case_id":"<id>","confirm":true}`. Keep the user's original files. Copies, imported calendar events and host tasks need separate removal.
 
 ```json

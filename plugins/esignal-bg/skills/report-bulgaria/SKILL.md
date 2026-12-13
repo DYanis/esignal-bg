@@ -10,6 +10,7 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 ## Check before using tools
 
 - For immediate danger, tell the user to call [112](https://www.mvr.bg/112/) from safety and stop. Never encourage filming while driving or confronting anyone.
+- If the sender changes a named competition tip to anonymous or withdraws the choice to give a name, first cancel that draft's approval. Never carry its data or files to the anonymous route. If the exact ID of a live, unused local preview is already known, use [cancel_preview](references/local-files.md) only for that ID on the same trusted device. Do not look up an ID. If cancellation is unconfirmed, stop the old workflow, warn that the preview may still be active and never act on it.
 - For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
 - If the report may already have gone through, pause filing and check the existing receipt. Never resubmit or count an uncertain attempt.
 - For public totals alone, use `get_report_statistics` without arguments. Give both numbers, even when zero. Explain that sharing is voluntary and counts are unverified. Never add a count or infer a private case status.
@@ -54,7 +55,7 @@ Write a short subject, factual timeline, place, direct observations, uncertainty
 
 ## Review and send once
 
-Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. On a change or cancellation, stop and [cancel the old local preview](references/local-files.md#cancel-or-edit) before making any edits.
+Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. On a change or cancellation, stop and use [cancel_preview](references/local-files.md) on the old draft before making any edits.
 
 Respect manual routes. Only the sender files tax reports and formal competition petitions. For other eligible reports, use a supported browser or email tool for one approved action only. Never use the public MCP service, project support form or GitHub to file. If you cannot show and verify the full draft, establish approval, or safely perform the action, let the sender finish on the official page. Do not retry an uncertain result.
 

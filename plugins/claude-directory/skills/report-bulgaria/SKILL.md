@@ -10,6 +10,7 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 ## Start with the situation
 
 - If someone needs urgent help, direct them to call 112 from safety and stop. Never encourage filming while driving or confronting anyone.
+- If the sender changes a named competition tip to anonymous or withdraws the choice to give a name, first cancel that draft's approval. Never carry its data or files to the anonymous route. Do not change or submit the old form.
 - For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
 - If the user may already have sent the report, pause filing and use [follow-up](../report-follow-up/SKILL.md). Never repeat an uncertain attempt.
 - Check the country of the incident. Ask if unclear. For other countries, permits, renewals and appeals, explain the scope and point to the appropriate local service without using the public connector.
@@ -55,4 +56,4 @@ Name one recipient and link to its official page. Use only facts the sender give
 
 Follow [approval and filing](references/filing.md) before entering any data. Offer a private PDF or the visible official form where available. If these are unavailable, show the draft in a private conversation and leave filing to the sender. Never file with missing required facts.
 
-After a confirmed result, offer [follow-up](../report-follow-up/SKILL.md) and a separate choice about [public counts](references/filing.md#optional-public-counts). A draft, a handoff and a receipt are different states. Never imply success without evidence.
+After a confirmed result, offer [follow-up](../report-follow-up/SKILL.md) and a separate choice about [public counts](references/filing.md). A draft, a handoff and a receipt are different states. Never imply success without evidence.
