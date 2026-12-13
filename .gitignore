@@ -14,3 +14,9 @@ dist/
 .env.*
 .DS_Store
 Thumbs.db
+node_modules/
+.railway/
+coverage/
+*.local
+*.log
+*.tmp
