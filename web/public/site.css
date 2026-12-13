@@ -61,7 +61,8 @@ header {
 header .wrap { height: 80px; position: relative; gap: 30px }
 .brand { font-family: Manrope, sans-serif; font-size: 25px; letter-spacing: -.05em; font-weight: 800; line-height: 1 }
 .brand span { color: var(--green); margin-left: .03em }
-.brand img { margin-right: 7px; filter: drop-shadow(0 2px 3px #133e4061) }
+.brand:focus-visible { outline-offset: 1px }
+.brand img { margin-right: 5px; filter: drop-shadow(0 2px 3px #133e4061) }
 @media (prefers-reduced-motion: no-preference) {
   .brand img { animation: glide 1.2s cubic-bezier(.22, .64, .3, 1) }
 }
@@ -80,8 +81,16 @@ nav a:hover, .safe:hover { color: var(--green); text-decoration: underline; text
 }
 .git { gap: 7px; padding: 10px 18px; border-radius: 40px }
 .languages { gap: 2px; padding: 3px; border-radius: 24px }
-.languages a { min-width: 39px; line-height: 35px; text-align: center; border-radius: 24px; font-size: 14px; font-weight: 740 }
-.languages a[aria-current] { color: white; background: var(--green) }
+.languages a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border-radius: 18px;
+}
+.languages svg { border-radius: 3px; box-shadow: 0 0 0 1px #092a3726 }
+.languages a[aria-current] { border: 2px solid var(--green); background: var(--mint) }
+.languages a:focus-visible { outline-width: 2px; outline-offset: 0 }
 .languages a:hover:not([aria-current]) { background: var(--mint) }
 .mobile { display: none }
 
@@ -275,8 +284,8 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .wrap { width: 89.5% }
   header .wrap { height: 71px; gap: 12px }
   .brand { font-size: 21px; letter-spacing: -.044em }
-  .brand img { width: 42px; height: 42px; margin-right: 5px }
-  .languages a { min-width: 35px; font-size: 13px; line-height: 33px }
+  .brand img { width: 56px; height: 56px; margin-right: 3px }
+  .languages a { width: 40px }
   .intro { display: flex; flex-direction: column; padding: 36px 0 37px }
   .introtext { width: 100% }
   .hosts { margin-bottom: 17px; gap: 10px; font-size: 14px }
@@ -315,10 +324,10 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
 }
 @media (max-width: 365px) {
   .brand { font-size: 18px }
-  .brand img { width: 33px; height: 33px }
+  .brand img { width: 46px; height: 46px }
   .hosts { font-size: 13px; letter-spacing: 0; gap: 7px }
   .actions .button { padding-inline: 5px }
   .topic strong { font-size: 14px }
   header .wrap { gap: 6px }
-  .languages a { min-width: 33px }
+  .languages a { width: 37px }
 }
