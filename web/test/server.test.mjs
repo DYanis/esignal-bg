@@ -51,7 +51,13 @@ test('the sitemap, local links, both languages and the selected topic agree', as
       assert.ok(html.includes('lang="' + language + '"'))
       assert.ok(html.includes(' | eSignal.bg</title>'))
       assert.ok(html.includes('property="og:site_name" content="eSignal.bg"'))
-      assert.match(html, /class="brand"[^>]*><img [^>]+src="\/swallow.webp"[^>]*>eSignal<span>\.bg<\/span>/)
+      const brand = html.match(/<a class="brand".*?<\/a>/s)?.[0]
+      assert.match(brand, /<svg class="brand-bird"[^>]*aria-hidden="true"[^>]*focusable="false"/)
+      assert.match(brand, /<\/svg>eSignal<span>\.bg<\/span>/)
+      assert.ok(brand.includes('class="far-wing"') && brand.includes('class="near-wing"'))
+      const folds = [...html.matchAll(/id="(bird-[^"]+)"/g)].map(match => match[1])
+      assert.equal(new Set(folds).size, folds.length)
+      for (const [, ref] of brand.matchAll(/#(bird-[\w-]+)/g)) assert.ok(folds.includes(ref), ref)
       assert.ok(html.includes('rel="canonical" href="' + publicURL + path + '"'))
       assert.ok(map.includes('<loc>' + publicURL + path + '</loc>'))
       for (const locale of ['bg', 'en']) {

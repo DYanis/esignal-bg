@@ -62,14 +62,51 @@ header .wrap { height: 80px; position: relative; gap: 30px }
 .brand { font-family: Manrope, sans-serif; font-size: 25px; letter-spacing: -.05em; font-weight: 800; line-height: 1 }
 .brand span { color: var(--green); margin-left: .03em }
 .brand:focus-visible { outline-offset: 1px }
-.brand img { margin-right: 5px; filter: drop-shadow(0 2px 3px #133e4061) }
-@media (prefers-reduced-motion: no-preference) {
-  .brand img { animation: glide 1.2s cubic-bezier(.22, .64, .3, 1) }
+.brand-bird {
+  margin-right: 5px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #133e4061);
 }
-@keyframes glide {
-  from { transform: translate(-11px, 5px) rotate(6deg) }
-  60% { transform: translate(-2px, -3px) rotate(-3deg) }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-bird { animation: arrive 1.8s cubic-bezier(.16, .64, .29, 1) }
+  .brand-bird .flight {
+    transform-origin: 58% 50%;
+    animation: bank 1.8s ease-in-out;
+  }
+  /* Both wings turn around the same fold in the paper. */
+  .brand-bird .near-wing, .brand-bird .far-wing {
+    transform-origin: 58% 50%;
+    animation: fold 1.7s cubic-bezier(.4, 0, .35, 1);
+  }
+  .brand-bird .far-wing {
+    animation-delay: 12ms;
+    --angle: -13deg;
+    --pitch: 39deg;
+  }
+  .brand-bird .near-wing {
+    --angle: -33deg;
+    --pitch: 49deg;
+  }
+}
+@keyframes arrive {
+  from { transform: translateX(clamp(-154px, -10vw, -32px)); opacity: 0 }
+  20% { opacity: 1 }
+  to { transform: translateX(0) }
+}
+@keyframes bank {
+  from { transform: translateY(28%) rotate(9deg) scale(.8) }
+  24% { transform: translateY(-2%) rotate(-5deg) scale(.92) }
+  36% { transform: translateY(3%) rotate(2deg) scale(.96) }
+  52% { transform: translateY(-6%) rotate(-3deg) }
+  65% { transform: translateY(2%) rotate(2deg) }
+  81% { transform: translateY(-2%) rotate(-1deg) }
   to { transform: none }
+}
+@keyframes fold {
+  0%, 28%, 60%, 100% { transform: rotate(0) rotate3d(.82, -.57, 0, 0) }
+  13%, 43% { transform: rotate(var(--angle)) rotate3d(.82, -.57, 0, var(--pitch)) }
+  76% { transform: rotate(calc(var(--angle) * .68)) rotate3d(.82, -.57, 0, calc(var(--pitch) * .7)) }
 }
 nav { gap: 31px; font-size: 15px }
 nav a:hover, .safe:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px }
@@ -284,7 +321,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .wrap { width: 89.5% }
   header .wrap { height: 71px; gap: 12px }
   .brand { font-size: 21px; letter-spacing: -.044em }
-  .brand img { width: 56px; height: 56px; margin-right: 3px }
+  .brand-bird { width: 56px; height: 56px; margin-right: 3px }
   .languages a { width: 40px }
   .intro { display: flex; flex-direction: column; padding: 36px 0 37px }
   .introtext { width: 100% }
@@ -324,7 +361,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
 }
 @media (max-width: 365px) {
   .brand { font-size: 18px }
-  .brand img { width: 46px; height: 46px }
+  .brand-bird { width: 46px; height: 46px }
   .hosts { font-size: 13px; letter-spacing: 0; gap: 7px }
   .actions .button { padding-inline: 5px }
   .topic strong { font-size: 14px }
