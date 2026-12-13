@@ -25,6 +25,8 @@ OPS = {
     "show": ("case_id", ""),
     "update": ("case_id status source", "receipt registration"),
     "delete_case": ("case_id confirm", ""),
+    "prepare_count": ("case_id outcome consent", ""),
+    "confirm_count": ("case_id outcome", ""),
     "save_profile": ("fields consent", "auto_fill"),
     "read_profile": ("fields consent", ""),
     "reuse_profile": ("fields", ""),
@@ -232,6 +234,28 @@ def update(request, case):
     return {"case_id": case["case_id"], "status": status}
 
 
+def local_count(request, case):
+    # Reserve once before the public call. A lost reply must never trigger a retry.
+    outcome = request["outcome"]
+    if request["op"] == "confirm_count":
+        require("count_attempt" in case and case["count_attempt"] == outcome, "count_unavailable")
+        case["counted"] = case.pop("count_attempt")
+        return {"counted": outcome}
+
+    require(case["saved"] and "count_attempt" not in case, "count_unavailable")
+    previous = case.get("counted")
+    status = case["status"]
+    if status == "sent" and previous is None:
+        expected = "submitted"
+    elif status in ("confirmed", "registered") and previous in (None, "submitted"):
+        expected = "submitted_with_receipt" if previous is None else "receipt_for_previous"
+    else:
+        raise Rejected("count_unavailable")
+    require(expected == outcome, "count_unavailable")
+    case["count_attempt"] = outcome
+    return {"outcome": outcome, "consent": True}
+
+
 def reminder(request, folder, case, exports):
     require(case["saved"] and case["status"] in NEXT, "reminder_unavailable")
     start, end = [datetime.strptime(request[k], UTC).replace(tzinfo=timezone.utc)
@@ -315,6 +339,8 @@ def dispatch(request, folder, state, exports):
         return {k: v for k, v in case.items() if k not in ("digest", "fingerprint", "pdf_hash")}
     if op == "update":
         return update(request, case)
+    if op in ("prepare_count", "confirm_count"):
+        return local_count(request, case)
     if op == "reminder":
         return reminder(request, folder, case, exports)
     require(op == "delete_case")

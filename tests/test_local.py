@@ -252,6 +252,47 @@ class LocalFiles(unittest.TestCase):
                           "registered", "closed"])
         self.assertNotIn("receipt", self.call("list")["cases"][0])
 
+    def test_count_is_reserved_once_and_only_after_consent_and_real_status(self):
+        self.preview(view="form")
+        args = {"case_id": self.key, "outcome": "submitted"}
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, consent=True)
+        local.execute(self.claim)
+        self.call("update", case_id=self.key, source="user", status="uncertain")
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, consent=True)
+        self.call("update", case_id=self.key, source="email", status="sent")
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, consent=False)
+        with self.assertRaises(Rejected):
+            self.call("confirm_count", **args)
+        payload = self.call("prepare_count", **args, consent=True)
+        self.assertEqual(payload, {"outcome": "submitted", "consent": True})
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, consent=True)
+        self.assertIn("count_attempt", self.call("show", case_id=self.key))
+        self.call("confirm_count", **args)
+        self.call("update", case_id=self.key, source="portal", status="confirmed")
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", case_id=self.key, outcome="submitted_with_receipt", consent=True)
+        args["outcome"] = "receipt_for_previous"
+        self.call("prepare_count", **args, consent=True)
+        self.call("confirm_count", **args)
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, consent=True)
+
+    def test_concurrent_combined_count_keeps_only_one_attempt(self):
+        self.preview(view="form")
+        self.call("handoff", case_id=self.key)
+        self.call("update", case_id=self.key, source="user", status="registered", registration="DEMO")
+        public = {"outcome": "submitted_with_receipt", "consent": True}
+        request = dict(op="prepare_count", case_id=self.key, **public)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            result = list(pool.map(self.run_cli, [request, request]))
+        self.assertCountEqual(result, [public, {"error": "count_unavailable"}])
+        self.call("confirm_count", case_id=self.key, outcome=public["outcome"])
+        self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
+
     def test_profile_consent_whitelist_and_delete(self):
         fields = {"full_name": "Example Person", "email": "example@example.invalid",
                   "phone": "+359 000 000 000", "postal_address": "Sample Street"}

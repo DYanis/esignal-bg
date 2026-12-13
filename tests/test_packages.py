@@ -106,7 +106,7 @@ class Packages(unittest.TestCase):
             for link in re.findall(r"\]\(([^)]+)\)", content):
                 if link.startswith("https://"):
                     continue
-                target = (file.parent / link).resolve().relative_to(PLUGIN).as_posix()
+                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(PLUGIN).as_posix()
                 self.assertIn(target, SHARED)
             for block in re.findall(r"^" + chr(96) * 3 + r"json\n(.*?)\n" + chr(96) * 3, content, re.M | re.S):
                 self.assertIn("op", json.loads(block))

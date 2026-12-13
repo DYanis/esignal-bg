@@ -61,6 +61,22 @@ For personal filing use `{"op":"handoff","case_id":"<id>"}` instead of claiming.
 {"op":"update","case_id":"<id>","status":"registered","source":"portal","registration":"SAMPLE-1"}
 ```
 
+## Optional count check
+
+For a saved case only, check `show` for a previous contribution. If the user has separately agreed to share that verified outcome, reserve one call. The case must already be sent, confirmed or registered. Use the matching outcome from the [count rules](filing.md#optional-public-counts).
+
+```json
+{"op":"prepare_count","case_id":"<id>","outcome":"submitted","consent":true}
+```
+
+Only a successful reservation returns the two public arguments. Send those arguments once to `share_report_count`. Never include a case ID. Record success only after the tool confirms it.
+
+```json
+{"op":"confirm_count","case_id":"<id>","outcome":"submitted"}
+```
+
+A remaining `count_attempt` means the result is unknown. Do not retry. A confirmed `submitted` permits just one later receipt after a new choice. These marks stay on this device. Deleting the case cannot undo a public count.
+
 ## Optional contacts
 
 Ask which fields the sender wants to keep. Use only `full_name`, `email`, `phone` and `postal_address`. Saving replaces the whole profile. Confirm the full new selection first. Ask separately which of those fields to fill in future private drafts. Without that choice, omit `auto_fill`. To stop automatic reuse, save the chosen fields again without `auto_fill`.
