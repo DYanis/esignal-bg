@@ -40,6 +40,8 @@ Enter each command in a Claude Code session.
 
 ### ChatGPT, Claude and Cowork
 
+The [Claude directory edition](plugins/claude-directory) has the same seven topics. It uses Claude's available tools without extra scripts. You handle evidence and save your own contact details and case numbers. Choose the full GitHub edition for the optional local file tools. Install one edition at a time.
+
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
 For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install). MCP is a way for a chat app to call a tool. This connection works without an eSignal BG account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
@@ -80,7 +82,7 @@ flowchart LR
 ## Keep your records private
 
 - Save only the contact fields you choose. You can ask the plugin to reuse those fields, stop using them, or delete them. A saved case keeps a short history and any reference numbers.
-- Private files need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
+- The full plugin's file tools need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
 - Records live in `~/.esignal-bg`. Windows protects records with your user account. macOS and Linux use private file permissions. PDFs and calendars are readable files. Keep them out of shared folders.
 - The [public service](web/README.md) stores two totals. Sharing a count is optional and separate from filing. The totals are unverified. The service cannot take a report or search for a private case.
 - Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal-bg-production.up.railway.app/en/support) is only for help with this project.
