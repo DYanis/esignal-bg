@@ -37,6 +37,55 @@ test('domain proof is off by default and isolated to the verification path', asy
   assert.throws(() => createApp({ challenge: 'two\nlines' }))
 })
 
+test('search and sharing details match each public page and language', async t => {
+  const url = await listen(t)
+  const titles = new Set()
+  const descriptions = new Set()
+  const readData = html => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+  const site = readData(await (await fetch(url)).text())
+  assert.equal(site['@type'], 'WebSite')
+  assert.equal(site.name, 'eSignal.bg')
+  assert.equal(site.url, publicURL + '/')
+  assert.deepEqual(site.inLanguage, ['bg', 'en'])
+
+  for (const language of ['bg', 'en']) {
+    const base = '/' + language + '/'
+    for (const page of pages) {
+      const path = base + page
+      const html = await (await fetch(url + path + '?sample=1')).text()
+      const title = html.match(/<title>(.+?)<\/title>/)[1]
+      const description = html.match(/name="description" content="([^"]+)"/)[1]
+      assert.ok(!titles.has(title) && !descriptions.has(description), path)
+      titles.add(title)
+      descriptions.add(description)
+      assert.ok(html.includes(`property="og:title" content="${title}"`))
+      assert.ok(html.includes(`property="og:description" content="${description}"`))
+      assert.ok(html.includes(`property="og:url" content="${publicURL}${path}"`))
+      const locale = language === 'bg' ? 'bg_BG' : 'en_GB'
+      assert.ok(html.includes(`property="og:locale" content="${locale}"`))
+      const fallback = page ? '/en/' + page : '/'
+      assert.ok(html.includes(`hreflang="x-default" href="${publicURL}${fallback}"`))
+      const data = readData(html)
+      assert.equal(data['@context'], 'https://schema.org')
+      if (!page) {
+        assert.deepEqual(data, site)
+        continue
+      }
+      assert.equal(data['@type'], 'BreadcrumbList')
+      const heading = html.match(/<h1>(.*?)<\/h1>/)[1]
+      assert.deepEqual(data.itemListElement, [
+        { '@type': 'ListItem', position: 1, name: site.name, item: publicURL + base },
+        { '@type': 'ListItem', position: 2, name: heading, item: publicURL + path }
+      ])
+      if (page === 'guide/unsure') {
+        for (const id of Object.keys(topics)) {
+          if (id !== 'unsure') assert.ok(html.includes(`href="${base}guide/${id}"`), id)
+        }
+      }
+    }
+  }
+})
+
 test('the sitemap, local links, both languages and the selected topic agree', async t => {
   const url = await listen(t)
   const map = await (await fetch(url + '/sitemap.xml')).text()
