@@ -117,7 +117,11 @@ function preview(story) {
 
   function play() {
     // Some browsers fetch media even with preload="none". Keep it out of the page until needed.
-    if (!video.isConnected) image.replaceWith(video)
+    if (!video.isConnected) {
+      image.replaceWith(video)
+      // A browser may have tried to resolve the sources in the template's inactive document.
+      video.load()
+    }
     if (video.ended) {
       index = (index + 1) % films.length
       // Hold the matching frame while the next file loads.
@@ -147,6 +151,8 @@ function preview(story) {
     else play()
   }
   function showStill() {
+    // Replacing a detached video would move the visible poster into the template.
+    if (!video.isConnected) return
     observer.disconnect()
     visible = false
     video.pause()

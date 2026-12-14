@@ -73,12 +73,13 @@ function player() {
     setAttribute(name, value) { if (name === 'aria-label') label = value }
   })
   const image = Object.assign(new EventTarget(), { replaceWith() { video.isConnected = true } })
-  const mp4 = new EventTarget()
-  const lastSource = new EventTarget()
+  const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4' })
+  const lastSource = Object.assign(new EventTarget(), { src: '/story-bg.webm' })
   const loaded = []
   const video = Object.assign(new EventTarget(), {
-    paused: true, ended: false, querySelectorAll: () => [mp4, lastSource],
+    paused: true, ended: false, poster: '/story-bg.webp', querySelectorAll: () => [mp4, lastSource],
     load() {
+      assert.ok(this.isConnected)
       this.ended = false
       loaded.push([mp4.src, lastSource.src, this.poster])
     },
@@ -131,6 +132,26 @@ function player() {
   }
 }
 
+test('errors in the inactive template leave the poster and controls available', () => {
+  for (const manual of [false, true]) {
+    const p = player()
+    p.motion.matches = manual
+    p.lastSource.dispatchEvent(new Event('error'))
+    p.video.dispatchEvent(new Event('error'))
+    assert.equal(p.button.hidden, false)
+    assert.deepEqual(p.loaded, [])
+    assert.ok(p.status().posterVisible)
+    p.visible(true)
+    if (manual) {
+      assert.equal(p.status().plays, 0)
+      p.click()
+    }
+    assert.equal(p.status().plays, 1)
+    assert.deepEqual(p.loaded, [['/story-bg.mp4', '/story-bg.webm', '/story-bg.webp']])
+    assert.equal(p.status().label, 'Пауза')
+  }
+})
+
 test('reduced motion and data saving keep the video out of the page until a click', () => {
   for (const mode of ['motion', 'connection']) {
     const p = player()
@@ -139,6 +160,7 @@ test('reduced motion and data saving keep the video out of the page until a clic
     p.visible(true)
     assert.ok(p.status().posterVisible)
     assert.equal(p.status().plays, 0)
+    assert.deepEqual(p.loaded, [])
     p.click()
     assert.deepEqual(p.status(), { posterVisible: false, plays: 1, paused: false, label: 'Пауза' })
   }
@@ -173,11 +195,12 @@ test('the next chat starts only at the end and the last one returns to installat
   p.visible(true)
   p.visible(false)
   p.visible(true)
-  assert.deepEqual(p.loaded, [])
+  assert.equal(p.loaded.length, 1)
   p.end()
   p.end()
   p.end()
   assert.deepEqual(p.loaded, [
+    ['/story-bg.mp4', '/story-bg.webm', '/story-bg.webp'],
     ['/story-candy-bg.mp4', '/story-candy-bg.webm', '/story-bg-next.webp'],
     ['/story-restaurant-bg.mp4', '/story-restaurant-bg.webm', '/story-bg-next.webp'],
     ['/story-bg.mp4', '/story-bg.webm', '/story-bg-start.webp']
@@ -193,10 +216,10 @@ test('the player waits for a click before loading another chat under motion or d
     p.visible(true)
     p.click()
     p.end()
-    assert.deepEqual(p.loaded, [])
+    assert.equal(p.loaded.length, 1)
     assert.equal(p.status().label, 'Пусни видеото')
     p.click()
-    assert.equal(p.loaded[0][0], '/story-candy-bg.mp4')
+    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4')
     assert.equal(p.status().label, 'Пауза')
   }
 })

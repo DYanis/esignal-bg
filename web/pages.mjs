@@ -499,7 +499,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="stylesheet" href="/site.css?v=6">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=3"></script>
+  <script defer src="/site.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
