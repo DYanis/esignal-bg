@@ -89,6 +89,15 @@ function story(t) {
   const film = playlist[0]
   const play = t('Пусни видеото', 'Play video')
   return `<figure class="story" id="demo" data-films="${playlist.join(' ')}">
+    <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
+      <circle cx="56" cy="50" r="15"/>
+      <rect x="83" y="42" width="100" height="16" rx="8"/>
+      <rect x="275" y="98" width="275" height="58" rx="29" fill="#d2eae3"/>
+      <rect x="51" y="199" width="381" height="16" rx="8"/>
+      <rect x="51" y="231" width="244" height="16" rx="8"/>
+      <rect x="46" y="302" width="456" height="58" rx="29" stroke="#dce8e7" stroke-width="2" fill="white"/>
+      <circle cx="473" cy="331" r="19"/>
+    </svg>
     <a class="still" href="${film}.mp4" aria-label="${play}">
       <img src="${film}.webp" width="1080" height="720" fetchpriority="high" alt="">
       <span class="playback">${icon(Play, 19)}</span>
@@ -190,6 +199,12 @@ function sectionStart({ t, base, topicId, topic, title, topicsLabel }) {
       </div>
     </div>
     <div class="city" aria-hidden="true" data-scenes="${images.join(' ')}">
+      <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
+        <path d="M56 324V189l55-46 55 46v135h40V166a58 58 0 0 1 116 0v158h41V203l73-48 73 48v121Z"/>
+        <path fill="#cfe4dc" d="M61 323v-64l72-53 72 53v64h54v-72a56 56 0 0 1 112 0v72h169v21H61Z"/>
+        <circle cx="480" cy="270" r="57" fill="#cfe4dc"/>
+        <rect x="40" y="320" width="520" height="22" rx="11"/>
+      </svg>
       <img class="scene" src="${images[0]}" width="1280" height="854" fetchpriority="high" alt="">
       <svg class="trail" viewBox="0 0 1536 1024" fill="none">
         <path d="M170 300 C212 158 490 260 590 121 C667 14 441 29 475 137 C512 252 718 254 897 199"
@@ -496,10 +511,10 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=6">
+  <link rel="stylesheet" href="/site.css?v=7">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=4"></script>
+  <script defer src="/site.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>

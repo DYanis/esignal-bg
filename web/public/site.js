@@ -118,14 +118,16 @@ function preview(story) {
   function play() {
     // Some browsers fetch media even with preload="none". Keep it out of the page until needed.
     if (!video.isConnected) {
-      image.replaceWith(video)
+      image.before(video)
       // A browser may have tried to resolve the sources in the template's inactive document.
       video.load()
     }
     if (video.ended) {
       index = (index + 1) % films.length
-      // Hold the matching frame while the next file loads.
-      video.poster = films[0] + (index === 0 ? '-start.webp' : '-next.webp')
+      // Some browsers clear the native poster between clips. Keep our own cover until playback.
+      image.src = films[0] + (index === 0 ? '-start.webp' : '-next.webp')
+      image.hidden = false
+      video.poster = image.src
       mp4.src = films[index] + '.mp4'
       webm.src = films[index] + '.webm'
       video.load()
@@ -151,12 +153,14 @@ function preview(story) {
     else play()
   }
   function showStill() {
-    // Replacing a detached video would move the visible poster into the template.
+    // A source can fail while the video is still in the inactive template.
     if (!video.isConnected) return
     observer.disconnect()
     visible = false
     video.pause()
-    video.replaceWith(image)
+    video.remove()
+    image.src = films[0] + '.webp'
+    image.hidden = false
     image.removeEventListener('click', toggle)
     button.hidden = true
   }
@@ -171,6 +175,9 @@ function preview(story) {
   motion.addEventListener?.('change', sync)
   navigator.connection?.addEventListener?.('change', sync)
   webm.addEventListener('error', showStill)
+  video.addEventListener('playing', () => {
+    if (video.isConnected) image.hidden = true
+  })
   video.addEventListener('ended', sync)
   video.addEventListener('error', showStill)
   video.addEventListener('suspend', () => {

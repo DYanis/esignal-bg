@@ -160,6 +160,7 @@ test('the home videos share a local playlist with two seekable formats and a tex
   const url = await listen(t)
   for (const language of ['bg', 'en']) {
     const home = await (await fetch(`${url}/${language}/`)).text()
+    assert.match(home, /<svg class="skeleton" aria-hidden="true"[^>]*>/)
     const video = home.match(/<video (.*?)<\/video>/s)[1]
     assert.doesNotMatch(home, /data-scenes=/)
     assert.doesNotMatch(video, /autoplay|loop/)
@@ -203,6 +204,7 @@ test('setup and guides show one scene and the same swallow over 27 distinct loca
       const html = await (await fetch(`${url}/${language}/${page}`)).text()
       const art = html.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
       const paths = art[1].split(' ')
+      assert.match(art[2], /<svg class="skeleton" aria-hidden="true"[^>]*>/)
       assert.equal(paths.length, 27)
       assert.equal(new Set(paths).size, paths.length)
       assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)

@@ -72,7 +72,10 @@ function player() {
     hidden: true, classList: { toggle() {} },
     setAttribute(name, value) { if (name === 'aria-label') label = value }
   })
-  const image = Object.assign(new EventTarget(), { replaceWith() { video.isConnected = true } })
+  const image = Object.assign(new EventTarget(), {
+    src: '/story-bg.webp', hidden: false,
+    before() { video.isConnected = true }
+  })
   const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4' })
   const lastSource = Object.assign(new EventTarget(), { src: '/story-bg.webm' })
   const loaded = []
@@ -84,12 +87,13 @@ function player() {
       loaded.push([mp4.src, lastSource.src, this.poster])
     },
     isConnected: false,
-    replaceWith() { this.isConnected = false },
+    remove() { this.isConnected = false },
     async play() {
       assert.ok(this.isConnected)
       plays++
       this.paused = false
       this.dispatchEvent(new Event('play'))
+      if (!this.waiting) this.dispatchEvent(new Event('playing'))
     },
     pause() {
       this.paused = true
@@ -120,7 +124,7 @@ function player() {
     IntersectionObserver, matchMedia: () => motion
   })
   return {
-    motion, connection, document, video, button, lastSource, loaded,
+    motion, connection, document, video, button, lastSource, image, loaded,
     end() {
       video.ended = true
       video.pause()
@@ -128,7 +132,7 @@ function player() {
     },
     visible: isIntersecting => observe([{ isIntersecting }]),
     click: () => button.dispatchEvent(new Event('click')),
-    status: () => ({ posterVisible: !video.isConnected, plays, paused: video.paused, label })
+    status: () => ({ posterVisible: !image.hidden, plays, paused: video.paused, label })
   }
 }
 
@@ -188,6 +192,28 @@ test('the movie pauses out of view, respects a manual pause and falls back to th
   assert.ok(p.status().posterVisible)
   assert.ok(p.button.hidden)
   assert.equal(p.status().plays, 3)
+})
+
+test('the cover stays up until each movie plays, including a slow change of source', () => {
+  const p = player()
+  p.video.waiting = true
+  p.visible(true)
+  assert.ok(p.status().posterVisible)
+  p.video.dispatchEvent(new Event('playing'))
+  assert.ok(!p.status().posterVisible)
+
+  p.end()
+  assert.equal(p.image.src, '/story-bg-next.webp')
+  assert.ok(p.status().posterVisible)
+  p.click()
+  assert.ok(p.status().posterVisible)
+  p.click()
+  p.video.dispatchEvent(new Event('playing'))
+  assert.ok(!p.status().posterVisible)
+  p.video.dispatchEvent(new Event('error'))
+  p.video.dispatchEvent(new Event('playing'))
+  assert.ok(p.status().posterVisible)
+  assert.equal(p.image.src, '/story-bg.webp')
 })
 
 test('the next chat starts only at the end and the last one returns to installation', () => {
