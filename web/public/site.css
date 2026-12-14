@@ -177,7 +177,7 @@ h3, .topic strong { font-size: 17px; font-weight: 750; line-height: 1.3; letter-
 .story:has(button:not([hidden])) :is(video, img) { cursor: pointer }
 .playback:hover { background: #092a37 }
 .playback svg { fill: currentColor }
-.playback.playing svg:first-child, .playback:not(.playing) svg:last-child { display: none }
+button.playback.playing svg:first-child, button.playback:not(.playing) svg:last-child { display: none }
 .playback:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #1742ad }
 .actions .button { background-color: white }
 .actions .primary { background-color: var(--green) }

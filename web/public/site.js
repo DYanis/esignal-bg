@@ -254,7 +254,7 @@ if (form && crypto.randomUUID) {
       } else if (response.status === 400) {
         status.textContent = bg ? 'Проверете попълнените полета.' : 'Check the details in the form.'
       } else if (response.status === 429) {
-        status.textContent = bg ? 'Изпратихте твърде много съобщения. Опитайте отново по-късно.' : 'The message limit was reached. Please try later.'
+        status.textContent = bg ? 'Достигнат е лимитът за съобщения. Опитайте отново по-късно.' : 'The message limit was reached. Please try later.'
       } else {
         throw new Error('Unconfirmed')
       }

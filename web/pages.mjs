@@ -355,8 +355,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       </section>`).join('')}
       <section class="next">
         <h2>${icon(MessagesSquare, 23)} ${t('След инсталацията', 'After setup')}</h2>
-        <p data-plugin>${t('Опишете нередността в нов чат. Асистентът може с ваше разрешение да подаде сигнала чрез формуляр или имейл. Ако трябва да го подадете лично, ще получите готов текст.',
-          'Describe the problem in a new chat. With your permission, your assistant can use a supported form or email to file the report. If you need to file it yourself, you get a draft.')}</p>
+        <p data-plugin>${t('Отворете нов чат с плъгина и опишете нередността. С ваше разрешение асистентът може да подаде сигнала чрез формуляр или по имейл. Ако трябва да го подадете лично, ще получите готов текст.',
+          'Describe the problem in a new chat with the plugin. With your permission, your assistant can use a supported form or email to file the report. If you need to file it yourself, you get a draft.')}</p>
         <p data-connector>${t('С MCP можете да попитате коя институция отговаря за случая и какви документи са нужни.',
           'With MCP, ask which authority handles the issue and what documents you need.')}</p>
         <a class="button" href="${base}#topics">${icon(LayoutGrid, 17)} ${t('Вижте видовете сигнали', 'Browse report types')}</a>

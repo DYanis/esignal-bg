@@ -270,6 +270,18 @@ test('home links lead to the right setup steps until each listing is live', asyn
   assert.throws(() => createApp({ listings: { chatgpt: 'https://chatgpt.com.example.org/plugins/example' } }))
 })
 
+test('emergency advice stays visible in the guides and public tools', async t => {
+  const url = await listen(t)
+  for (const language of ['bg', 'en']) {
+    for (const id of ['parking', 'driving', 'health', 'food', 'unsure']) {
+      const guide = await (await fetch(`${url}/api/guides/${language}/${id}`)).json()
+      const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      assert.match(guide.note, /\b112\b/, id)
+      assert.ok(html.includes(guide.note), id)
+    }
+  }
+})
+
 test('each step has a distinct decorative icon that stays the same in both languages', async t => {
   const url = await listen(t)
   for (const [id, topic] of Object.entries(topics)) {

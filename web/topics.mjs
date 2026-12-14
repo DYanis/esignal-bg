@@ -247,7 +247,7 @@ export const topics = {
         'Опишете какво видяхте. Ако става дума за пушене, уточнете дали мястото е закрито.',
         'Изберете снимки, на които не се виждат лица на посетители или медицински данни.'
       ],
-      note: 'Столичната РЗИ изисква имена и адрес за кореспонденция. Проверете условията на вашата инспекция. За опасни храни се обърнете към БАБХ.',
+      note: 'При спешност се обадете на 112 от безопасно място. Столичната РЗИ изисква имена и адрес за кореспонденция. Проверете условията на местната инспекция. За опасни храни се обърнете към БАБХ.',
       links: [
         { label: 'Намерете РЗИ по област', url: urls.inspectorates },
         { label: 'София-град · Формуляр за сигнали', url: urls.cityHealth },
@@ -267,7 +267,7 @@ export const topics = {
         'Describe what you saw. For smoking, say whether the space was enclosed.',
         'Choose photos that show no faces or medical details.'
       ],
-      note: 'Sofia city requires a full name and mailing address. Check the rules at your local inspectorate. Report unsafe food to the Bulgarian Food Safety Agency.',
+      note: 'In an emergency, call 112 from a safe place. Sofia city requires a full name and mailing address. Check the rules at your local inspectorate. Report unsafe food to the Bulgarian Food Safety Agency.',
       links: [
         { label: 'Regional health inspectorates and contacts', url: urls.inspectorates },
         { label: 'Sofia city health inspectorate report form', url: urls.cityHealth },
