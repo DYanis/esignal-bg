@@ -481,6 +481,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
 
 @media (max-width: 1250px) {
   .wrap { width: 91% }
+  .playback { inset: auto 7px 7px auto }
   header .wrap { gap: 22px }
   nav { gap: 22px }
   .topic { padding: 18px 13px; gap: 11px }
@@ -526,6 +527,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .follow { flex-wrap: wrap }
   .follow a { margin-left: 0 }
   .instructions .inline { gap: 11px 15px }
+  .playback { inset: auto 1px -5px auto; height: 36px; width: 36px; border: 2px solid white }
   .lead { font-size: 17px }
   .actions { gap: 9px }
   .button { font-size: 15px; padding: 12px 14px; gap: 7px }
@@ -561,7 +563,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .actions .button img:not(.openai) { width: 20px; height: 20px }
   .safe { font-size: 13px; margin-top: 15px; gap: 6px }
   .story { max-width: 540px; margin-top: 27px }
-  .playback { inset: auto 1px -5px auto; height: 36px; width: 36px; border: 2px solid white }
   .topics { gap: 10px; margin: 21px 0 33px }
   .topic { display: block; padding: 15px 11px 16px 13px; border-radius: 14px; overflow-wrap: anywhere }
   .badge { margin-bottom: 12px; width: 38px; height: 38px }
@@ -646,6 +647,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .brand-bird { width: 46px; height: 46px }
   .hosts { font-size: 13px; letter-spacing: 0; gap: 7px }
   .actions .button { padding-inline: 5px }
+  .playback { inset: auto -3px -8px auto }
   .topic strong { font-size: 14px }
   header .wrap { gap: 6px }
   .languages a { width: 37px }
