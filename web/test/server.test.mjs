@@ -168,22 +168,23 @@ test('the home videos share a local playlist with two seekable formats and a tex
       assert.ok(video.includes(attribute), attribute)
     }
     const film = '/story-' + language
-    assert.ok(home.includes(`<a class="still" href="${film}.mp4"`))
-    assert.ok(home.includes(`<img src="${film}.webp"`))
-    assert.ok(video.includes(`poster="${film}.webp"`))
+    const revision = home.match(/data-revision="(\?v=\d+)"/)[1]
+    assert.ok(home.includes(`<a class="still" href="${film}.mp4${revision}"`))
+    assert.ok(home.includes(`<img src="${film}.webp${revision}"`))
+    assert.ok(video.includes(`poster="${film}.webp${revision}"`))
     assert.match(home, /<figcaption [^>]+id="story-text">[^<]*eSignal\.bg[^<]*ChatGPT[^<]+<\/figcaption>/)
     assert.match(home, /<button class="playback"[^>]+aria-label="[^"]+"/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
-    const names = ['story', 'story-candy', 'story-restaurant', 'story-berries', 'story-lounge']
+    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
     assert.deepEqual(films, names.map(name => `/${name}-${language}`))
     for (const frame of ['start', 'next']) {
-      const still = await fetch(`${url}${film}-${frame}.webp`, { method: 'HEAD' })
+      const still = await fetch(`${url}${film}-${frame}.webp${revision}`, { method: 'HEAD' })
       assert.equal(still.status, 200)
       assert.equal(still.headers.get('content-type'), 'image/webp')
     }
     for (const item of films) {
       for (const type of ['mp4', 'webm']) {
-        const file = `${item}.${type}`
+        const file = `${item}.${type}${revision}`
         assert.equal(video.includes(`src="${file}" type="video/${type}"`), item === film)
         const part = await fetch(url + file, { headers: { range: 'bytes=0-15' } })
         assert.equal(part.status, 206)

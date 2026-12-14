@@ -109,6 +109,7 @@ function preview(story) {
   const image = still.querySelector('img')
   const video = story.querySelector('template').content.querySelector('video')
   const films = story.dataset.films.split(' ')
+  const revision = story.dataset.revision
   const [mp4, webm] = video.querySelectorAll('source')
   let index = 0
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -125,11 +126,11 @@ function preview(story) {
     if (video.ended) {
       index = (index + 1) % films.length
       // Some browsers clear the native poster between clips. Keep our own cover until playback.
-      image.src = films[0] + (index === 0 ? '-start.webp' : '-next.webp')
+      image.src = films[0] + (index === 0 ? '-start.webp' : '-next.webp') + revision
       image.hidden = false
       video.poster = image.src
-      mp4.src = films[index] + '.mp4'
-      webm.src = films[index] + '.webm'
+      mp4.src = films[index] + '.mp4' + revision
+      webm.src = films[index] + '.webm' + revision
       video.load()
     }
     video.play().catch(updateButton)
@@ -159,7 +160,7 @@ function preview(story) {
     visible = false
     video.pause()
     video.remove()
-    image.src = films[0] + '.webp'
+    image.src = films[0] + '.webp' + revision
     image.hidden = false
     image.removeEventListener('click', toggle)
     button.hidden = true

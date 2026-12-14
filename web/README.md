@@ -41,9 +41,9 @@ Build the [Docker image](Dockerfile) from this directory. Use one instance and a
 
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 
-The home page plays five silent ChatGPT conversations in Bulgarian or English. They cover a blocked ramp, a misleading discount, a missing receipt, spoiled food and smoking indoors. All five stories, photos and outcomes are fictional. The [English GIF](../docs/report.gif) shows the first story.
+The home page shows how to choose ChatGPT or Claude, then install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English cover a blocked ramp, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The stories, photos and outcomes are fictional. The [English GIF](../docs/report.gif) shows the first story.
 
-The browser loads one video at a time. With reduced motion or data saving on, each video waits for a click. Keep MP4 and WebM files for each story in `public`. The three WebP stills per language show the chat, the install card and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
+The browser loads one video at a time. With reduced motion or data saving on, each video waits for a click. Keep MP4 and WebM files for each story in `public`. The three WebP stills per language show the conversation, the app choice and the next chat. Change the video revision in `story()` in `pages.mjs` when you replace these files so browsers pick up the new set. Setup and topic pages rotate city pictures when visible and motion is allowed.
 
 To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 

@@ -58,7 +58,7 @@ const languageFlags = {
 }
 const languages = Object.keys(languageFlags)
 const release = pkg.version
-export const films = ['story', 'story-candy', 'story-restaurant', 'story-berries', 'story-lounge']
+export const films = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
 export const cities = [
   'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
   'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
@@ -87,8 +87,9 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
+  const revision = '?v=2'
   const play = t('Пусни видеото', 'Play video')
-  return `<figure class="story" id="demo" data-films="${playlist.join(' ')}">
+  return `<figure class="story" id="demo" data-revision="${revision}" data-films="${playlist.join(' ')}">
     <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
       <circle cx="56" cy="50" r="15"/>
       <rect x="83" y="42" width="100" height="16" rx="8"/>
@@ -98,23 +99,23 @@ function story(t) {
       <rect x="46" y="302" width="456" height="58" rx="29" stroke="#dce8e7" stroke-width="2" fill="white"/>
       <circle cx="473" cy="331" r="19"/>
     </svg>
-    <a class="still" href="${film}.mp4" aria-label="${play}">
-      <img src="${film}.webp" width="1080" height="720" fetchpriority="high" alt="">
+    <a class="still" href="${film}.mp4${revision}" aria-label="${play}">
+      <img src="${film}.webp${revision}" width="1080" height="720" fetchpriority="high" alt="">
       <span class="playback">${icon(Play, 19)}</span>
     </a>
     <template>
-      <video width="960" height="640" muted playsinline preload="none" poster="${film}.webp"
+      <video width="960" height="640" muted playsinline preload="none" poster="${film}.webp${revision}"
         aria-label="${t('Подаване на сигнал през ChatGPT', 'Filing a report in ChatGPT')}" aria-describedby="story-text">
-        <source src="${film}.mp4" type="video/mp4">
-        <source src="${film}.webm" type="video/webm">
+        <source src="${film}.mp4${revision}" type="video/mp4">
+        <source src="${film}.webm${revision}" type="video/webm">
       </video>
     </template>
     <button class="playback" type="button" hidden aria-label="${play}">
       ${icon(Play, 19)}${icon(Pause, 19)}
     </button>
     <figcaption class="sr-only" id="story-text">${t(
-      'Пет измислени истории показват как се добавя eSignal.bg в ChatGPT и как се подава сигнал. Асистентът пита за подробности и подготвя текст. След потвърждение изпраща сигнал до общината за блокирана рампа, до КЗП за намаление от 0,02% вместо 20%, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За неиздаден касов бон човекът сам подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
-      'Five fictional chats show how to add eSignal.bg in ChatGPT and report a problem. The assistant asks for details and drafts a report. With approval, it reports a blocked ramp to the city, a 0.02% discount advertised as 20% to consumer protection, mouldy berries to food safety and indoor smoking to the health inspectorate. For a missing receipt, the person signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
+      'В шест измислени разговора човек избира между ChatGPT и Claude, добавя eSignal.bg в ChatGPT и описва проблем. Асистентът пита за липсващите данни. След одобрение подава сигнал до общината за блокирана рампа, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
+      'Six fictional chats show how to report a problem. The user chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. The assistant asks for missing details. With approval, it reports a blocked ramp to the city, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
   </figure>`
 }
 

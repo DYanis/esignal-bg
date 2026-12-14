@@ -66,7 +66,7 @@ Each topic has a [skill](plugins/esignal-bg/skills) with links to official sourc
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="web/public/story-en.webp">
-    <img src="docs/report.gif" width="660" height="440" alt="Add eSignal.bg to ChatGPT, describe a blocked ramp, approve the report to Sofia Municipality and check for a reply.">
+    <img src="docs/report.gif" width="660" height="440" alt="Choose ChatGPT, install eSignal.bg and share a photo of a blocked ramp. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
   </picture>
 </p>
 

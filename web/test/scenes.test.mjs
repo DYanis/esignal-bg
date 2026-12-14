@@ -73,14 +73,14 @@ function player() {
     setAttribute(name, value) { if (name === 'aria-label') label = value }
   })
   const image = Object.assign(new EventTarget(), {
-    src: '/story-bg.webp', hidden: false,
+    src: '/story-bg.webp?v=2', hidden: false,
     before() { video.isConnected = true }
   })
-  const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4' })
-  const lastSource = Object.assign(new EventTarget(), { src: '/story-bg.webm' })
+  const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4?v=2' })
+  const lastSource = Object.assign(new EventTarget(), { src: '/story-bg.webm?v=2' })
   const loaded = []
   const video = Object.assign(new EventTarget(), {
-    paused: true, ended: false, poster: '/story-bg.webp', querySelectorAll: () => [mp4, lastSource],
+    paused: true, ended: false, poster: '/story-bg.webp?v=2', querySelectorAll: () => [mp4, lastSource],
     load() {
       assert.ok(this.isConnected)
       this.ended = false
@@ -106,7 +106,7 @@ function player() {
     template: { content: { querySelector: () => video } }
   }
   const story = {
-    dataset: { films: '/story-bg /story-candy-bg /story-restaurant-bg' },
+    dataset: { revision: '?v=2', films: '/story-bg /story-candy-bg /story-restaurant-bg' },
     querySelector: selector => elements[selector]
   }
   const document = Object.assign(new EventTarget(), {
@@ -151,7 +151,7 @@ test('errors in the inactive template leave the poster and controls available', 
       p.click()
     }
     assert.equal(p.status().plays, 1)
-    assert.deepEqual(p.loaded, [['/story-bg.mp4', '/story-bg.webm', '/story-bg.webp']])
+    assert.deepEqual(p.loaded, [['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg.webp?v=2']])
     assert.equal(p.status().label, 'Пауза')
   }
 })
@@ -203,7 +203,7 @@ test('the cover stays up until each movie plays, including a slow change of sour
   assert.ok(!p.status().posterVisible)
 
   p.end()
-  assert.equal(p.image.src, '/story-bg-next.webp')
+  assert.equal(p.image.src, '/story-bg-next.webp?v=2')
   assert.ok(p.status().posterVisible)
   p.click()
   assert.ok(p.status().posterVisible)
@@ -213,7 +213,7 @@ test('the cover stays up until each movie plays, including a slow change of sour
   p.video.dispatchEvent(new Event('error'))
   p.video.dispatchEvent(new Event('playing'))
   assert.ok(p.status().posterVisible)
-  assert.equal(p.image.src, '/story-bg.webp')
+  assert.equal(p.image.src, '/story-bg.webp?v=2')
 })
 
 test('the next chat starts only at the end and the last one returns to installation', () => {
@@ -226,10 +226,10 @@ test('the next chat starts only at the end and the last one returns to installat
   p.end()
   p.end()
   assert.deepEqual(p.loaded, [
-    ['/story-bg.mp4', '/story-bg.webm', '/story-bg.webp'],
-    ['/story-candy-bg.mp4', '/story-candy-bg.webm', '/story-bg-next.webp'],
-    ['/story-restaurant-bg.mp4', '/story-restaurant-bg.webm', '/story-bg-next.webp'],
-    ['/story-bg.mp4', '/story-bg.webm', '/story-bg-start.webp']
+    ['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg.webp?v=2'],
+    ['/story-candy-bg.mp4?v=2', '/story-candy-bg.webm?v=2', '/story-bg-next.webp?v=2'],
+    ['/story-restaurant-bg.mp4?v=2', '/story-restaurant-bg.webm?v=2', '/story-bg-next.webp?v=2'],
+    ['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg-start.webp?v=2']
   ])
   assert.equal(p.status().label, 'Пауза')
 })
@@ -245,7 +245,7 @@ test('the player waits for a click before loading another chat under motion or d
     assert.equal(p.loaded.length, 1)
     assert.equal(p.status().label, 'Пусни видеото')
     p.click()
-    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4')
+    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4?v=2')
     assert.equal(p.status().label, 'Пауза')
   }
 })
