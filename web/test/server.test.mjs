@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { decodeHTML } from 'entities'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { createApp } from '../server.mjs'
@@ -42,7 +43,8 @@ test('search and sharing details match each public page and language', async t =
   const titles = new Set()
   const descriptions = new Set()
   const readData = html => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
-  const site = readData(await (await fetch(url)).text())
+  const [site] = readData(await (await fetch(url)).text())['@graph']
+  assert.equal(site['@id'], publicURL + '/#website')
   assert.equal(site['@type'], 'WebSite')
   assert.equal(site.name, 'eSignal.bg')
   assert.equal(site.url, publicURL + '/')
@@ -67,21 +69,60 @@ test('search and sharing details match each public page and language', async t =
       assert.ok(html.includes(`hreflang="x-default" href="${publicURL}${fallback}"`))
       const data = readData(html)
       assert.equal(data['@context'], 'https://schema.org')
+      const [parent, detail] = data['@graph']
+      assert.deepEqual(parent, site)
+      assert.equal(detail['@type'], 'WebPage')
+      assert.equal(detail['@id'], publicURL + path)
+      assert.equal(detail.url, publicURL + path)
+      assert.equal(detail.inLanguage, language)
+      assert.equal(detail.name + ' | eSignal.bg', decodeHTML(title))
+      assert.equal(detail.description, decodeHTML(description))
+      assert.deepEqual(detail.isPartOf, { '@id': site['@id'] })
+      const guide = page.startsWith('guide/') ? topics[page.slice(6)][language] : null
+      const main = decodeHTML(html.match(/<main\b.*?<\/main>/s)[0])
+      if (guide) {
+        assert.ok(main.includes(detail.description), path)
+        if (language === 'en') assert.ok(detail.name.includes('Bulgaria'), path)
+      }
+      if (guide?.links.length) {
+        assert.deepEqual(detail.citation, guide.links.map(({ url, label }) => ({ '@type': 'WebPage', url, name: label })))
+        for (const { url, name } of detail.citation) {
+          assert.ok(main.includes(`href="${url}" rel="noreferrer">${name} `), path)
+        }
+      } else {
+        assert.equal(detail.citation, undefined)
+      }
       if (!page) {
-        assert.deepEqual(data, site)
+        assert.equal(detail.breadcrumb, undefined)
         continue
       }
-      assert.equal(data['@type'], 'BreadcrumbList')
+      assert.equal(detail.breadcrumb['@type'], 'BreadcrumbList')
       const heading = html.match(/<h1>(.*?)<\/h1>/)[1].replaceAll(/<\/?em>/g, '')
-      assert.deepEqual(data.itemListElement, [
+      assert.deepEqual(detail.breadcrumb.itemListElement, [
         { '@type': 'ListItem', position: 1, name: site.name, item: publicURL + base },
-        { '@type': 'ListItem', position: 2, name: heading, item: publicURL + path }
+        { '@type': 'ListItem', position: 2, name: decodeHTML(heading), item: publicURL + path }
       ])
-      if (page === 'guide/unsure') {
-        for (const id of Object.keys(topics)) {
-          if (id !== 'unsure') assert.ok(html.includes(`href="${base}guide/${id}"`), id)
-        }
+    }
+  }
+})
+
+test('guides link related problems to the right offices in the same language', async t => {
+  const url = await listen(t)
+  for (const lang of ['bg', 'en']) {
+    const base = '/' + lang + '/guide/'
+    for (const id of Object.keys(topics)) {
+      const html = await (await fetch(url + base + id)).text()
+      const main = html.match(/<main\b.*?<\/main>/s)[0]
+      const links = [...main.matchAll(/<a href="(\/[a-z]+\/guide\/([a-z]+))">([^<]+)/g)]
+      const destinations = new Set(links.map(([, , target]) => target))
+      assert.ok(destinations.size && destinations.size === links.length, id)
+      assert.ok(!destinations.has(id))
+      for (const [, href, target, label] of links) {
+        assert.equal(href, base + target)
+        assert.ok(decodeHTML(label).includes(topics[target][lang].authority))
       }
+      if (id === 'consumer') assert.deepEqual(destinations, new Set(['tax', 'food', 'competition']))
+      if (id === 'unsure') assert.equal(destinations.size, Object.keys(topics).length - 1)
     }
   }
 })

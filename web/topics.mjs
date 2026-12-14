@@ -1,4 +1,4 @@
-// Official pages checked on 13 December 2026. Each city link covers its own municipality.
+// Official links reviewed on 14 December 2026. Each city link covers its own municipality.
 export const urls = {
   sofia: 'https://call.sofia.bg/bg/Signal/Create/',
   plovdiv: 'https://www.plovdiv.bg/fmenu/signals/',
@@ -7,10 +7,11 @@ export const urls = {
   ruse: 'https://signali.obshtinaruse.bg/',
   staraZagora: 'https://signals.starazagora.bg/bg/signals/add',
   traffic: 'https://www.mvr.bg/opp/полезна-информация1/полезна-пътна-информация/контакти',
-  cityPolice: 'https://mvr.bg/sdvr/дейности/пътна-полиция/сигнали-за-нарушения/сигнали-за-нарушения-на-правилата-за-движение',
+  cityPolice: 'https://www.mvr.bg/sdvr/дейности/пътна-полиция/сигнали-за-нарушения/сигнали-за-нарушения-на-правилата-за-движение',
   provincePolice: 'https://mvr.bg/sofia/bg/contacts',
   consumerForm: 'https://kzp.bg/bg/signals',
   consumerGuide: 'https://kzp.bg/bg/kak-se-podava-zhalba-signal',
+  consumerRoutes: 'https://kzp.bg/bg/za-kakvo-e-vashata-zhalba-signal',
   consumerOffices: 'https://kzp.bg/bg/kontakti/',
   consumerFollowUp: 'https://kzp.bg/bg/kakvo-se-sluchva-sled-podavane-na-zhalba-signal',
   revenue: 'https://nra.bg/wps/portal/nra/kontakti/connection.nap',
@@ -118,7 +119,7 @@ export const topics = {
       title: 'Потребителски права',
       authority: 'КЗП',
       heading: 'Жалба до КЗП',
-      summary: 'При отказана рекламация, проблем с онлайн покупка или подвеждаща оферта се обърнете към Комисията за защита на потребителите.',
+      summary: 'Ако търговецът е отказал рекламация, подвел ви е с оферта или не спазва условията за онлайн покупка, подайте жалба до Комисията за защита на потребителите.',
       requirements: [
         'Име на търговеца и адрес на магазина или сайта.',
         'Какво купихте, кога и за колко?',
@@ -127,8 +128,9 @@ export const topics = {
       ],
       note: 'Скрийте данните на банковата си карта. Влезте в сайта на КЗП или подайте жалбата в офис. Запазете входящия номер. Подаването на жалба не гарантира, че ще получите парите си обратно.',
       links: [
-        { label: 'Към формуляра на КЗП', url: urls.consumerForm },
+        { label: 'Вход в сайта на КЗП', url: urls.consumerForm },
         { label: 'Необходими документи', url: urls.consumerGuide },
+        { label: 'Кога да се обърнете към друга институция', url: urls.consumerRoutes },
         { label: 'Офиси на КЗП', url: urls.consumerOffices },
         { label: 'Как да проверите жалбата по телефона', url: urls.consumerFollowUp }
       ],
@@ -138,7 +140,7 @@ export const topics = {
       title: 'Consumer rights',
       authority: 'KZP',
       heading: 'Complaint to KZP',
-      summary: 'Contact the Commission for Consumer Protection about a rejected claim, a problem with an online purchase or a misleading offer.',
+      summary: 'Contact Bulgaria’s Commission for Consumer Protection if a seller rejects a warranty claim, advertises a misleading offer or breaks the terms of an online sale.',
       requirements: [
         'Name the seller and give the shop address or website.',
         'Note the date, product or service and the amount paid.',
@@ -147,8 +149,9 @@ export const topics = {
       ],
       note: 'Hide payment card details. Sign in to file online or visit a KZP office. Keep the reference number. Filing a complaint does not guarantee a refund.',
       links: [
-        { label: 'Open the KZP form', url: urls.consumerForm },
+        { label: 'Sign in to file with KZP', url: urls.consumerForm },
         { label: 'Documents you need', url: urls.consumerGuide },
+        { label: 'When to contact a different authority', url: urls.consumerRoutes },
         { label: 'KZP offices across Bulgaria', url: urls.consumerOffices },
         { label: 'How to follow up by phone', url: urls.consumerFollowUp }
       ],
@@ -165,9 +168,9 @@ export const topics = {
         'Посочете търговеца или работодателя, мястото и датата или периода.',
         'Посочете часа, сумата и начина на плащане. Какъв документ получихте?',
         'За кои месеци се съмнявате, че не са внесени осигуровки? Как разбрахте?',
-        'При подаване посочете трите си имена и адрес за кореспонденция. Скрийте банковите данни.'
+        'В писмен сигнал посочете трите си имена и постоянен адрес или адрес за кореспонденция. Скрийте банковите данни.'
       ],
-      note: 'НАП не разглежда анонимни сигнали и сигнали за нарушения отпреди повече от две години. На хартия се подпишете лично. При електронно подаване е нужен квалифициран електронен подпис (КЕП).',
+      note: 'НАП приема сигнали по телефона, по пощата със саморъчен подпис или по имейл с квалифициран електронен подпис (КЕП). Не разглежда анонимни сигнали или сигнали за нарушения отпреди повече от две години.',
       links: [
         { label: 'Изисквания и телефон на НАП', url: urls.revenue },
         { label: 'Офиси на НАП по места', url: urls.revenueOffices }
@@ -178,14 +181,14 @@ export const topics = {
       title: 'Taxes & receipts',
       authority: 'NRA (NAP)',
       heading: 'Report to the NRA',
-      summary: 'If a shop did not give you a receipt or your employer may have missed social insurance payments, contact Bulgaria’s National Revenue Agency.',
+      summary: 'Contact Bulgaria’s National Revenue Agency (NRA) if a business did not give you a receipt or you suspect your employer missed social insurance payments.',
       requirements: [
         'Identify the shop or company, location and date or period.',
         'For a purchase, give the time, amount, payment method and any document you received.',
         'For social insurance, list the months in question and how you know.',
-        'Hide bank details. Add your full name and mailing address when filing with the NRA.'
+        'In a written report, include your full name and permanent or mailing address. Hide bank details.'
       ],
-      note: 'The NRA does not process anonymous reports or reports of events over two years ago. Sign paper reports by hand. Electronic reports need a qualified electronic signature.',
+      note: 'The NRA accepts reports by phone, by post with a handwritten signature or by email with a qualified electronic signature. It does not process anonymous reports or reports of events over two years ago.',
       links: [
         { label: 'NRA reporting rules, time limits and phone line', url: urls.revenue },
         { label: 'Local NRA office addresses and contacts', url: urls.revenueOffices }
@@ -247,12 +250,12 @@ export const topics = {
         'Опишете какво видяхте. Ако става дума за пушене, уточнете дали мястото е закрито.',
         'Изберете снимки, на които не се виждат лица на посетители или медицински данни.'
       ],
-      note: 'При спешност се обадете на 112 от безопасно място. Столичната РЗИ изисква имена и адрес за кореспонденция. Проверете условията на местната инспекция. За опасни храни се обърнете към БАБХ.',
+      note: 'При спешност се обадете на 112 от безопасно място. За опасни храни се обърнете към БАБХ. Проверете изискванията на вашата РЗИ. За формуляра на Столичната РЗИ подгответе трите си имена, адрес за кореспонденция, телефон и имейл. Ако сте чужд гражданин, дайте личния си номер само на инспекцията.',
       links: [
         { label: 'Намерете РЗИ по област', url: urls.inspectorates },
         { label: 'София-град · Формуляр за сигнали', url: urls.cityHealth },
         { label: 'София-град · Телефон за сигнали за пушене', url: urls.citySmoking },
-        { label: 'Жалби на пациенти до Министерството на здравеопазването', url: urls.patients }
+        { label: 'Къде да подадете жалба като пациент', url: urls.patients }
       ],
       prompt: 'В заведение се пушеше на закрито. Помогни ми да опиша мястото и видяното. Намери правилната РЗИ и ми покажи чернова без лични данни. Не изпращай нищо.'
     },
@@ -267,12 +270,12 @@ export const topics = {
         'Describe what you saw. For smoking, say whether the space was enclosed.',
         'Choose photos that show no faces or medical details.'
       ],
-      note: 'In an emergency, call 112 from a safe place. Sofia city requires a full name and mailing address. Check the rules at your local inspectorate. Report unsafe food to the Bulgarian Food Safety Agency.',
+      note: 'In an emergency, call 112 from a safe place. Report unsafe food to the Bulgarian Food Safety Agency. Check your local inspectorate’s rules. For the Sofia city form, have your full name, mailing address, phone and email ready. If you are a foreign citizen, give your personal number only to the inspectorate.',
       links: [
         { label: 'Regional health inspectorates and contacts', url: urls.inspectorates },
         { label: 'Sofia city health inspectorate report form', url: urls.cityHealth },
         { label: 'Sofia city, phone line for smoking reports', url: urls.citySmoking },
-        { label: 'Ministry of Health guide to patient complaints', url: urls.patients }
+        { label: 'Where to file a patient complaint', url: urls.patients }
       ],
       prompt: 'I saw people smoking indoors at a restaurant. Help me describe the venue and what I saw. Find the right health inspectorate and show me a Bulgarian draft without personal details. Do not send anything.'
     }

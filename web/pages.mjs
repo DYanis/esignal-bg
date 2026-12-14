@@ -144,7 +144,7 @@ function home({ t, base, statistics, listings, how, stats }) {
       <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
         <a href="${base}install#codex">${t('Добавете в Codex', 'Install in Codex')} ${icon(ChevronRight, 15)}</a></p>
       <h1>${t('Подайте сигнал <br>за <em>нередност.</em>', 'Report a problem <br>in <em>Bulgaria.</em>')}</h1>
-      <p class="lead">${t('Вашият AI асистент може да подаде сигнала до', 'Use your AI assistant to send a report to')}
+      <p class="lead">${t('С eSignal.bg вашият AI асистент може да подаде сигнала до', 'With eSignal.bg, your AI assistant can send a report to')}
         <a href="#topics">${t('правилната институция', 'the right authority')}</a>
         ${t('в България и да следи за отговор.', 'and check for a reply.')}</p>
       <div class="actions">
@@ -190,7 +190,7 @@ function sectionStart({ t, base, topicId, topic, title, topicsLabel }) {
   const heading = topic ? title.replace(escape(topic.authority), `<em>${escape(topic.authority)}</em>`)
     : t('Добавете <em>eSignal.bg</em>', 'Add <em>eSignal.bg</em>')
   const description = topic ? escape(topic.summary)
-    : t('Изберете приложението, което използвате.', 'Choose the app you use.')
+    : t('Безплатният плъгин помага да подадете сигнал в България. Връзката чрез MCP е само за справки и статистика.', 'The free plugin helps you file reports in Bulgaria. The MCP connection is for guides and statistics only.')
   return `<div class="page-top">
     <div>
       <a class="back" href="${base}${topic ? '#topics' : ''}">${icon(ArrowLeft, 18)} ${topic ? topicsLabel : t('Начало', 'Home')}</a>
@@ -216,6 +216,16 @@ function sectionStart({ t, base, topicId, topic, title, topicsLabel }) {
   </div>`
 }
 
+const relatedTopics = {
+  parking: ['driving'],
+  driving: ['parking'],
+  consumer: ['tax', 'food', 'competition'],
+  tax: ['consumer'],
+  competition: ['consumer'],
+  health: ['food'],
+  food: ['health', 'consumer']
+}
+
 function guide({ topicId, topic, t, base }) {
   const consumer = topicId === 'consumer'
   const unsure = topicId === 'unsure'
@@ -224,10 +234,10 @@ function guide({ topicId, topic, t, base }) {
       'Choose the municipality. If it is missing, check its website for local reporting options.'),
     driving: t('За София-град се обърнете към СДВР. За Софийска област потърсете ОДМВР София.',
       'Use Sofia city police for the city and Sofia Province police for the surrounding region.'),
-    consumer: t('Влезте в сайта на КЗП или посетете офис на комисията. Посочете какво искате да провери КЗП.',
+    consumer: t('Подайте жалбата през профила си в сайта на КЗП или в офис на комисията. Посочете какво искате да провери КЗП.',
       'Sign in on the KZP website or visit an office. Say what you want the commission to check.'),
-    tax: t('Подайте сигнала лично. Вижте изискванията на НАП или се обадете на посочения телефон.',
-      'File the report yourself. Check the rules or call the NRA for help.'),
+    tax: t('Асистентът може да подготви текста. Подайте сигнала сами на телефона или на някой от адресите, посочени от НАП.',
+      'Your assistant can draft the report. File it yourself using the phone number or one of the addresses listed by the NRA.'),
     competition: t('Можете да посочите името си или да останете анонимни. Ако изберете анонимен сигнал, следвайте лично указанията на КЗК.',
       'Choose a named or anonymous tip. Follow the CPC instructions yourself for anonymous tips.'),
     health: t('Изберете инспекцията по адреса на обекта. За жалби на пациенти вижте отделните указания.',
@@ -241,11 +251,21 @@ function guide({ topicId, topic, t, base }) {
     `<a${primary ? ' class="button primary"' : ''} href="${escape(url)}" rel="noreferrer">${escape(label)} ${icon(ArrowUpRight, 18)}</a>`
   const follow = topic.links.find(item => item.url === urls.consumerFollowUp)
   const primary = topicId === 'parking' ? null : topic.links[0]
+  const issues = {
+    parking: t('Неправилно паркиране', 'Illegal parking'),
+    driving: t('Опасно шофиране', 'Unsafe driving'),
+    consumer: t('Подвеждаща оферта', 'Misleading offer'),
+    tax: t('Неиздаден касов бон', 'Missing receipt'),
+    competition: t('Уговорени цени', 'Price fixing'),
+    health: t('Пушене на закрито', 'Indoor smoking'),
+    food: t('Развалена храна', 'Spoiled food')
+  }
+  const guideLink = id => {
+    const { title, authority } = t(topics[id].bg, topics[id].en)
+    return `<a href="${base}guide/${id}">${escape(unsure ? title : issues[id])} · ${escape(authority)} ${icon(ChevronRight, 17)}</a>`
+  }
   const choices = unsure
-    ? Object.entries(topics).filter(([id]) => id !== 'unsure').map(([id, value]) => {
-        const { title } = t(value.bg, value.en)
-        return `<a href="${base}guide/${id}">${escape(title)} ${icon(ChevronRight, 17)}</a>`
-      })
+    ? Object.keys(topics).filter(id => id !== 'unsure').map(guideLink)
     : topic.links.filter(item => item !== primary && item !== follow).map(item => link(item))
   const note = consumer ? t('Скрийте данните на банковата си карта.', 'Hide your payment card details.') : topic.note
   let next = t('Ако получите входящ номер, запазете го. С него можете да попитате институцията за хода на сигнала.',
@@ -257,7 +277,7 @@ function guide({ topicId, topic, t, base }) {
     'If you are still unsure, describe the issue in chat without personal details.')
   return `<div class="guide-grid">
     <section class="panel">
-      <h2><span>1</span>${t('Подготовка', 'Prepare')}</h2>
+      <h2><span aria-hidden="true">1</span> ${t('Подготовка', 'Prepare')}</h2>
       <ul class="checklist">${topic.requirements.map((text, index) => {
         const [shape, bg, en] = checklist[topicId][index]
         return `<li>${icon(shape, 22)}<div><h3>${t(bg, en)}</h3><p>${escape(text)}</p></div></li>`
@@ -265,7 +285,7 @@ function guide({ topicId, topic, t, base }) {
       <p class="notice">${icon(consumer ? LockKeyhole : Info, 18)}${escape(note)}</p>
     </section>
     <section class="panel">
-      <h2><span>2</span>${unsure ? t('Избор на тема', 'Choose a topic') : t('Подаване', 'File')}</h2>
+      <h2><span aria-hidden="true">2</span> ${unsure ? t('Избор на тема', 'Choose a topic') : t('Подаване', 'File')}</h2>
       <h3>${consumer ? t('Онлайн или на място', 'Online or in person') : escape(topic.authority)}</h3>
       <p>${directions[topicId]}</p>
       ${primary ? link(primary, true) : ''}
@@ -276,11 +296,14 @@ function guide({ topicId, topic, t, base }) {
     </section>
   </div>
   <section class="follow">
-    <h2><span>3</span>${unsure ? t('Следваща стъпка', 'Next step') : t('Проследяване', 'Follow up')}</h2>
+    <h2><span aria-hidden="true">3</span> ${unsure ? t('Следваща стъпка', 'Next step') : t('Проследяване', 'Follow up')}</h2>
     <p>${next}</p>${follow ? link(follow) : ''}
   </section>
   ${consumer ? `<p class="small">${t('Подаването на жалба не гарантира, че ще получите парите си обратно.',
-    'A complaint does not guarantee a refund.')}</p>` : ''}`
+    'A complaint does not guarantee a refund.')}</p>` : ''}
+  ${unsure ? '' : `<nav class="inline resources" aria-label="${t('Свързани теми', 'Related topics')}">
+    ${relatedTopics[topicId].map(guideLink).join('')}
+  </nav>`}`
 }
 
 function installation({ t, publicURL, base, demoAvailable, listings }) {
@@ -410,18 +433,28 @@ function support({ t, base, contactEnabled }) {
       ${t('Публикациите са видими за всички. Не споделяйте лични данни.', 'Posts are public. Keep personal details out.')}</p>`
 }
 
-function searchData({ publicURL, base, page, heading }) {
-  const data = page ? {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'eSignal.bg', item: publicURL + base },
-      { '@type': 'ListItem', position: 2, name: heading, item: publicURL + base + page }
-    ]
-  } : {
-    '@type': 'WebSite', name: 'eSignal.bg', url: publicURL + '/',
-    inLanguage: languages, creator: { '@type': 'Person', name: 'DYanis' }
+function searchData({ publicURL, base, canonical, language, name, description, heading, topic }) {
+  const site = {
+    '@type': 'WebSite', '@id': publicURL + '/#website', url: publicURL + '/',
+    name: 'eSignal.bg', inLanguage: languages, creator: { '@type': 'Person', name: 'DYanis' }
   }
-  return JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')
+  const page = {
+    '@type': 'WebPage', '@id': canonical, url: canonical, name, description, inLanguage: language,
+    isPartOf: { '@id': site['@id'] }
+  }
+  if (canonical !== publicURL + base) {
+    page.breadcrumb = {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: site.name, item: publicURL + base },
+        { '@type': 'ListItem', position: 2, name: heading, item: canonical }
+      ]
+    }
+  }
+  if (topic?.links.length) {
+    page.citation = topic.links.map(({ url, label }) => ({ '@type': 'WebPage', url, name: label }))
+  }
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, page] }).replaceAll('<', '\\u003c')
 }
 
 export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
@@ -438,8 +471,8 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
     install, support: t('Контакт', 'Support'), privacy: t('Поверителност', 'Privacy'), terms: t('Условия', 'Terms')
   }
   const descriptions = {
-    '': t('Подайте и проследете сигнал за нередност с помощта на ChatGPT, Codex или Claude. Вижте кога да се обърнете към общината, Пътна полиция, КЗП, НАП, КЗК, РЗИ или БАБХ.',
-      'Use ChatGPT, Codex or Claude to report parking, traffic, consumer, tax, competition, health or food problems in Bulgaria and check for a reply.'),
+    '': t('С безплатния плъгин eSignal.bg за ChatGPT, Codex и Claude можете да намерите правилната институция в България, да подадете сигнал и да следите за отговор.',
+      'Use the free eSignal.bg plugin for ChatGPT, Codex and Claude to find the right authority in Bulgaria, file a report and check for a reply.'),
     install: t('Добавете безплатния плъгин eSignal.bg в ChatGPT, Codex или Claude. Вижте стъпките за вашето приложение или използвайте MCP за справки.',
       'Set up the free eSignal.bg plugin in ChatGPT, Codex or Claude. Follow the steps for your app or connect to MCP for guides.'),
     support: t('Свържете се с DYanis за проблем с плъгина или сайта. Не изпращайте тук сигнали до институции или лични документи.',
@@ -455,9 +488,20 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
     terms: t('Условия за ползване', 'Terms of use')
   }[page] || labels[page]
   const title = escape(heading)
-  const pageTitle = page === 'install' ? t('Инсталиране в ChatGPT, Codex и Claude', 'Install in ChatGPT, Codex and Claude')
-    : topic && !['parking', 'driving', 'unsure'].includes(topicId) ? `${title} | ${escape(topic.title)}` : title
-  const description = escape(topic?.summary || descriptions[page])
+  const pageName = {
+    install: t('Инсталиране в ChatGPT, Codex и Claude', 'Install in ChatGPT, Codex and Claude'),
+    parking: t('Сигнал за неправилно паркиране до общината', 'Report illegal parking in Bulgaria'),
+    driving: t('Сигнал за опасно шофиране до Пътна полиция', 'Report unsafe driving in Bulgaria'),
+    consumer: t('Как да подадете жалба до КЗП срещу търговец', 'File a consumer complaint in Bulgaria (KZP)'),
+    tax: t('Сигнал до НАП за неиздаден касов бон или осигуровки', 'Missing receipts or unpaid social insurance in Bulgaria'),
+    competition: t('Сигнал до КЗК за уговорени цени, с име или анонимно', 'Report price fixing in Bulgaria (CPC)'),
+    health: t('Сигнал до РЗИ за пушене на закрито или лоша хигиена', 'Report indoor smoking or poor hygiene in Bulgaria (RHI)'),
+    food: t('Сигнал до БАБХ за опасна или развалена храна', 'Report unsafe food in Bulgaria (BFSA)'),
+    unsure: t('Къде да подам сигнал за нередност в България?', 'Where do I report a problem in Bulgaria?')
+  }[topicId || page] || heading
+  const pageTitle = escape(pageName)
+  const summary = topic?.summary || descriptions[page]
+  const description = escape(summary)
   const canonical = publicURL + base + page
   const links = languages.map(code => `<link rel="alternate" hreflang="${code}" href="${publicURL}/${code}/${page}">`)
   const switches = languages.map(code => {
@@ -505,7 +549,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="854">
   <meta property="og:image:alt" content="${t('Хартиен макет на София с трамвай и Витоша', 'A paper model of Sofia with a tram and Vitosha Mountain')}">
-  <script type="application/ld+json">${searchData({ publicURL, base, page, heading })}</script>
+  <script type="application/ld+json">${searchData({ publicURL, base, canonical, language, name: pageName, description: summary, heading, topic })}</script>
   <meta property="og:url" content="${canonical}">
   <meta name="theme-color" content="#f8fcfb">
   <link rel="icon" sizes="any" href="/favicon.ico">
