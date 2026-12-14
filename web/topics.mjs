@@ -1,5 +1,5 @@
 // Official pages checked on 13 December 2026. Each city link covers its own municipality.
-const urls = {
+export const urls = {
   sofia: 'https://call.sofia.bg/bg/Signal/Create/',
   plovdiv: 'https://www.plovdiv.bg/fmenu/signals/',
   varna: 'https://signal.varna.bg/',
@@ -31,29 +31,29 @@ export const topics = {
     bg: {
       title: 'Паркиране',
       authority: 'Община',
-      heading: 'Как да подам сигнал за неправилно паркиране?',
-      summary: 'Ако кола блокира тротоар, рампа или пешеходна пътека, проверете как се подават сигнали в общината, където е паркирана.',
+      heading: 'Неправилно паркиране',
+      summary: 'Кола блокира тротоар, рампа или пешеходна пътека? Подайте сигнал до общината, в която е паркирана.',
       requirements: [
-        'Посочете населеното място, улицата и близък номер или точка на картата.',
-        'Запишете датата, часа и дали колата още е там.',
-        'Опишете какво е блокирано и какви знаци или маркировка виждате.',
-        'Ако е безопасно, снимайте препятствието от разстояние.'
+        'Посочете населеното място, улицата и номера или отбележете мястото на карта.',
+        'Запишете датата и часа. Колата още ли е там?',
+        'Опишете какво е блокирано и какви знаци или маркировка има наблизо.',
+        'Ако е безопасно, снимайте от разстояние какво пречи на преминаването.'
       ],
-      note: 'При непосредствена опасност се обадете на 112. В София текстът и снимките може да са публични. Не включвайте лични данни в тях.',
+      note: 'При непосредствена опасност се обадете на 112. В София текстът и снимките може да се виждат от всички. Не включвайте лични данни в тях.',
       links: [
-        { label: 'София-град, неправилно паркиране в Call Sofia', url: urls.sofia },
-        { label: 'Пловдив, общинска форма за сигнали', url: urls.plovdiv },
-        { label: 'Варна, общински портал за сигнали', url: urls.varna },
-        { label: 'Бургас, телефони за неправилно паркиране', url: urls.burgas },
-        { label: 'Русе, портал за неспешни сигнали', url: urls.ruse },
-        { label: 'Стара Загора, подаване на сигнал с адрес', url: urls.staraZagora }
+        { label: 'София · Call Sofia', url: urls.sofia },
+        { label: 'Пловдив · Формуляр за сигнали', url: urls.plovdiv },
+        { label: 'Варна · Портал за сигнали', url: urls.varna },
+        { label: 'Бургас · Телефони за сигнали', url: urls.burgas },
+        { label: 'Русе · Неспешни сигнали', url: urls.ruse },
+        { label: 'Стара Загора · Сигнал с адрес', url: urls.staraZagora }
       ],
       prompt: 'Кола блокира рампа на тротоар. Попитай ме за мястото и часа, провери коя община приема сигнала и ми покажи чернова без лични данни. Не изпращай нищо.'
     },
     en: {
       title: 'Parking',
       authority: 'Municipality',
-      heading: 'How to report illegal parking in Bulgaria',
+      heading: 'Illegal parking',
       summary: 'If a car blocks a pavement, ramp or pedestrian crossing, check how the local municipality takes reports.',
       requirements: [
         'Give the town, street and nearest building number or map pin.',
@@ -77,26 +77,26 @@ export const topics = {
     bg: {
       title: 'Опасно шофиране',
       authority: 'Пътна полиция',
-      heading: 'Сигнал до Пътна полиция за опасно шофиране',
-      summary: 'За отминал случай потърсете Пътна полиция по мястото на нарушението. За София-град се обърнете към СДВР, а за Софийска област към ОДМВР София.',
+      heading: 'Опасно шофиране',
+      summary: 'Ако опасността е отминала, подайте сигнал до Пътна полиция в областта, където е станало нарушението. София-град и Софийска област имат различни служби.',
       requirements: [
-        'Запишете датата, местния час, пътя и посоката.',
-        'Посочете най-близкото кръстовище или ориентир.',
-        'Опишете маневрата и видимите знаци, без да гадаете скоростта.',
-        'Ако имате запис, пазете оригинала и отбележете точния момент в него.'
+        'Запишете датата, часа, пътя и посоката на движение.',
+        'Посочете близко кръстовище или друг ориентир.',
+        'Опишете маневрата и пътните знаци. Не гадайте с каква скорост се е движил автомобилът.',
+        'Ако имате запис, запазете оригинала и отбележете кога се вижда нарушението.'
       ],
       note: 'При непосредствена опасност се обадете на 112 от безопасно място. Не преследвайте автомобила и не снимайте, докато шофирате.',
       links: [
-        { label: 'Контакти на Пътна полиция по области', url: urls.traffic },
-        { label: 'СДВР за нарушения в София-град', url: urls.cityPolice },
-        { label: 'ОДМВР София за Софийска област', url: urls.provincePolice }
+        { label: 'Пътна полиция по области', url: urls.traffic },
+        { label: 'София-град · СДВР', url: urls.cityPolice },
+        { label: 'Софийска област · ОДМВР София', url: urls.provincePolice }
       ],
       prompt: 'Видях опасно изпреварване. Случаят приключи. Помогни ми да опиша само видяното, провери коя служба отговаря за мястото и ми покажи чернова. Не изпращай нищо.'
     },
     en: {
       title: 'Unsafe driving',
       authority: 'Traffic Police',
-      heading: 'How to report unsafe driving in Bulgaria',
+      heading: 'Unsafe driving',
       summary: 'For a past incident, contact the Traffic Police office where it happened. Sofia city and Sofia Province have separate police offices.',
       requirements: [
         'Note the date, local time, road and direction of travel.',
@@ -117,40 +117,40 @@ export const topics = {
     bg: {
       title: 'Потребителски права',
       authority: 'КЗП',
-      heading: 'Как да подам жалба до КЗП срещу търговец?',
-      summary: 'При отказана рекламация, проблем с онлайн покупка или подвеждаща оферта опишете какво искате от търговеца и какво да провери Комисията за защита на потребителите.',
+      heading: 'Жалба до КЗП',
+      summary: 'При отказана рекламация, проблем с онлайн покупка или подвеждаща оферта се обърнете към Комисията за защита на потребителите.',
       requirements: [
-        'Посочете търговеца и адреса на магазина или сайта.',
-        'Запишете датата, стоката или услугата и платената сума.',
-        'Опишете какво поискахте, кога и как ви отговориха.',
-        'Подгответе касов бон, фактура, гаранция или кореспонденция. Скрийте данните на картата.'
+        'Име на търговеца и адрес на магазина или сайта.',
+        'Какво купихте, кога и за колко?',
+        'Какво поискахте, кога и как ви отговориха?',
+        'Касова бележка, фактура, гаранция или имейли.'
       ],
-      note: 'Влезте в сайта на КЗП или подайте жалбата на гише. Пазете входящия номер. Жалбата не гарантира връщане на парите.',
+      note: 'Скрийте данните на банковата си карта. Влезте в сайта на КЗП или подайте жалбата в офис. Запазете входящия номер. Подаването на жалба не гарантира, че ще получите парите си обратно.',
       links: [
-        { label: 'КЗП, онлайн форма след вход', url: urls.consumerForm },
-        { label: 'Указания на КЗП за жалби и документи', url: urls.consumerGuide },
-        { label: 'Офиси на КЗП в страната', url: urls.consumerOffices },
-        { label: 'Как да проверите жалбата по телефона с входящ номер', url: urls.consumerFollowUp }
+        { label: 'Към формуляра на КЗП', url: urls.consumerForm },
+        { label: 'Необходими документи', url: urls.consumerGuide },
+        { label: 'Офиси на КЗП', url: urls.consumerOffices },
+        { label: 'Как да проверите жалбата по телефона', url: urls.consumerFollowUp }
       ],
       prompt: 'Магазин отказа да приеме рекламацията ми. Попитай ме какви документи имам и какво искам от търговеца. Покажи ми чернова на жалба до КЗП. Не изпращай нищо.'
     },
     en: {
       title: 'Consumer rights',
       authority: 'KZP',
-      heading: 'How to file a consumer complaint in Bulgaria',
-      summary: 'For a rejected warranty claim, online purchase problem or misleading offer, explain what you want the seller to do and what the Commission for Consumer Protection should check.',
+      heading: 'Complaint to KZP',
+      summary: 'Contact the Commission for Consumer Protection about a rejected claim, a problem with an online purchase or a misleading offer.',
       requirements: [
         'Name the seller and give the shop address or website.',
         'Note the date, product or service and the amount paid.',
         'Explain what you asked for, when and how the seller replied.',
-        'Gather any receipt, invoice, warranty or messages. Hide payment card details.'
+        'Gather any receipt, invoice, warranty or messages.'
       ],
-      note: 'Sign in to file online or visit a KZP office. Keep the reference number. Filing a complaint does not guarantee a refund.',
+      note: 'Hide payment card details. Sign in to file online or visit a KZP office. Keep the reference number. Filing a complaint does not guarantee a refund.',
       links: [
-        { label: 'KZP online form, sign-in required', url: urls.consumerForm },
-        { label: 'KZP guidance on complaints and documents', url: urls.consumerGuide },
+        { label: 'Open the KZP form', url: urls.consumerForm },
+        { label: 'Documents you need', url: urls.consumerGuide },
         { label: 'KZP offices across Bulgaria', url: urls.consumerOffices },
-        { label: 'How to follow up by phone with a reference number', url: urls.consumerFollowUp }
+        { label: 'How to follow up by phone', url: urls.consumerFollowUp }
       ],
       prompt: 'A shop refused to accept my warranty claim. Ask what proof I have and what I want the seller to do. Show me a draft complaint to KZP in Bulgarian. Do not send anything.'
     }
@@ -159,33 +159,33 @@ export const topics = {
     bg: {
       title: 'Данъци и осигуровки',
       authority: 'НАП',
-      heading: 'Сигнал до НАП за неиздаден касов бон или невнесени осигуровки',
-      summary: 'Ако не сте получили касов бон или имате съмнения за невнесени осигуровки, опишете фактите, които Националната агенция за приходите може да провери.',
+      heading: 'Сигнал до НАП',
+      summary: 'Не ви издадоха касова бележка или се съмнявате, че работодателят ви не внася осигуровки? Подайте сигнал до Националната агенция за приходите.',
       requirements: [
-        'Посочете обекта или фирмата, мястото и датата или периода.',
-        'За покупка уточнете часа, сумата, начина на плащане и какъв документ получихте.',
-        'За осигуровки посочете за кои месеци имате данни и откъде.',
-        'Скрийте банковите данни. Добавете трите си имена и адрес за кореспонденция при подаване до НАП.'
+        'Посочете търговеца или работодателя, мястото и датата или периода.',
+        'Посочете часа, сумата и начина на плащане. Какъв документ получихте?',
+        'За кои месеци се съмнявате, че не са внесени осигуровки? Как разбрахте?',
+        'При подаване посочете трите си имена и адрес за кореспонденция. Скрийте банковите данни.'
       ],
-      note: 'НАП не разглежда анонимни сигнали или такива за нарушения отпреди повече от две години. На хартия се подпишете лично. Онлайн е нужен квалифициран електронен подпис.',
+      note: 'НАП не разглежда анонимни сигнали и сигнали за нарушения отпреди повече от две години. На хартия се подпишете лично. При електронно подаване е нужен квалифициран електронен подпис (КЕП).',
       links: [
-        { label: 'НАП, изисквания, срокове и телефон за сигнали', url: urls.revenue },
-        { label: 'Адреси и контакти на местните офиси на НАП', url: urls.revenueOffices }
+        { label: 'Изисквания и телефон на НАП', url: urls.revenue },
+        { label: 'Офиси на НАП по места', url: urls.revenueOffices }
       ],
       prompt: 'След покупка не получих касов бон. Попитай ме за обекта и плащането, без да искаш банкови данни. Покажи ми чернова до НАП и обясни как да я подпиша. Не изпращай нищо.'
     },
     en: {
       title: 'Taxes & receipts',
       authority: 'NRA (NAP)',
-      heading: 'Report a missing receipt or unpaid social insurance',
-      summary: 'If you did not get a receipt or suspect unpaid social insurance contributions, describe what Bulgaria’s National Revenue Agency can check.',
+      heading: 'Report to the NRA',
+      summary: 'If a shop did not give you a receipt or your employer may have missed social insurance payments, contact Bulgaria’s National Revenue Agency.',
       requirements: [
         'Identify the shop or company, location and date or period.',
         'For a purchase, give the time, amount, payment method and any document you received.',
         'For social insurance, list the months in question and how you know.',
         'Hide bank details. Add your full name and mailing address when filing with the NRA.'
       ],
-      note: 'The NRA does not process anonymous reports or reports of events over two years ago. Sign paper reports by hand. Online filing requires a qualified electronic signature.',
+      note: 'The NRA does not process anonymous reports or reports of events over two years ago. Sign paper reports by hand. Electronic reports need a qualified electronic signature.',
       links: [
         { label: 'NRA reporting rules, time limits and phone line', url: urls.revenue },
         { label: 'Local NRA office addresses and contacts', url: urls.revenueOffices }
@@ -197,18 +197,18 @@ export const topics = {
     bg: {
       title: 'Конкуренция',
       authority: 'КЗК',
-      heading: 'Сигнал до КЗК за съмнение за картел или злоупотреба',
-      summary: 'Комисията за защита на конкуренцията приема сигнали с име или анонимно за уговорени цени и злоупотреби с господстващо положение.',
+      heading: 'Сигнал до КЗК',
+      summary: 'Комисията за защита на конкуренцията приема сигнали с име или анонимно при съмнения за уговорени цени или злоупотреба с господстващо положение.',
       requirements: [
-        'Опишете фирмите, пазара, стоките или услугите и периода.',
-        'Отделете видяното лично от чутото от други хора.',
-        'Обяснете какво ви кара да подозирате уговорка. Сходните цени сами по себе си не я доказват.',
-        'Посочете с какви оферти или документи разполагате законно.',
-        'За анонимен сигнал проверете дали текстът или файловете разкриват самоличността ви.'
+        'Посочете фирмите, пазара, стоките или услугите и периода.',
+        'Отделете това, което сте видели лично, от разказите на други хора.',
+        'Какво ви кара да подозирате уговорка? Сходните цени сами по себе си не я доказват.',
+        'Приложете само оферти или документи, с които разполагате законно.',
+        'Ако искате да останете анонимни, проверете дали текстът или файловете разкриват кои сте.'
       ],
-      note: 'Анонимният сигнал сам по себе си не води до производство. Въведете сами уеб адреса от указанията на КЗК. За официално искане проверете формуляра, таксата и подписа.',
+      note: 'Анонимният сигнал сам по себе си не води до образуване на производство. Въведете лично адреса от указанията на КЗК. За официално искане проверете образеца, таксата и изискванията за подпис.',
       links: [
-        { label: 'КЗК, указания за сигнали с име и анонимни сигнали', url: urls.competition },
+        { label: 'Указания на КЗК за сигнали', url: urls.competition },
         { label: 'Кога КЗК образува производство', url: urls.competitionGuide },
         { label: 'Образци на искания до КЗК', url: urls.petitions }
       ],
@@ -217,13 +217,13 @@ export const topics = {
     en: {
       title: 'Competition',
       authority: 'CPC (KZK)',
-      heading: 'Report suspected price fixing or abuse of market power',
+      heading: 'Report to the CPC',
       summary: 'The Commission on Protection of Competition takes named and anonymous tips about price fixing or abuse of a dominant position.',
       requirements: [
         'Describe the companies, market, goods or services and time period.',
         'Separate what you saw from what others told you.',
         'Explain why you suspect an agreement. Matching prices alone do not prove one.',
-        'List any dated offers or documents you hold lawfully.',
+        'Include only offers or documents you obtained legally.',
         'For an anonymous tip, check whether the text or files reveal your identity.'
       ],
       note: 'An anonymous tip alone does not open a case. Type the web address given by the CPC yourself. For a formal petition, check the form, fee and signature rules.',
@@ -239,28 +239,28 @@ export const topics = {
     bg: {
       title: 'Пушене и хигиена',
       authority: 'РЗИ',
-      heading: 'Сигнал до РЗИ за пушене на закрито или лоша хигиена',
-      summary: 'За проблем на обществено място намерете регионалната здравна инспекция за съответната област. София-град и Софийска област имат различни инспекции.',
+      heading: 'Сигнал до РЗИ',
+      summary: 'За пушене на закрито или лоша хигиена на обществено място се обърнете към регионалната здравна инспекция за съответната област. София-град и Софийска област имат отделни инспекции.',
       requirements: [
-        'Посочете населеното място, вида на обекта, името и адреса му.',
-        'Запишете датата, часа и колко често се случва.',
-        'Опишете какво видяхте. При пушене уточнете дали мястото е закрито.',
-        'Изберете снимки без лица на посетители и без медицински данни.'
+        'В кое населено място се намира обектът? Посочете вида, името и адреса му.',
+        'Запишете датата и часа. Колко често се случва?',
+        'Опишете какво видяхте. Ако става дума за пушене, уточнете дали мястото е закрито.',
+        'Изберете снимки, на които не се виждат лица на посетители или медицински данни.'
       ],
       note: 'Столичната РЗИ изисква имена и адрес за кореспонденция. Проверете условията на вашата инспекция. За опасни храни се обърнете към БАБХ.',
       links: [
-        { label: 'Всички РЗИ по области и техните контакти', url: urls.inspectorates },
-        { label: 'София-град, форма за сигнал до Столичната РЗИ', url: urls.cityHealth },
-        { label: 'София-град, телефон за сигнали за пушене', url: urls.citySmoking },
-        { label: 'Министерство на здравеопазването, жалби на пациенти', url: urls.patients }
+        { label: 'Намерете РЗИ по област', url: urls.inspectorates },
+        { label: 'София-град · Формуляр за сигнали', url: urls.cityHealth },
+        { label: 'София-град · Телефон за сигнали за пушене', url: urls.citySmoking },
+        { label: 'Жалби на пациенти до Министерството на здравеопазването', url: urls.patients }
       ],
       prompt: 'В заведение се пушеше на закрито. Помогни ми да опиша мястото и видяното. Намери правилната РЗИ и ми покажи чернова без лични данни. Не изпращай нищо.'
     },
     en: {
       title: 'Public health',
       authority: 'RHI (RZI)',
-      heading: 'Report indoor smoking or poor hygiene in Bulgaria',
-      summary: 'For a problem in a public place, find the regional health inspectorate for that area. Sofia city and Sofia Province have separate inspectorates.',
+      heading: 'Report to the RHI',
+      summary: 'For indoor smoking or poor hygiene in a public place, contact the local health inspectorate. Sofia city and Sofia Province have separate inspectorates.',
       requirements: [
         'Give the town, type of venue, name and address.',
         'Note the date, time and how often it happens.',
@@ -281,31 +281,31 @@ export const topics = {
     bg: {
       title: 'Проблем с храна',
       authority: 'БАБХ',
-      heading: 'Как да подам сигнал до БАБХ за опасна храна?',
-      summary: 'Изберете дирекцията на БАБХ според мястото на продажба или приготвяне на храната. София-град и Софийска област имат отделни дирекции.',
+      heading: 'Сигнал до БАБХ',
+      summary: 'За проблем с храна потърсете Българската агенция по безопасност на храните. Изберете дирекцията по мястото на продажба или приготвяне. София-град и Софийска област имат отделни дирекции.',
       requirements: [
-        'Посочете магазина или заведението, адреса и кога го посетихте.',
-        'Опишете продукта и какво забелязахте при продажбата, приготвянето или съхранението му.',
-        'Ако се виждат, запишете партидата и срока на годност.',
-        'Пазете касовата бележка или снимка на етикета, ако имате такива.'
+        'Как се казва магазинът или заведението? Къде се намира и кога го посетихте?',
+        'Какъв е продуктът? Какво забелязахте при продажбата, приготвянето или съхранението му?',
+        'Запишете номера на партидата и срока на годност, ако се виждат.',
+        'Пазете касовата бележка. Ако можете, снимайте етикета.'
       ],
-      note: 'Не опитвайте съмнителна храна. При спешност се обадете на 112. Във формата на БАБХ изберете получател и въведете кода лично.',
+      note: 'Не опитвайте съмнителна храна. При спешност се обадете на 112. Във формуляра на БАБХ изберете получател и въведете кода лично.',
       links: [
-        { label: 'Контактна форма на БАБХ с избор на получател', url: urls.food },
-        { label: 'Областни дирекции по безопасност на храните', url: urls.foodOffices }
+        { label: 'Към формуляра на БАБХ', url: urls.food },
+        { label: 'Областни дирекции и контакти', url: urls.foodOffices }
       ],
       prompt: 'Забелязах проблем с опаковката на хранителен продукт. Попитай ме какво се вижда на етикета и къде е купен. Покажи ми чернова за местната дирекция на БАБХ. Не изпращай нищо.'
     },
     en: {
       title: 'Food safety',
       authority: 'BFSA',
-      heading: 'How to report unsafe food in Bulgaria',
+      heading: 'Report to the BFSA',
       summary: 'Choose the Bulgarian Food Safety Agency office where the food was sold or prepared. Sofia city and Sofia Province have separate offices.',
       requirements: [
         'Name the shop or restaurant and give its address and the time of your visit.',
         'Describe the product and what you noticed about its sale, handling or storage.',
         'Note the batch number and date on the label if visible.',
-        'Keep the receipt or a photo of the label if available.'
+        'Keep your receipt. Take a photo of the label if you can.'
       ],
       note: 'Do not taste suspect food. Call 112 in an emergency. On the BFSA form, choose the recipient and enter the verification code yourself.',
       links: [
@@ -319,21 +319,21 @@ export const topics = {
     bg: {
       title: 'Къде да подам?',
       authority: 'Помощ при избор',
-      heading: 'До кого да подам сигнал в България?',
-      summary: 'Опишете случилото се с няколко думи. Например за развалена храна може да потърсите БАБХ, а за неиздаден касов бон от същия магазин се обърнете към НАП.',
+      heading: 'Къде да подам сигнал?',
+      summary: 'Изберете според проблема. За развалена храна потърсете БАБХ. Ако в същия магазин не са ви издали касова бележка, обърнете се към НАП.',
       requirements: [
-        'Опишете какво стана, без имена и лични данни.',
-        'Посочете населеното място и приблизителното време.',
-        'Уточнете дали проблемът продължава и какво искате да се промени.'
+        'Опишете случая накратко, без имена и лични данни.',
+        'Къде се случи и по кое време? Посочете населеното място.',
+        'Продължава ли проблемът? Какво искате да се промени?'
       ],
-      note: 'При непосредствена опасност се обадете на 112. За неспешен случай проверете кой отговаря за него, преди да добавяте лични данни.',
+      note: 'При непосредствена опасност се обадете на 112. В останалите случаи проверете кой отговаря за проблема, преди да споделите лични данни.',
       links: [],
       prompt: 'Не знам къде да подам сигнал в България. Попитай ме какво се случи, къде и кога. Провери официалния източник, предложи един получател и ми покажи чернова. Не изпращай нищо.'
     },
     en: {
       title: 'Not sure?',
       authority: 'Find an office',
-      heading: 'Where should I report a problem in Bulgaria?',
+      heading: 'Where should I report it?',
       summary: 'Start with what happened. For example, spoiled food goes to the Food Safety Agency, while a missing receipt from the same shop goes to the Revenue Agency.',
       requirements: [
         'Describe the problem without names or personal details.',
