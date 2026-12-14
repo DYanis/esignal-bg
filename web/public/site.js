@@ -115,6 +115,8 @@ function preview(story) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let visible = false
   let pausedByUser = false
+  const connection = navigator.connection
+  let savingData
 
   function play() {
     // Some browsers fetch media even with preload="none". Keep it out of the page until needed.
@@ -136,7 +138,8 @@ function preview(story) {
     video.play().catch(updateButton)
   }
   function sync() {
-    if (!visible || document.hidden || motion.matches || navigator.connection?.saveData) {
+    savingData = connection?.saveData
+    if (!visible || document.hidden || motion.matches || savingData) {
       if (!video.paused) video.pause()
     } else if (video.paused && !pausedByUser) {
       play()
@@ -174,7 +177,9 @@ function preview(story) {
   observer.observe(story)
   document.addEventListener('visibilitychange', sync)
   motion.addEventListener?.('change', sync)
-  navigator.connection?.addEventListener?.('change', sync)
+  connection?.addEventListener?.('change', () => {
+    if (connection.saveData !== savingData) sync()
+  })
   webm.addEventListener('error', showStill)
   video.addEventListener('playing', () => {
     if (video.isConnected) image.hidden = true

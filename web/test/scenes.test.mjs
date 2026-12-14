@@ -170,6 +170,28 @@ test('reduced motion and data saving keep the video out of the page until a clic
   }
 })
 
+test('network speed changes leave manual playback alone, but turning on data saving pauses it', () => {
+  for (const mode of ['motion', 'connection', 'normal']) {
+    const p = player()
+    p.motion.matches = mode === 'motion'
+    p.connection.saveData = mode === 'connection'
+    p.visible(true)
+    if (mode !== 'normal') p.click()
+    p.connection.dispatchEvent(new Event('change'))
+    assert.equal(p.status().paused, false, mode)
+    assert.equal(p.status().plays, 1)
+
+    if (mode === 'normal') {
+      p.connection.saveData = true
+      p.connection.dispatchEvent(new Event('change'))
+      assert.ok(p.status().paused)
+      p.connection.saveData = false
+      p.connection.dispatchEvent(new Event('change'))
+      assert.equal(p.status().plays, 2)
+    }
+  }
+})
+
 test('the movie pauses out of view, respects a manual pause and falls back to the still on failure', () => {
   const p = player()
   p.visible(true)
