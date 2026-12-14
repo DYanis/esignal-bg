@@ -63,16 +63,14 @@ Each topic has a [skill](plugins/esignal-bg/skills) with links to official sourc
 
 ## Review before sending
 
-```mermaid
-flowchart LR
-  A[Describe the problem] --> B[Check the office and evidence]
-  B --> C[Review the PDF or form]
-  C --> D{Your approval}
-  D -->|Edit| C
-  D -->|Cancel| E[Stop]
-  D -->|Approve| F[One filing attempt]
-  F --> G[Check the receipt]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="web/public/story-en.webp">
+    <img src="docs/report.gif" width="660" height="440" alt="Add eSignal.bg to ChatGPT, describe a blocked ramp, approve the report to Sofia Municipality and check for a reply.">
+  </picture>
+</p>
+
+The animation uses fictional details. [Watch the parking story as a video](web/public/story-en.mp4).
 
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.

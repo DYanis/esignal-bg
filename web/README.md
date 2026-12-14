@@ -41,7 +41,11 @@ Build the [Docker image](Dockerfile) from this directory. Use one instance and a
 
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 
-To include the optional demo in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
+The home page plays five silent ChatGPT conversations in Bulgarian or English. They cover a blocked ramp, a misleading discount, a missing receipt, spoiled food and smoking indoors. All five stories, photos and outcomes are fictional. The [English GIF](../docs/report.gif) shows the first story.
+
+The browser loads one video at a time. With reduced motion or data saving on, each video waits for a click. Keep MP4 and WebM files for each story in `public`. The three WebP stills per language show the chat, the install card and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
+
+To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
 SQLite stores a single row of totals in `statistics.sqlite` on the volume. There is no visitor or event table. The totals can be inaccurate because there is no way to match a contribution to a person or verify it with an office.
 
@@ -54,4 +58,5 @@ For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY`
 - [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
 - The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
 - [Lucide](public/lucide-license.txt) supplies the navigation and checklist icons.
-- The eight [topic illustrations](topic-icons.mjs) are drawn for this project.
+- The [topic and step illustrations](topic-icons.mjs) were drawn for this project.
+- The [OpenAI](https://openai.com/brand/) and [Claude](https://www.anthropic.com/news) marks identify the apps. Their owners keep the rights to these marks. The MIT license for the code does not grant trademark rights.
