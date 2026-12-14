@@ -13,6 +13,7 @@ const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
   'swallow.webp': 'image/webp',
+  'flight-path.svg': 'image/svg+xml', 'flight-path-mobile.svg': 'image/svg+xml',
   'openai-white.svg': 'image/svg+xml', 'openai-black.svg': 'image/svg+xml', 'claude.svg': 'image/svg+xml',
   'apple-touch-icon.png': 'image/png', 'favicon-32.png': 'image/png',
   'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',

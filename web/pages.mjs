@@ -139,7 +139,7 @@ function home({ t, base, statistics, listings, how, stats }) {
       ${icon(ChevronRight, 17)}</a>`
   })
   const format = new Intl.NumberFormat(t('bg-BG', 'en-GB'))
-  return `<section class="intro">
+  return `<section class="sky"><div class="intro wrap">
     <div class="introtext">
       <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
         <a href="${base}install#codex">${t('Добавете в Codex', 'Install in Codex')} ${icon(ChevronRight, 15)}</a></p>
@@ -157,18 +157,18 @@ function home({ t, base, statistics, listings, how, stats }) {
         ${t('Сайтът не пази копия на сигналите ви.', 'This site keeps no copies of your reports.')}</a>
     </div>
     ${story(t)}
-  </section>
-  <section id="topics">
+  </div></section>
+  <section class="wrap" id="topics">
     <div class="ask"><h2>${t('За какво искате да подадете сигнал?', 'What would you like to report?')}</h2>
       <p>${t('Изберете тема, за да видите към кого да се обърнете.', 'Choose a topic to find the right authority.')}</p></div>
     <div class="topics">${cards.join('')}</div>
   </section>
-  <section id="how">
+  <section class="wrap" id="how">
     <h2>${how}</h2>
     <div class="steps">${steps.map(([shape, label, detail]) =>
       `<div class="step"><span class="badge">${shape}</span><div><h3>${label}</h3><p>${detail}</p></div></div>`).join('')}</div>
   </section>
-  <section id="stats" aria-label="${stats}"${statistics.submitted >= 1000 ? ' class="large-totals"' : ''}>
+  <section class="wrap${statistics.submitted >= 1000 ? ' large-totals' : ''}" id="stats" aria-label="${stats}">
     <div><h2>${t('Сигнали в числа', 'Community totals')}</h2>
       <p>${t('Данните са споделени по желание и не са проверени.',
         'People choose whether to share a count. The totals are unverified.')}</p></div>
@@ -558,7 +558,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=7">
+  <link rel="stylesheet" href="/site.css?v=8">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
   <script defer src="/site.js?v=5"></script>
@@ -573,7 +573,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
       <nav aria-label="${t('Меню за телефон', 'Mobile menu')}">${menu}<a href="${base}install">${install}</a><a href="${base}support">${labels.support}</a></nav>
     </details>
   </div></header>
-  <main class="wrap" id="main">${content}</main>
+  <main class="${page ? 'wrap' : 'home'}" id="main">${content}</main>
   <footer><div class="wrap">
     <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}</p>
     <nav aria-label="${t('Още', 'More')}">

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="550" viewBox="0 0 1440 550" preserveAspectRatio="none">
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#218477" opacity=".20"/>
+    </pattern>
+    <linearGradient id="dotsFade">
+      <stop stop-color="#fff"/>
+      <stop offset=".24"/>
+      <stop offset=".77"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="edges">
+      <stop/>
+      <stop offset=".04" stop-color="#fff"/>
+      <stop offset=".96" stop-color="#fff"/>
+      <stop offset="1"/>
+    </linearGradient>
+    <mask id="frame">
+      <rect width="100%" height="100%" fill="url(#edges)"/>
+    </mask>
+    <mask id="mesh">
+      <rect width="100%" height="100%" fill="url(#dotsFade)"/>
+    </mask>
+  </defs>
+  <g mask="url(#frame)">
+    <rect x="0" y="0" width="1440" height="550" fill="url(#dots)" mask="url(#mesh)"/>
+    <path d="M-100 374C50 362 -8 475 58 492C176 526 483 540 612 399C691 339 697 232 640 290C579 353 700 418 776 346C978 156 932 63 1177 48C1343 38 1392 154 1367 165C1338 177 1332 95 1460 46" stroke="#148678" stroke-dasharray="1 9" stroke-width="2.7" fill="none" opacity=".44" stroke-linecap="round"/>
+    <circle cx="58" cy="492" r="11" fill="#40c5a5" opacity=".17"/>
+    <circle cx="58" cy="492" r="5" stroke="white" fill="#3ba990" stroke-width="2"/>
+    <circle cx="639" cy="370" r="11" fill="#40c5a5" opacity=".17"/>
+    <circle cx="639" cy="370" r="5" stroke="white" fill="#3ba990" stroke-width="2"/>
+    <circle cx="1331" cy="83" r="11" fill="#40c5a5" opacity=".17"/>
+    <circle cx="1331" cy="83" r="5" stroke="white" fill="#3ba990" stroke-width="2"/>
+  </g>
+</svg>

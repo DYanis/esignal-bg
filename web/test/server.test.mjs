@@ -197,6 +197,20 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   }
 })
 
+test('the home stylesheet links to both local flight paths as SVG images', async t => {
+  const url = await listen(t)
+  const html = await (await fetch(url + '/bg/')).text()
+  const stylesheet = html.match(/<link rel="stylesheet" href="(\/site\.css[^"]*)"/)[1]
+  const css = await (await fetch(url + stylesheet)).text()
+  for (const path of ['/flight-path.svg', '/flight-path-mobile.svg']) {
+    assert.ok(css.includes(path), path)
+    const image = await fetch(url + path)
+    assert.equal(image.status, 200, path)
+    assert.equal(image.headers.get('content-type'), 'image/svg+xml')
+    assert.match(await image.text(), /^<svg\b/)
+  }
+})
+
 test('the home videos share a local playlist with two seekable formats and a text alternative', async t => {
   const url = await listen(t)
   for (const language of ['bg', 'en']) {
