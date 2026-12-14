@@ -213,7 +213,9 @@ test('the home videos share a local playlist with two seekable formats and a tex
     assert.ok(home.includes(`<a class="still" href="${film}.mp4${revision}"`))
     assert.ok(home.includes(`<img src="${film}.webp${revision}"`))
     assert.ok(video.includes(`poster="${film}.webp${revision}"`))
-    assert.match(home, /<figcaption [^>]+id="story-text">[^<]*eSignal\.bg[^<]*ChatGPT[^<]+<\/figcaption>/)
+    const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
+    assert.ok(caption.includes('ChatGPT'))
+    assert.ok(caption.includes('@eSignal.bg'))
     assert.match(home, /<button class="playback"[^>]+aria-label="[^"]+"/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
     const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
@@ -291,7 +293,8 @@ test('home links lead to the right setup steps until each listing is live', asyn
     assert.match(home, /href="[^"]+#chatgpt">\s*<img [^>]*src="\/openai-white.svg"/)
     assert.match(home, /href="[^"]+#claude">\s*<img [^>]*src="\/claude.svg"/)
     assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
-    const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    const chatgptPanel = html => html.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    const chatSteps = chatgptPanel(steps)
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
     const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
     assert.ok(chatSteps.includes(release + '/esignal-bg-openai-' + pkg.version + '.zip"'))
@@ -302,12 +305,15 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const fullDownload = lang === 'bg' ? 'пълната версия от GitHub' : 'full plugin from GitHub'
     assert.ok(claudeSteps.includes(fullDownload))
     assert.ok(!chatSteps.includes(fullDownload))
+    assert.ok(chatSteps.includes('@eSignal.bg'))
+    assert.ok(!claudeSteps.includes('@eSignal.bg'))
     for (const page of ['', 'install']) {
       const both = await (await fetch(`${live}/${lang}/${page}`)).text()
       assert.ok(both.includes(`href="${chatgpt}"`))
       assert.ok(both.includes(`href="${claude}"`))
       assert.doesNotMatch(both, /ZIP|\.zip/)
       assert.ok(!both.includes(fullDownload))
+      if (page === 'install') assert.ok(chatgptPanel(both).includes('@eSignal.bg'))
     }
   }
   assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)

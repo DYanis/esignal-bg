@@ -87,7 +87,7 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=2'
+  const revision = '?v=3'
   const play = t('Пусни видеото', 'Play video')
   return `<figure class="story" id="demo" data-revision="${revision}" data-films="${playlist.join(' ')}">
     <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
@@ -114,8 +114,8 @@ function story(t) {
       ${icon(Play, 19)}${icon(Pause, 19)}
     </button>
     <figcaption class="sr-only" id="story-text">${t(
-      'В шест измислени разговора човек избира между ChatGPT и Claude, добавя eSignal.bg в ChatGPT и описва проблем. Асистентът пита за липсващите данни. След одобрение подава сигнал до общината за блокирана рампа, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
-      'Six fictional chats show how to report a problem. The user chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. The assistant asks for missing details. With approval, it reports a blocked ramp to the city, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
+      'Шест измислени разговора показват как се подава сигнал. Първо виждаме плъгина за ChatGPT и Claude. Потребителят го инсталира в ChatGPT. В началото на всеки чат пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до общината за блокирана рампа, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
+      'Six fictional chats show how to report a problem. The user chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a blocked ramp to the city, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
   </figure>`
 }
 
@@ -337,7 +337,9 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
          <li>${t('В <b>Admin console</b> изберете работното си пространство и отворете <b>Plugins</b>.',
            'In <b>Admin console</b>, choose your workspace and open <b>Plugins</b>.')}</li>
          <li>${t('Изберете <b>Add</b>, после <b>Upload plugin</b> и качете файла.',
-           'Select <b>Add</b>, then <b>Upload plugin</b> and upload the file.')}</li>`}</ol>
+           'Select <b>Add</b>, then <b>Upload plugin</b> and upload the file.')}</li>`}
+       <li>${t('В нов чат напишете <b>@eSignal.bg</b> и изберете плъгина от менюто.',
+         'In a new chat, type <b>@eSignal.bg</b> and select the plugin from the menu.')}</li></ol>
       <div class="inline">${packageLink('chatgpt', 'openai')}
         <a href="https://chatgpt.com/plugins">${t('Към ChatGPT', 'Open ChatGPT')} ${icon(ArrowUpRight, 17)}</a></div>
       ${help}`,
