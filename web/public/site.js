@@ -43,11 +43,143 @@ function rotateScenes(city) {
     } finally {
       busy = false
     }
-  }, 12000)
+  }, 6500)
 }
 
 const city = document.querySelector('[data-scenes]')
 if (city && window.IntersectionObserver && city.animate) rotateScenes(city)
+
+function showSetup(setup) {
+  const button = setup.querySelector('.app-menu button')
+  const links = [...setup.querySelectorAll('#app-list a')]
+  const panels = [...setup.querySelectorAll('section[id]')]
+  function close() {
+    button.setAttribute('aria-expanded', 'false')
+  }
+  function selectApp(focus) {
+    const match = links.find(link => link.hash === location.hash)
+    if (focus && !match && location.hash) return
+    const current = match || links[0]
+    const id = current.hash.slice(1)
+    for (const link of links) {
+      if (link === current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+    for (const panel of panels) panel.hidden = panel.id !== id
+    setup.querySelector('[data-plugin]').hidden = id === 'mcp'
+    setup.querySelector('[data-connector]').hidden = id !== 'mcp'
+    button.firstElementChild.replaceChildren(
+      current.firstElementChild.cloneNode(true), current.querySelector('strong').cloneNode(true))
+    close()
+    if (match) {
+      // A browser may follow the fragment before the other sections collapse.
+      const panel = document.getElementById(id)
+      panel.scrollIntoView()
+      if (focus) panel.querySelector('h2').focus({ preventScroll: true })
+    }
+  }
+  button.hidden = false
+  selectApp(false)
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true'
+    button.setAttribute('aria-expanded', String(!open))
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      close()
+      button.focus()
+    }
+  })
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (location.hash !== link.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      selectApp(true)
+    })
+  }
+  window.addEventListener('hashchange', () => selectApp(true))
+}
+
+const setup = document.querySelector('.setup')
+if (setup) showSetup(setup)
+
+function preview(story) {
+  const button = story.querySelector('button')
+  const still = story.querySelector('.still')
+  const image = still.querySelector('img')
+  const video = story.querySelector('template').content.querySelector('video')
+  const films = story.dataset.films.split(' ')
+  const [mp4, webm] = video.querySelectorAll('source')
+  let index = 0
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let visible = false
+  let pausedByUser = false
+
+  function play() {
+    // Some browsers fetch media even with preload="none". Keep it out of the page until needed.
+    if (!video.isConnected) image.replaceWith(video)
+    if (video.ended) {
+      index = (index + 1) % films.length
+      // Hold the matching frame while the next file loads.
+      video.poster = films[0] + (index === 0 ? '-start.webp' : '-next.webp')
+      mp4.src = films[index] + '.mp4'
+      webm.src = films[index] + '.webm'
+      video.load()
+    }
+    video.play().catch(updateButton)
+  }
+  function sync() {
+    if (!visible || document.hidden || motion.matches || navigator.connection?.saveData) {
+      if (!video.paused) video.pause()
+    } else if (video.paused && !pausedByUser) {
+      play()
+    }
+  }
+  function updateButton() {
+    const playLabel = bg ? 'Пусни видеото' : 'Play video'
+    const pauseLabel = bg ? 'Пауза' : 'Pause video'
+    button.setAttribute('aria-label', video.paused ? playLabel : pauseLabel)
+    button.classList.toggle('playing', !video.paused)
+  }
+  function toggle() {
+    pausedByUser = !video.paused
+    if (pausedByUser) video.pause()
+    else play()
+  }
+  function showStill() {
+    observer.disconnect()
+    visible = false
+    video.pause()
+    video.replaceWith(image)
+    image.removeEventListener('click', toggle)
+    button.hidden = true
+  }
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting
+    sync()
+  })
+  still.replaceWith(image)
+  button.hidden = false
+  observer.observe(story)
+  document.addEventListener('visibilitychange', sync)
+  motion.addEventListener?.('change', sync)
+  navigator.connection?.addEventListener?.('change', sync)
+  webm.addEventListener('error', showStill)
+  video.addEventListener('ended', sync)
+  video.addEventListener('error', showStill)
+  video.addEventListener('suspend', () => {
+    // Some players advance the clock without reading the stream metadata or firing ended.
+    if (video.readyState === video.HAVE_NOTHING && video.currentTime > 0) showStill()
+  })
+  video.addEventListener('play', updateButton)
+  video.addEventListener('pause', updateButton)
+  video.addEventListener('click', toggle)
+  image.addEventListener('click', toggle)
+  button.addEventListener('click', toggle)
+}
+
+const story = document.querySelector('.story')
+if (story && window.IntersectionObserver) preview(story)
 
 const menu = document.querySelector('.mobile')
 document.addEventListener('click', event => {
@@ -118,16 +250,16 @@ if (form && crypto.randomUUID) {
       if (response.status === 202) {
         form.reset()
         request = null
-        status.textContent = bg ? 'Благодарим! Съобщението е прието за доставка.' : 'Thank you! Your message was accepted for delivery.'
+        status.textContent = bg ? 'Благодарим! Приехме съобщението ви за изпращане.' : 'Thank you! Your message was accepted for delivery.'
       } else if (response.status === 400) {
-        status.textContent = bg ? 'Проверете данните във формата.' : 'Check the details in the form.'
+        status.textContent = bg ? 'Проверете попълнените полета.' : 'Check the details in the form.'
       } else if (response.status === 429) {
-        status.textContent = bg ? 'Достигнат е лимитът за съобщения. Опитайте по-късно.' : 'The message limit was reached. Please try later.'
+        status.textContent = bg ? 'Изпратихте твърде много съобщения. Опитайте отново по-късно.' : 'The message limit was reached. Please try later.'
       } else {
         throw new Error('Unconfirmed')
       }
     } catch {
-      status.textContent = bg ? 'Липсва потвърждение. Запазете текста тук и опитайте по-късно.' : 'No confirmation. Keep your text here and try again later.'
+      status.textContent = bg ? 'Не получихме потвърждение. Запазете текста тук и опитайте отново по-късно.' : 'No confirmation. Keep your text here and try again later.'
     } finally {
       sending = false
       fields.forEach(field => { field.disabled = false })

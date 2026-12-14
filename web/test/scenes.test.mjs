@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm'
 
 const script = readFileSync(new URL('../public/site.js', import.meta.url), 'utf8')
 
-function homePage() {
+function cityPage() {
   let observe, tick
   const loaded = []
   const motion = { matches: false }
@@ -35,7 +35,7 @@ function homePage() {
 }
 
 test('the most recent visibility event controls whether the next scene loads', async () => {
-  const { visibility, tick, loaded } = homePage()
+  const { visibility, tick, loaded } = cityPage()
   visibility(true)
   await tick()
   assert.deepEqual(loaded, ['second'])
@@ -48,7 +48,7 @@ test('the most recent visibility event controls whether the next scene loads', a
 })
 
 test('paused scenes use no data and resume at the next illustration', async () => {
-  const { visibility, tick, loaded, document, motion, connection } = homePage()
+  const { visibility, tick, loaded, document, motion, connection } = cityPage()
   visibility(true)
   for (const [object, key] of [[document, 'hidden'], [motion, 'matches'], [connection, 'saveData']]) {
     object[key] = true
@@ -60,4 +60,162 @@ test('paused scenes use no data and resume at the next illustration', async () =
   await tick()
   await tick()
   assert.deepEqual(loaded, ['second', 'third', 'first'])
+})
+
+function player() {
+  let observe
+  let plays = 0
+  let label
+  const motion = new EventTarget()
+  const connection = new EventTarget()
+  const button = Object.assign(new EventTarget(), {
+    hidden: true, classList: { toggle() {} },
+    setAttribute(name, value) { if (name === 'aria-label') label = value }
+  })
+  const image = Object.assign(new EventTarget(), { replaceWith() { video.isConnected = true } })
+  const mp4 = new EventTarget()
+  const lastSource = new EventTarget()
+  const loaded = []
+  const video = Object.assign(new EventTarget(), {
+    paused: true, ended: false, querySelectorAll: () => [mp4, lastSource],
+    load() {
+      this.ended = false
+      loaded.push([mp4.src, lastSource.src, this.poster])
+    },
+    isConnected: false,
+    replaceWith() { this.isConnected = false },
+    async play() {
+      assert.ok(this.isConnected)
+      plays++
+      this.paused = false
+      this.dispatchEvent(new Event('play'))
+    },
+    pause() {
+      this.paused = true
+      this.dispatchEvent(new Event('pause'))
+    }
+  })
+  const elements = {
+    button,
+    '.still': { querySelector: () => image, replaceWith() {} },
+    template: { content: { querySelector: () => video } }
+  }
+  const story = {
+    dataset: { films: '/story-bg /story-candy-bg /story-restaurant-bg' },
+    querySelector: selector => elements[selector]
+  }
+  const document = Object.assign(new EventTarget(), {
+    documentElement: { lang: 'bg' },
+    querySelector: selector => selector === '.story' ? story : null,
+    querySelectorAll: () => [], getElementById: () => null
+  })
+  class IntersectionObserver {
+    constructor(callback) { observe = callback }
+    observe(element) { assert.equal(element, story) }
+    disconnect() { observe = () => {} }
+  }
+  runInNewContext(script, {
+    document, window: { IntersectionObserver, addEventListener() {} }, navigator: { connection },
+    IntersectionObserver, matchMedia: () => motion
+  })
+  return {
+    motion, connection, document, video, button, lastSource, loaded,
+    end() {
+      video.ended = true
+      video.pause()
+      video.dispatchEvent(new Event('ended'))
+    },
+    visible: isIntersecting => observe([{ isIntersecting }]),
+    click: () => button.dispatchEvent(new Event('click')),
+    status: () => ({ posterVisible: !video.isConnected, plays, paused: video.paused, label })
+  }
+}
+
+test('reduced motion and data saving keep the video out of the page until a click', () => {
+  for (const mode of ['motion', 'connection']) {
+    const p = player()
+    if (mode === 'motion') p.motion.matches = true
+    else p.connection.saveData = true
+    p.visible(true)
+    assert.ok(p.status().posterVisible)
+    assert.equal(p.status().plays, 0)
+    p.click()
+    assert.deepEqual(p.status(), { posterVisible: false, plays: 1, paused: false, label: 'Пауза' })
+  }
+})
+
+test('the movie pauses out of view, respects a manual pause and falls back to the still on failure', () => {
+  const p = player()
+  p.visible(true)
+  p.visible(false)
+  assert.ok(p.video.paused)
+  p.visible(true)
+  assert.equal(p.status().plays, 2)
+  p.click()
+  p.visible(false)
+  p.visible(true)
+  assert.ok(p.video.paused)
+  assert.equal(p.status().label, 'Пусни видеото')
+  p.click()
+  p.document.hidden = true
+  p.document.dispatchEvent(new Event('visibilitychange'))
+  assert.ok(p.video.paused)
+  p.lastSource.dispatchEvent(new Event('error'))
+  p.document.hidden = false
+  p.document.dispatchEvent(new Event('visibilitychange'))
+  assert.ok(p.status().posterVisible)
+  assert.ok(p.button.hidden)
+  assert.equal(p.status().plays, 3)
+})
+
+test('the next chat starts only at the end and the last one returns to installation', () => {
+  const p = player()
+  p.visible(true)
+  p.visible(false)
+  p.visible(true)
+  assert.deepEqual(p.loaded, [])
+  p.end()
+  p.end()
+  p.end()
+  assert.deepEqual(p.loaded, [
+    ['/story-candy-bg.mp4', '/story-candy-bg.webm', '/story-bg-next.webp'],
+    ['/story-restaurant-bg.mp4', '/story-restaurant-bg.webm', '/story-bg-next.webp'],
+    ['/story-bg.mp4', '/story-bg.webm', '/story-bg-start.webp']
+  ])
+  assert.equal(p.status().label, 'Пауза')
+})
+
+test('the player waits for a click before loading another chat under motion or data limits', () => {
+  for (const mode of ['motion', 'connection']) {
+    const p = player()
+    if (mode === 'motion') p.motion.matches = true
+    else p.connection.saveData = true
+    p.visible(true)
+    p.click()
+    p.end()
+    assert.deepEqual(p.loaded, [])
+    assert.equal(p.status().label, 'Пусни видеото')
+    p.click()
+    assert.equal(p.loaded[0][0], '/story-candy-bg.mp4')
+    assert.equal(p.status().label, 'Пауза')
+  }
+})
+
+test('a suspended player falls back only if its clock advanced without any metadata', () => {
+  const p = player()
+  p.visible(true)
+  Object.assign(p.video, { HAVE_NOTHING: 0, readyState: 0, currentTime: 0 })
+  p.video.dispatchEvent(new Event('suspend'))
+  assert.ok(p.video.isConnected)
+
+  p.video.currentTime = 4
+  p.video.readyState = 4
+  p.video.dispatchEvent(new Event('suspend'))
+  assert.ok(p.video.isConnected)
+
+  p.video.readyState = 0
+  p.video.dispatchEvent(new Event('suspend'))
+  assert.ok(p.status().posterVisible)
+  assert.ok(p.button.hidden)
+  assert.ok(p.video.paused)
 })

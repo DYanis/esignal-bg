@@ -72,7 +72,7 @@ test('search and sharing details match each public page and language', async t =
         continue
       }
       assert.equal(data['@type'], 'BreadcrumbList')
-      const heading = html.match(/<h1>(.*?)<\/h1>/)[1]
+      const heading = html.match(/<h1>(.*?)<\/h1>/)[1].replaceAll(/<\/?em>/g, '')
       assert.deepEqual(data.itemListElement, [
         { '@type': 'ListItem', position: 1, name: site.name, item: publicURL + base },
         { '@type': 'ListItem', position: 2, name: heading, item: publicURL + path }
@@ -115,7 +115,9 @@ test('the sitemap, local links, both languages and the selected topic agree', as
         const name = locale === 'bg' ? 'Български' : 'English'
         const link = html.match(new RegExp(`<a [^>]*data-language="${locale}"[^>]*>.*?</a>`, 's'))?.[0]
         assert.ok(link?.includes(`href="/${locale}/${page}"`))
-        assert.ok(link.includes(`aria-label="${name}"`))
+        const code = locale === 'bg' ? 'БГ' : 'EN'
+        assert.ok(link.includes(`aria-label="${code} (${name})"`))
+        assert.ok(link.includes(`<span>${code}</span>`))
         assert.ok(link.includes(`title="${name}"`))
         assert.equal(link.includes('aria-current="true"'), locale === language)
         assert.match(link, /<svg [^>]*aria-hidden="true"/)
@@ -143,26 +145,75 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   assert.equal(home.headers.get('content-language'), 'en')
   assert.equal(home.headers.get('cache-control'), 'no-store')
   assert.equal(home.headers.get('set-cookie'), null)
-  for (const path of ['/en/guide/missing', '/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
+  for (const lang of ['bg', 'en']) {
+    const missing = await fetch(url + '/' + lang + '/guide/missing')
+    assert.equal(missing.status, 404)
+    assert.equal(missing.headers.get('content-language'), lang)
+    assert.ok((await missing.text()).includes(`href="/${lang}/"`))
+  }
+  for (const path of ['/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
     assert.equal((await fetch(url + path)).status, 404, path)
   }
 })
 
-test('both home pages start with one scene and the same swallow over 27 distinct local illustrations', async t => {
+test('the home videos share a local playlist with two seekable formats and a text alternative', async t => {
+  const url = await listen(t)
+  for (const language of ['bg', 'en']) {
+    const home = await (await fetch(`${url}/${language}/`)).text()
+    const video = home.match(/<video (.*?)<\/video>/s)[1]
+    assert.doesNotMatch(home, /data-scenes=/)
+    assert.doesNotMatch(video, /autoplay|loop/)
+    for (const attribute of ['muted', 'playsinline', 'preload="none"', 'aria-describedby="story-text"']) {
+      assert.ok(video.includes(attribute), attribute)
+    }
+    const film = '/story-' + language
+    assert.ok(home.includes(`<a class="still" href="${film}.mp4"`))
+    assert.ok(home.includes(`<img src="${film}.webp"`))
+    assert.ok(video.includes(`poster="${film}.webp"`))
+    assert.match(home, /<figcaption [^>]+id="story-text">[^<]*eSignal\.bg[^<]*ChatGPT[^<]+<\/figcaption>/)
+    assert.match(home, /<button class="playback"[^>]+aria-label="[^"]+"/)
+    const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
+    const names = ['story', 'story-candy', 'story-restaurant', 'story-berries', 'story-lounge']
+    assert.deepEqual(films, names.map(name => `/${name}-${language}`))
+    for (const frame of ['start', 'next']) {
+      const still = await fetch(`${url}${film}-${frame}.webp`, { method: 'HEAD' })
+      assert.equal(still.status, 200)
+      assert.equal(still.headers.get('content-type'), 'image/webp')
+    }
+    for (const item of films) {
+      for (const type of ['mp4', 'webm']) {
+        const file = `${item}.${type}`
+        assert.equal(video.includes(`src="${file}" type="video/${type}"`), item === film)
+        const part = await fetch(url + file, { headers: { range: 'bytes=0-15' } })
+        assert.equal(part.status, 206)
+        assert.equal(part.headers.get('content-type'), 'video/' + type)
+        assert.match(part.headers.get('content-range'), /^bytes 0-15\/\d+$/)
+        assert.equal((await part.arrayBuffer()).byteLength, 16)
+      }
+    }
+  }
+})
+
+test('setup and guides show one scene and the same swallow over 27 distinct local illustrations', async t => {
   const url = await listen(t)
   let sources
-  for (const language of ['bg', 'en']) {
-    const home = await (await fetch(url + '/' + language + '/')).text()
-    const art = home.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
-    const paths = art[1].split(' ')
-    assert.equal(paths.length, 27)
-    assert.equal(new Set(paths).size, paths.length)
-    assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
-    assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
-    assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
-    assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
-    if (sources) assert.deepEqual(paths, sources)
-    sources = paths
+  for (const page of ['install', ...Object.keys(topics).map(id => 'guide/' + id)]) {
+    let order
+    for (const language of ['bg', 'en']) {
+      const html = await (await fetch(`${url}/${language}/${page}`)).text()
+      const art = html.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
+      const paths = art[1].split(' ')
+      assert.equal(paths.length, 27)
+      assert.equal(new Set(paths).size, paths.length)
+      assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
+      assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
+      assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
+      assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
+      order ??= paths
+      sources ??= new Set(paths)
+      assert.deepEqual(paths, order)
+      assert.deepEqual(new Set(paths), sources)
+    }
   }
   const images = new Set()
   for (const path of sources) {
@@ -188,8 +239,14 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const steps = await (await fetch(`${local}/${lang}/install`)).text()
     for (const id of ['chatgpt', 'claude', 'codex']) {
       assert.ok(home.includes(`href="/${lang}/install#${id}"`))
+    }
+    for (const id of ['chatgpt', 'claude', 'codex', 'claude-code', 'mcp']) {
+      assert.ok(steps.includes(`href="#${id}"`))
       assert.ok(steps.includes(`<section id="${id}">`))
     }
+    assert.match(home, /href="[^"]+#chatgpt">\s*<img [^>]*src="\/openai-white.svg"/)
+    assert.match(home, /href="[^"]+#claude">\s*<img [^>]*src="\/claude.svg"/)
+    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
     const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
     const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
@@ -198,7 +255,7 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
-    const fullDownload = lang === 'bg' ? 'Изтегли пълната версия от GitHub' : 'Download the full GitHub edition'
+    const fullDownload = lang === 'bg' ? 'пълната версия от GitHub' : 'full plugin from GitHub'
     assert.ok(claudeSteps.includes(fullDownload))
     assert.ok(!chatSteps.includes(fullDownload))
     for (const page of ['', 'install']) {
@@ -219,6 +276,15 @@ test('each step has a distinct decorative icon that stays the same in both langu
     const icons = {}
     for (const language of ['bg', 'en']) {
       const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      assert.ok(!html.includes(topic[language].prompt))
+      assert.doesNotMatch(html, /class="copybox"/)
+      for (const link of topic[language].links) {
+        assert.equal(html.split(`href="${link.url}"`).length, 2, link.url)
+      }
+      if (id === 'consumer') {
+        assert.match(html, /class="button primary" href="https:\/\/kzp.bg\/bg\/signals"/)
+        assert.match(html, /class="follow">.*?href="https:\/\/kzp.bg\/bg\/kakvo-se-sluchva-sled-podavane-na-zhalba-signal"/s)
+      }
       const list = html.match(/<ul class="checklist">(.+?)<\/ul>/s)[1]
       icons[language] = Array.from(list.matchAll(/<li>(<svg[^>]*aria-hidden="true".+?<\/svg>)/gs), m => m[1])
       assert.equal(icons[language].length, topic[language].requirements.length, id)
