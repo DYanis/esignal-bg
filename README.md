@@ -66,11 +66,11 @@ Each topic has a [skill](plugins/esignal-bg/skills) with links to official sourc
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="web/public/story-en.webp">
-    <img src="docs/report.gif" width="660" height="440" alt="Install eSignal.bg in ChatGPT, type @eSignal.bg and select the plugin. Share a photo of a blocked ramp. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
+    <img src="docs/report.gif" width="660" height="440" alt="Install eSignal.bg in ChatGPT, type @eSignal.bg and select the plugin. Share a photo of a car blocking the crossing by The Mall in Sofia. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
   </picture>
 </p>
 
-The animation uses fictional details. [Watch the parking story as a video](web/public/story-en.mp4).
+This is a fictional report. [Watch the parking story as a video](web/public/story-en.mp4) or see the [photo credits](web/README.md#sources-and-licenses).
 
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.

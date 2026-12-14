@@ -3,7 +3,7 @@ import {
   Cable, CalendarClock, CalendarRange, CalendarSync, Camera, CarFront, Check,
   ChevronDown, ChevronRight, CodeXml, Contact, Copy, Download, Eye, EyeOff,
   FileText, GitFork, Goal, Handshake, Images, Info, LayoutGrid, LifeBuoy, LockKeyhole,
-  MapPin, Menu, MessagesSquare, MessageSquareText, Package, Pause, Play, ReceiptText, Send,
+  MapPin, Menu, MessagesSquare, MessageSquareText, Package, ReceiptText, Send,
   ShoppingCart, Sparkles, SquareTerminal, Store, Tag, TrafficCone, Video
 } from 'lucide'
 import { topics, urls } from './topics.mjs'
@@ -87,9 +87,9 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=4'
+  const revision = '?v=5'
   const play = t('Пусни видеото', 'Play video')
-  return `<figure class="story" id="demo" data-revision="${revision}" data-films="${playlist.join(' ')}">
+  return `<figure class="story" id="demo" data-chat-start="5.25" data-revision="${revision}" data-films="${playlist.join(' ')}">
     <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
       <circle cx="56" cy="50" r="15"/>
       <rect x="83" y="42" width="100" height="16" rx="8"/>
@@ -99,9 +99,8 @@ function story(t) {
       <rect x="46" y="302" width="456" height="58" rx="29" stroke="#dce8e7" stroke-width="2" fill="white"/>
       <circle cx="473" cy="331" r="19"/>
     </svg>
-    <a class="still" href="${film}.mp4${revision}" aria-label="${play}">
+    <a class="still" href="${film}.mp4${revision}" aria-label="${play}" aria-describedby="story-text">
       <img src="${film}.webp${revision}" width="1080" height="720" fetchpriority="high" alt="">
-      <span class="playback">${icon(Play, 19)}</span>
     </a>
     <template>
       <video width="960" height="640" muted playsinline preload="none" poster="${film}.webp${revision}"
@@ -110,12 +109,10 @@ function story(t) {
         <source src="${film}.webm${revision}" type="video/webm">
       </video>
     </template>
-    <button class="playback" type="button" hidden aria-label="${play}">
-      ${icon(Play, 19)}${icon(Pause, 19)}
-    </button>
+    <button class="film" type="button" hidden aria-label="${play}" aria-describedby="story-text"></button>
     <figcaption class="sr-only" id="story-text">${t(
-      'Шест измислени разговора показват как се подава сигнал. Първо виждаме плъгина за ChatGPT и Claude. Потребителят го инсталира в ChatGPT. В началото на всеки чат пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до общината за блокирана рампа, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
-      'Six fictional chats show how to report a problem. The user chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a blocked ramp to the city, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
+      'Шест измислени разговора показват как се подава сигнал. При първото пускане в този раздел се вижда как потребителят избира ChatGPT или Claude и инсталира плъгина в ChatGPT. В началото на всеки чат пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до Столична община за блокирана пешеходна пътека пред The Mall, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
+      'Six fictional chats show how to report a problem. The first play in this tab shows a user choosing between ChatGPT and Claude and installing eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a blocked crossing outside The Mall to Sofia Municipality, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
   </figure>`
 }
 
@@ -558,10 +555,10 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=8">
+  <link rel="stylesheet" href="/site.css?v=9">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=5"></script>
+  <script defer src="/site.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>

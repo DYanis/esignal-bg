@@ -18,6 +18,8 @@ function privacy({ t, base }) {
   <section><h2>${t('Език и хостинг', 'Language and hosting')}</h2>
     <p>${t('Ако не сте избрали език, при отваряне на началната страница определяме държавата по IP адреса ви. Правим проверката на нашия сървър. Не записваме адреса в базата данни и не го изпращаме на външна услуга за местоположение. Ако не успеем да определим държавата, използваме езика на браузъра. Когато изберете език, бисквитката esignal_lang пази избора ви за 180 дни. Можете да я изтриете от браузъра.',
       'When you open the home page without a saved language, we check the country of your IP address in server memory. We do not save it in the database or send it to a location provider. We use your browser language as a fallback. If you choose a language, the esignal_lang cookie remembers it for 180 days. You can clear it in your browser.')}</p>
+    <p>${t('Когато пуснете видеото на началната страница, браузърът запомня в този раздел номера на следващия клип. Така при следващо посещение виждате друг разговор.',
+      'When the home page video plays, your browser saves the next story number in this tab. You see a different conversation when you come back.')}</p>
     <p>${t('Използваме технически данни, за да поддържаме услугата достъпна и да ограничаваме злоупотреби. Това е нашият легитимен интерес. Хостинг доставчикът ни Railway пази отделни технически записи за заявките.',
       'Our legitimate interest is to keep the service available and limit abuse. Our host Railway keeps separate technical request logs.')}
       <a href="https://railway.com/legal/privacy">Railway</a> · <a href="https://github.com/sapics/ip-location-db">IP Location DB</a></p>
@@ -49,6 +51,15 @@ function terms({ t, base }) {
       'The plugin depends on your app’s access to files, a browser and reminders. We cannot guarantee acceptance, a reply, timing or the accuracy of voluntary counts.')}</p>
     <p class="inline"><a href="${base}privacy">${t('Поверителност', 'Privacy')}</a>
       <a href="https://github.com/DYanis/esignal-bg/blob/main/LICENSE">${t('Лиценз MIT', 'MIT license')}</a></p>
+  </section>
+  <section><h2>${t('Снимката пред The Mall', 'The Mall photo')}</h2>
+    <p>${t('Сцената с колата е измислена. За нея преработихме две снимки на The Mall I Tsarigradsko, като добавихме кола на пешеходната пътека.',
+      'The parking scene is fictional. We adapted two photos by The Mall I Tsarigradsko to add a car on the crossing.')}</p>
+    <p>${t('Оригиналните снимки на', 'The original photos of the')}
+      <a href="https://commons.wikimedia.org/wiki/File:The_Mall_Management.jpg">${t('входа', 'entrance')}</a> ${t('и', 'and')}
+      <a href="https://commons.wikimedia.org/wiki/File:The_Mall_photo,_daylight.jpg">${t('паркинга', 'car park')}</a>
+      ${t('и преработената снимка са под лиценз', 'and the adapted photo are available under')}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </section>`
 }
 

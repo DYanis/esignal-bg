@@ -230,7 +230,10 @@ test('the home videos share a local playlist with two seekable formats and a tex
     const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
-    assert.match(home, /<button class="playback"[^>]+aria-label="[^"]+"/)
+    assert.ok(caption.includes('The Mall'))
+    assert.match(home, /data-chat-start="5\.25"/)
+    assert.doesNotMatch(home, /class="playback"/)
+    assert.match(home, /<button class="film" type="button" hidden aria-label="[^"]+" aria-describedby="story-text"><\/button>/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
     const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
     assert.deepEqual(films, names.map(name => `/${name}-${language}`))

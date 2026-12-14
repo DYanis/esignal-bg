@@ -193,7 +193,8 @@ header:has(+ .home) { background: var(--sky); border-bottom-color: transparent }
   background: #f5f9f8;
   box-shadow: 0 16px 38px -22px #143c433b, 0 0 0 1px #2757500d;
 }
-.still { display: block; border-radius: inherit }
+.still, .film { display: block; position: relative; border-radius: inherit }
+.film { width: 100%; padding: 0; border: 0; background: transparent }
 .story video, .story img {
   position: relative;
   display: block;
@@ -203,24 +204,6 @@ header:has(+ .home) { background: var(--sky); border-bottom-color: transparent }
   border-radius: inherit;
 }
 .story video + img { position: absolute; inset: 0 }
-.playback {
-  position: absolute;
-  inset: auto 11px 11px auto;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid #fff9;
-  background: #092a37e6;
-  color: white;
-  box-shadow: 0 2px 6px #0001;
-}
-.story:has(button:not([hidden])) :is(video, img) { cursor: pointer }
-.playback:hover { background: #092a37 }
-.playback svg { fill: currentColor }
-button.playback.playing svg:first-child, button.playback:not(.playing) svg:last-child { display: none }
-.playback:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #1742ad }
 .actions .button { background-color: white }
 .actions .primary { background-color: var(--green) }
 .actions .button:hover { background-color: var(--mint) }
@@ -481,7 +464,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
 
 @media (max-width: 1250px) {
   .wrap { width: 91% }
-  .playback { inset: auto 7px 7px auto }
   header .wrap { gap: 22px }
   nav { gap: 22px }
   .topic { padding: 18px 13px; gap: 11px }
@@ -527,7 +509,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .follow { flex-wrap: wrap }
   .follow a { margin-left: 0 }
   .instructions .inline { gap: 11px 15px }
-  .playback { inset: auto 1px -5px auto; height: 36px; width: 36px; border: 2px solid white }
   .lead { font-size: 17px }
   .actions { gap: 9px }
   .button { font-size: 15px; padding: 12px 14px; gap: 7px }
@@ -647,7 +628,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .brand-bird { width: 46px; height: 46px }
   .hosts { font-size: 13px; letter-spacing: 0; gap: 7px }
   .actions .button { padding-inline: 5px }
-  .playback { inset: auto -3px -8px auto }
   .topic strong { font-size: 14px }
   header .wrap { gap: 6px }
   .languages a { width: 37px }

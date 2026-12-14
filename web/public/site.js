@@ -111,29 +111,48 @@ function preview(story) {
   const films = story.dataset.films.split(' ')
   const revision = story.dataset.revision
   const [mp4, webm] = video.querySelectorAll('source')
-  let index = 0
+  const tabKey = 'esignal.nextStory'
+  let index = nextInTab(-1)
+  let startAt = 0
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let visible = false
   let pausedByUser = false
   const connection = navigator.connection
   let savingData
 
-  function play() {
-    // Some browsers fetch media even with preload="none". Keep it out of the page until needed.
-    if (!video.isConnected) {
-      image.before(video)
-      // A browser may have tried to resolve the sources in the template's inactive document.
-      video.load()
+  function nextInTab(fallback) {
+    try {
+      const next = sessionStorage.getItem(tabKey)
+      const saved = films.findIndex((_, position) => String(position) === next)
+      if (saved >= 0) return saved
+    } catch {
+      // Storage can be disabled. The playlist can still rotate on this page.
     }
-    if (video.ended) {
-      index = (index + 1) % films.length
-      // Some browsers clear the native poster between clips. Keep our own cover until playback.
-      image.src = films[0] + (index === 0 ? '-start.webp' : '-next.webp') + revision
+    return fallback
+  }
+  function loadFilm() {
+    // The parking film includes setup. On later visits, jump straight to its chat.
+    if (index < 0) {
+      index = 0
+    } else {
+      startAt = index === 0 ? Number(story.dataset.chatStart) : 0
+      const start = startAt ? '#t=' + startAt : ''
+      mp4.src = films[index] + '.mp4' + revision + start
+      webm.src = films[index] + '.webm' + revision + start
+      image.src = films[0] + '-next.webp' + revision
       image.hidden = false
       video.poster = image.src
-      mp4.src = films[index] + '.mp4' + revision
-      webm.src = films[index] + '.webm' + revision
-      video.load()
+    }
+    // Some browsers fetch media even with preload="none". Insert it only on demand.
+    if (!video.isConnected) image.before(video)
+    video.load()
+  }
+  function play() {
+    if (!video.isConnected) {
+      loadFilm()
+    } else if (video.ended) {
+      index = (index + 1) % films.length
+      loadFilm()
     }
     video.play().catch(updateButton)
   }
@@ -145,11 +164,24 @@ function preview(story) {
       play()
     }
   }
+  function revealFilm() {
+    if (!video.isConnected || image.hidden || video.paused) return
+    // WebKit can fire playing while the opening frames are still being skipped.
+    if (video.currentTime < startAt) {
+      video.addEventListener('timeupdate', revealFilm, { once: true })
+      return
+    }
+    image.hidden = true
+    try {
+      sessionStorage.setItem(tabKey, String((index + 1) % films.length))
+    } catch {
+      // Playback also works when the tab cannot save the next story.
+    }
+  }
   function updateButton() {
     const playLabel = bg ? 'Пусни видеото' : 'Play video'
     const pauseLabel = bg ? 'Пауза' : 'Pause video'
     button.setAttribute('aria-label', video.paused ? playLabel : pauseLabel)
-    button.classList.toggle('playing', !video.paused)
   }
   function toggle() {
     pausedByUser = !video.paused
@@ -165,14 +197,14 @@ function preview(story) {
     video.remove()
     image.src = films[0] + '.webp' + revision
     image.hidden = false
-    image.removeEventListener('click', toggle)
-    button.hidden = true
+    button.replaceWith(image)
   }
   const observer = new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting
     sync()
   })
-  still.replaceWith(image)
+  still.replaceWith(button)
+  button.append(image)
   button.hidden = false
   observer.observe(story)
   document.addEventListener('visibilitychange', sync)
@@ -181,8 +213,14 @@ function preview(story) {
     if (connection.saveData !== savingData) sync()
   })
   webm.addEventListener('error', showStill)
-  video.addEventListener('playing', () => {
-    if (video.isConnected) image.hidden = true
+  video.addEventListener('playing', revealFilm)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || !video.isConnected || !image.hidden) return
+    video.pause()
+    video.remove()
+    index = nextInTab((index + 1) % films.length)
+    image.hidden = false
+    sync()
   })
   video.addEventListener('ended', sync)
   video.addEventListener('error', showStill)
@@ -192,8 +230,6 @@ function preview(story) {
   })
   video.addEventListener('play', updateButton)
   video.addEventListener('pause', updateButton)
-  video.addEventListener('click', toggle)
-  image.addEventListener('click', toggle)
   button.addEventListener('click', toggle)
 }
 
