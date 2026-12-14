@@ -334,6 +334,33 @@ test('only actual playback advances the tab, including on a return through histo
   assert.ok(!p.video.isConnected)
 })
 
+test('a restored page picks up playback from a later visit even if its own film never started', () => {
+  for (const waiting of [false, true]) {
+    const storage = tab()
+    const older = player(storage)
+    older.motion.matches = true
+    older.visible(true)
+    if (waiting) {
+      older.video.waiting = true
+      older.click()
+    }
+    older.restore()
+    assert.equal(older.loaded.length, waiting ? 1 : 0)
+    assert.equal(storage.getItem('esignal.nextStory'), null)
+
+    const later = player(storage)
+    later.visible(true)
+    assert.equal(storage.getItem('esignal.nextStory'), '1')
+    older.restore()
+    assert.equal(older.loaded.length, waiting ? 1 : 0)
+    assert.equal(storage.getItem('esignal.nextStory'), '1')
+    older.video.waiting = false
+    older.click()
+    assert.equal(older.loaded.at(-1)[0], '/story-candy-bg.mp4?v=2')
+    assert.equal(storage.getItem('esignal.nextStory'), '2')
+  }
+})
+
 test('unavailable storage and invalid values never choose an unknown file', () => {
   const blocked = () => { throw new Error('Storage disabled') }
   for (const storage of [tab('3'), tab('0.5'), tab(''), tab('other'), { getItem: blocked, setItem: blocked }]) {

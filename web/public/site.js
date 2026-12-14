@@ -215,10 +215,15 @@ function preview(story) {
   webm.addEventListener('error', showStill)
   video.addEventListener('playing', revealFilm)
   window.addEventListener('pageshow', event => {
-    if (!event.persisted || !video.isConnected || !image.hidden) return
-    video.pause()
-    video.remove()
-    index = nextInTab((index + 1) % films.length)
+    if (!event.persisted || !button.isConnected) return
+    // A later visit in this tab can play a story while this page waits for a tap.
+    const next = nextInTab(image.hidden ? (index + 1) % films.length : -1)
+    if (next < 0) return
+    if (video.isConnected) {
+      video.pause()
+      video.remove()
+    }
+    index = next
     image.hidden = false
     sync()
   })
