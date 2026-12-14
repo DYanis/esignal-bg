@@ -44,7 +44,7 @@ The [Claude directory edition](plugins/claude-directory) has the same seven topi
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
