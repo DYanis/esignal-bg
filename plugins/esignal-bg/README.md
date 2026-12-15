@@ -1,6 +1,6 @@
 # eSignal.bg
 
-Report problems in Bulgaria with help from your chat app.
+**Easily submit reports to public authorities across Bulgaria.**
 
 Describe what happened in your own words. eSignal.bg helps you find the right office, asks for missing facts and evidence, and prepares a report in Bulgarian. You can ask questions in English or Bulgarian.
 
@@ -11,8 +11,8 @@ You can also ask about unsafe driving, a warranty dispute, a missing receipt, a 
 ## What happens next
 
 1. Check the official link and the fields the office needs. Review any public text and files.
-2. Review a private PDF or the visible form. You decide whether to send that version. A change needs new approval.
-3. If the app supports an approved send, the assistant can make one attempt. You handle sign-in, human checks, declarations, sensitive details and signatures. Some reports need personal filing.
+2. Review a private PDF or the visible form. Your approval lets the plugin send that draft once through a supported form or email. A change needs new approval.
+3. You handle sign-in, human checks, declarations, sensitive details and signatures. You file tax reports and formal competition petitions yourself. For anonymous competition tips, you get guidance only. If your app or the office requires personal filing, follow the official steps.
 4. Save the reference number in your own files if you want. Choose a follow-up check or a reminder. A calendar file only reminds you to check.
 
 In immediate danger, call 112 from a safe place. This independent project does not represent the Bulgarian government.

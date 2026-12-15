@@ -1,6 +1,8 @@
 # eSignal.bg
 
-Report problems in Bulgaria with a clear draft in Bulgarian. Ask in Bulgarian or English. Get the right office, official links and a checklist of facts and evidence. This independent project does not represent a public office.
+**Easily submit reports to public authorities across Bulgaria.**
+
+Ask in Bulgarian or English. Get the right office, official links, an evidence checklist and a draft in Bulgarian. This independent project does not represent a public office.
 
 ## Try it
 
@@ -12,7 +14,7 @@ Other topics include unsafe driving, suspected price fixing, indoor smoking and 
 
 ## Before you send
 
-Check the recipient, account, text, files and what might be public. You decide whether to send that exact version. If a browser or mail service supports a separate final confirmation, Claude can make one approved attempt. You handle sign-in, declarations, sensitive details, attachments and signatures. Some reports need personal filing.
+Check the recipient, account, text and what might be public. Claude can send the report once through a supported form or email if you approve the draft and confirm in the app. A change needs new approval. You handle sign-in, declarations, sensitive details and signatures. Send the report yourself if it includes files or the app cannot confirm the action.
 
 This edition uses the features available in Claude. It has no scripts or saved contact profile. You can keep a copy of the receipt on your device. If a tool is missing, ask for a draft and the official link. If a page freezes after sending, check the original attempt before taking any other action.
 

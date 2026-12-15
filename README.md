@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">eSignal.bg</h1>
-<p align="center"><b>Report problems in Bulgaria</b></p>
+<p align="center"><b>Easily submit reports to public authorities across Bulgaria.</b></p>
 <p align="center">
   <a href="https://esignal-bg-production.up.railway.app/en/">English</a> ·
   <a href="https://esignal-bg-production.up.railway.app/bg/">Bulgarian</a> ·
@@ -12,7 +12,7 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-Describe a problem in Bulgarian or English. eSignal.bg helps you find the right office, gather evidence and write a report in Bulgarian. You review the full draft before anything goes out.
+Describe the problem in Bulgarian or English. The plugin helps you gather evidence and writes a draft in Bulgarian.
 
 > A car blocked the pavement in Sofia yesterday. Where can I report it? Help me prepare a draft. Do not send it.
 
