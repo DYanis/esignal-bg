@@ -231,6 +231,8 @@ test('the home videos share a local playlist with two seekable formats and a tex
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
     assert.ok(caption.includes(language === 'bg' ? 'инсталира eSignal.bg в ChatGPT' : 'installs eSignal.bg in ChatGPT'))
+    assert.ok(caption.includes(language === 'bg' ? 'показва готовия сигнал в чата' : 'shows the report in the chat'))
+    assert.ok(caption.includes(language === 'bg' ? 'го е подписал с КЕП и го е подал лично' : 'signed it with a qualified electronic signature and filed it themselves'))
     assert.ok(caption.includes(language === 'bg' ? 'кола, спряла на пешеходната пътека пред The Mall' : 'a car stopped on a crosswalk outside The Mall'))
     assert.match(home, /data-chat-start="6\.3"/)
     assert.doesNotMatch(home, /class="playback"/)
