@@ -1,3 +1,5 @@
+<img src="./assets/icon.png" width="64" height="64" alt="">
+
 # eSignal.bg
 
 **Easily submit reports to public authorities across Bulgaria.**

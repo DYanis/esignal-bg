@@ -23,5 +23,6 @@
     "BFSA"
   ],
   "displayName": "eSignal.bg",
+  "icon": "./assets/icon.png",
   "privacyPolicyUrl": "https://esignal-bg-production.up.railway.app/en/privacy"
 }

@@ -1,3 +1,5 @@
+<img src="./.claude-plugin/icon.png" width="64" height="64" alt="">
+
 # eSignal.bg
 
 **Easily submit reports to public authorities across Bulgaria.**

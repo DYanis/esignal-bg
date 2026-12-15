@@ -101,9 +101,13 @@ class Packages(unittest.TestCase):
         ui = read("plugin.json")["extensions"]["com.openai"]["interface"]
         for key in ("composerIcon", "logo", "composerIconDark", "logoDark"):
             self.assertEqual(ui[key], "./assets/icon.png", key)
+        self.assertEqual(read(".claude-plugin/plugin.json")["icon"], "./assets/icon.png")
         claude = read(".claude-plugin/plugin.json", DIRECTORY)
         self.assertEqual(claude["icon"], "./.claude-plugin/icon.png")
         self.assertEqual((DIRECTORY / claude["icon"]).read_bytes(), icon)
+        for folder in (PLUGIN, DIRECTORY):
+            path = read(".claude-plugin/plugin.json", folder)["icon"]
+            self.assertIn(f'src="{path}"', (folder / "README.md").read_text(encoding="utf-8"))
 
     def test_skills_have_unique_triggers_and_reachable_references(self):
         self.check_skills(PLUGIN, set(SHARED))
