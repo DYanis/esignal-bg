@@ -22,12 +22,12 @@ function failure(text) {
   return { isError: true, content: [{ type: 'text', text }] }
 }
 
-function createServer({ statistics, allowCount, publicURL, mcpOrigin }) {
+function createServer({ statistics, allowCount, publicURL }) {
   const server = new McpServer({
     name: pkg.name, title: 'eSignal.bg', version: pkg.version,
     icons: [
-      { src: mcpOrigin + '/apple-touch-icon.png', mimeType: 'image/png', sizes: ['180x180'] },
-      { src: mcpOrigin + '/favicon-32.png', mimeType: 'image/png', sizes: ['32x32'] }
+      { src: publicURL + '/apple-touch-icon.png', mimeType: 'image/png', sizes: ['180x180'] },
+      { src: publicURL + '/favicon-32.png', mimeType: 'image/png', sizes: ['32x32'] }
     ]
   }, {
     instructions: 'Public guidance for reporting problems in Bulgaria and optional community counts. Inputs are limited to topic and language codes or a count outcome with explicit consent. No personal data, reports, evidence or case numbers are accepted. This service cannot file a report or look up a private case.'

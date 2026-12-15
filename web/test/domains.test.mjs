@@ -48,7 +48,8 @@ test('every page uses its own language on esignal.bg and keeps the existing plug
       assert.ok(body.includes('property="og:url" content="' + site + path + '"'))
       const data = JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
       assert.equal(data['@graph'][1].url, site + path)
-      if (path.endsWith('/install')) assert.ok(body.includes(railway + '/mcp'))
+      assert.ok(!body.includes(railway), path)
+      if (path.endsWith('/install')) assert.ok(body.includes(site + '/mcp'))
     }
     const redirect = await read(www, path + '?ref=guide')
     assert.equal(redirect.status, 308)
@@ -93,7 +94,7 @@ test('feedback is limited to the matching HTTPS site and other deployments stay 
   assert.equal(calls, 3)
 })
 
-test('MCP works without a browser origin and keeps its directory icons', async t => {
+test('MCP works with older clients and always points to the icons on esignal.bg', async t => {
   const read = await listen(t)
   const init = {
     jsonrpc: '2.0', id: 1, method: 'initialize',
@@ -105,6 +106,6 @@ test('MCP works without a browser origin and keeps its directory icons', async t
     const response = await read(origin || railway, '/mcp', headers, init)
     assert.equal(response.status, 200)
     const { icons } = JSON.parse(response.body).result.serverInfo
-    assert.deepEqual(icons.map(icon => icon.src), [railway + '/apple-touch-icon.png', railway + '/favicon-32.png'])
+    assert.deepEqual(icons.map(icon => icon.src), [site + '/apple-touch-icon.png', site + '/favicon-32.png'])
   }
 })

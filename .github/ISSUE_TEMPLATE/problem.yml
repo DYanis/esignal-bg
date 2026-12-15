@@ -7,7 +7,7 @@ body:
       value: |
         This page is for software issues only. It cannot reach a public authority.
         Never include real reports, reference numbers, personal details, photos or private links.
-        Use an invented example. Open the [guide](https://esignal-bg-production.up.railway.app/en/) to find an office.
+        Use an invented example. Open the [guide](https://esignal.bg/en/) to find an office.
   - type: dropdown
     id: area
     attributes:

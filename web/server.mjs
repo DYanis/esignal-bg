@@ -174,8 +174,7 @@ function route(req, res, services) {
   res.setHeader('Content-Language', language)
   if (path === '/') res.setHeader('Vary', 'Accept-Language, Cookie, X-Real-IP')
   return send(res, 200, renderPage({
-    language, page, publicURL, mcpOrigin: services.mcpOrigin,
-    listings: services.listings, contactEnabled: Boolean(services.contact),
+    language, page, publicURL, listings: services.listings, contactEnabled: Boolean(services.contact),
     demoAvailable: assets.has('/demo.webm'), statistics: statistics.read()
   }), 'text/html; charset=utf-8')
 }
@@ -190,11 +189,9 @@ export function createApp({ publicURL, statistics, countries, contact, challenge
   }
   // The directory supplies a public domain proof. Keep it separate from every credential.
   if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
-  // Keep the published MCP address and its icons stable as the site moves.
-  const hosted = siteOrigins.has(publicURL)
+  // Older plugins still connect to the Railway host. Advertise the same public links on all three hosts.
   const services = {
-    publicURL: hosted ? siteOrigin : publicURL,
-    mcpOrigin: hosted ? railwayOrigin : publicURL,
+    publicURL: siteOrigins.has(publicURL) ? siteOrigin : publicURL,
     statistics, countries, contact, challenge,
     listings: { chatgpt, claude }, allowCount: budget(30, 60_000)
   }
