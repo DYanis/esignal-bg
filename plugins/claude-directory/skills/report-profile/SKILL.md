@@ -1,6 +1,6 @@
 ---
 name: report-profile
-description: Use when a sender wants to fill, save or reuse contacts for a Bulgarian report. This edition has no saved profile.
+description: Use when choosing how to enter, save or reuse contact details for a Bulgarian report.
 ---
 
 # Contact choices

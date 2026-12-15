@@ -1,6 +1,6 @@
 ---
 name: report-tax
-description: Use when preparing a Bulgarian tax, missing receipt or social insurance report for NRA or NAP. The sender files it.
+description: Use when preparing a Bulgarian NRA or NAP report about taxes, missing receipts or social insurance.
 ---
 
 # Tax and social insurance

@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Use when choosing a Bulgarian office, preparing or revising a report, checking final approval or reading public totals.
+description: Use when finding a Bulgarian authority, drafting, editing or submitting a report, or checking public totals.
 ---
 
 # Report a problem in Bulgaria
