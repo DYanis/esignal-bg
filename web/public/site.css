@@ -204,6 +204,7 @@ header:has(+ .home) { background: var(--sky); border-bottom-color: transparent }
   border-radius: inherit;
 }
 .story video + img { position: absolute; inset: 0 }
+.story[data-loading-cover] video, .story[data-loading-cover] img { opacity: 0 }
 .actions .button { background-color: white }
 .actions .primary { background-color: var(--green) }
 .actions .button:hover { background-color: var(--mint) }
