@@ -108,7 +108,7 @@ function player(sessionStorage) {
     template: { content: { querySelector: () => video } }
   }
   const story = {
-    dataset: { revision: '?v=2', chatStart: '5.25', films: '/story-bg /story-candy-bg /story-restaurant-bg' },
+    dataset: { revision: '?v=2', chatStart: '6.3', films: '/story-bg /story-candy-bg /story-restaurant-bg' },
     querySelector: selector => elements[selector]
   }
   const document = Object.assign(new EventTarget(), {
@@ -255,7 +255,7 @@ test('the next chat waits until the end and the last one skips setup on the next
     ['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg.webp?v=2'],
     ['/story-candy-bg.mp4?v=2', '/story-candy-bg.webm?v=2', '/story-bg-next.webp?v=2'],
     ['/story-restaurant-bg.mp4?v=2', '/story-restaurant-bg.webm?v=2', '/story-bg-next.webp?v=2'],
-    ['/story-bg.mp4?v=2#t=5.25', '/story-bg.webm?v=2#t=5.25', '/story-bg-next.webp?v=2']
+    ['/story-bg.mp4?v=2#t=6.3', '/story-bg.webm?v=2#t=6.3', '/story-bg-next.webp?v=2']
   ])
   assert.equal(p.status().label, 'Пауза')
 })
@@ -279,12 +279,12 @@ test('each tab starts with setup once, then rotates through all stories across v
     ['/story-bg.mp4?v=2', '1'],
     ['/story-candy-bg.mp4?v=2', '2'],
     ['/story-restaurant-bg.mp4?v=2', '0'],
-    ['/story-bg.mp4?v=2#t=5.25', '1']
+    ['/story-bg.mp4?v=2#t=6.3', '1']
   ]) {
     const p = player(storage)
     p.visible(true)
-    if (file.endsWith('#t=5.25')) {
-      p.video.currentTime = 5.25
+    if (file.endsWith('#t=6.3')) {
+      p.video.currentTime = 6.3
       p.video.dispatchEvent(new Event('timeupdate'))
     }
     assert.equal(p.loaded[0][0], file)
@@ -308,7 +308,7 @@ test('the setup screen stays covered when playback starts before the seek finish
   p.video.dispatchEvent(new Event('timeupdate'))
   assert.ok(p.status().posterVisible)
   assert.equal(storage.getItem('esignal.nextStory'), '0')
-  p.video.currentTime = 5.25
+  p.video.currentTime = 6.3
   p.video.dispatchEvent(new Event('timeupdate'))
   assert.ok(!p.status().posterVisible)
   assert.equal(storage.getItem('esignal.nextStory'), '1')

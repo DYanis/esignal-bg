@@ -66,7 +66,7 @@ Each topic has a [skill](plugins/esignal-bg/skills) with links to official sourc
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="web/public/story-en.webp">
-    <img src="docs/report.gif" width="660" height="440" alt="Install eSignal.bg in ChatGPT, type @eSignal.bg and select the plugin. Share a photo of a car blocking the crossing by The Mall in Sofia. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
+    <img src="docs/report.gif" width="660" height="440" alt="Install eSignal.bg in ChatGPT, type @eSignal.bg and select the plugin. Share a photo of a car stopped on a crosswalk outside The Mall in Sofia. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
   </picture>
 </p>
 

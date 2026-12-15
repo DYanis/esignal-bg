@@ -230,8 +230,8 @@ test('the home videos share a local playlist with two seekable formats and a tex
     const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
-    assert.ok(caption.includes('The Mall'))
-    assert.match(home, /data-chat-start="5\.25"/)
+    assert.ok(caption.includes(language === 'bg' ? 'кола, спряла на пешеходната пътека пред The Mall' : 'a car stopped on a crosswalk outside The Mall'))
+    assert.match(home, /data-chat-start="6\.3"/)
     assert.doesNotMatch(home, /class="playback"/)
     assert.match(home, /<button class="film" type="button" hidden aria-label="[^"]+" aria-describedby="story-text"><\/button>/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
