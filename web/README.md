@@ -41,6 +41,10 @@ On browsers that support WebMCP, the open page also offers read-only tools for g
 
 Build the [Docker image](Dockerfile) from this directory. Use one instance and a persistent volume. Railway supplies `PORT` and `RAILWAY_VOLUME_MOUNT_PATH`. Set `PUBLIC_URL` to the public HTTPS origin. The health check is `GET /health`.
 
+For eSignal.bg, connect both `esignal.bg` and `www.esignal.bg` to the same service and check HTTPS before you switch. Keep the existing Railway address active. You can leave `PUBLIC_URL` on that address. All three hosts use `https://esignal.bg` for search and sharing. Pages on `www` redirect to the same path on `esignal.bg`. The Railway links in published plugins still work directly, including the MCP address and icons.
+
+The proxy must keep the original `Host` header. The feedback form only accepts requests from its own address. Other deployments use their own `PUBLIC_URL` for both the site and MCP.
+
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 
 When you first play the video in a tab, you see how to choose ChatGPT or Claude and install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English show a blocked crossing, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.

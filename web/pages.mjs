@@ -303,7 +303,7 @@ function guide({ topicId, topic, t, base }) {
   </nav>`}`
 }
 
-function installation({ t, publicURL, base, demoAvailable, listings }) {
+function installation({ t, mcpOrigin, base, demoAvailable, listings }) {
   function packageLink(platform, zip) {
     const listing = listings[platform]
     if (listing) {
@@ -370,7 +370,7 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
         <li>${t('Добавете този адрес. Не ви трябва нито профил в eSignal.bg, нито ключ.',
           'Add this address. You do not need an eSignal.bg account or key.')}</li>
       </ol>
-      ${copyBox(publicURL + '/mcp', t)}
+      ${copyBox(mcpOrigin + '/mcp', t)}
       <div class="inline">
         <a href="https://claude.ai/directory/esignal-bg">${t('Добавете връзката в Claude', 'Add the Claude connector')} ${icon(ArrowUpRight, 17)}</a>
         <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">${t('Помощ за ChatGPT', 'ChatGPT help')} ${icon(ArrowUpRight, 17)}</a>
@@ -456,7 +456,7 @@ function searchData({ publicURL, base, canonical, language, name, description, h
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, page] }).replaceAll('<', '\\u003c')
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
+export function renderPage({ language, page, publicURL, mcpOrigin, statistics, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
   const topicId = page.startsWith('guide/') ? page.slice(6) : null
@@ -512,7 +512,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
        <span>${short}</span>
      </a>`
   })
-  const context = { t, base, topicId, topic, title, topicsLabel, publicURL, statistics, listings, contactEnabled, demoAvailable, how, stats }
+  const context = { t, base, topicId, topic, title, topicsLabel, mcpOrigin, statistics, listings, contactEnabled, demoAvailable, how, stats }
   let content
   if (!page) {
     content = home(context)
