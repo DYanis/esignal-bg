@@ -40,11 +40,11 @@ Enter each command in a Claude Code session.
 
 ### ChatGPT, Claude and Cowork
 
-The [Claude directory edition](plugins/claude-directory) has the same seven topics. It uses Claude's available tools without extra scripts. You handle evidence and save your own contact details and case numbers. Choose the full GitHub edition for the optional local file tools. Install one edition at a time.
+[Open eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory) and choose **Add**. You may need to sign in. The [directory edition](plugins/claude-directory) covers all seven topics. You attach files and keep your own case numbers. For a saved contact profile, use the full GitHub edition. Install one edition at a time.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
@@ -63,16 +63,14 @@ Each topic has a [skill](plugins/esignal-bg/skills) with links to official sourc
 
 ## Review before sending
 
-```mermaid
-flowchart LR
-  A[Describe the problem] --> B[Check the office and evidence]
-  B --> C[Review the PDF or form]
-  C --> D{Your approval}
-  D -->|Edit| C
-  D -->|Cancel| E[Stop]
-  D -->|Approve| F[One filing attempt]
-  F --> G[Check the receipt]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="web/public/story-en.webp">
+    <img src="docs/report.gif" width="660" height="440" alt="Install eSignal.bg in ChatGPT, type @eSignal.bg and select the plugin. Share a photo of a car blocking the crossing by The Mall in Sofia. After you approve, the assistant files the report with Sofia Municipality and checks for a reply on request.">
+  </picture>
+</p>
+
+This is a fictional report. [Watch the parking story as a video](web/public/story-en.mp4) or see the [photo credits](web/README.md#sources-and-licenses).
 
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.

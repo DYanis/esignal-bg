@@ -43,11 +43,203 @@ function rotateScenes(city) {
     } finally {
       busy = false
     }
-  }, 12000)
+  }, 6500)
 }
 
 const city = document.querySelector('[data-scenes]')
 if (city && window.IntersectionObserver && city.animate) rotateScenes(city)
+
+function showSetup(setup) {
+  const button = setup.querySelector('.app-menu button')
+  const links = [...setup.querySelectorAll('#app-list a')]
+  const panels = [...setup.querySelectorAll('section[id]')]
+  function close() {
+    button.setAttribute('aria-expanded', 'false')
+  }
+  function selectApp(focus) {
+    const match = links.find(link => link.hash === location.hash)
+    if (focus && !match && location.hash) return
+    const current = match || links[0]
+    const id = current.hash.slice(1)
+    for (const link of links) {
+      if (link === current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+    for (const panel of panels) panel.hidden = panel.id !== id
+    setup.querySelector('[data-plugin]').hidden = id === 'mcp'
+    setup.querySelector('[data-connector]').hidden = id !== 'mcp'
+    button.firstElementChild.replaceChildren(
+      current.firstElementChild.cloneNode(true), current.querySelector('strong').cloneNode(true))
+    close()
+    if (match) {
+      // A browser may follow the fragment before the other sections collapse.
+      const panel = document.getElementById(id)
+      panel.scrollIntoView()
+      if (focus) panel.querySelector('h2').focus({ preventScroll: true })
+    }
+  }
+  button.hidden = false
+  selectApp(false)
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true'
+    button.setAttribute('aria-expanded', String(!open))
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      close()
+      button.focus()
+    }
+  })
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (location.hash !== link.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      selectApp(true)
+    })
+  }
+  window.addEventListener('hashchange', () => selectApp(true))
+}
+
+const setup = document.querySelector('.setup')
+if (setup) showSetup(setup)
+
+function preview(story) {
+  const button = story.querySelector('button')
+  const still = story.querySelector('.still')
+  const image = still.querySelector('img')
+  const video = story.querySelector('template').content.querySelector('video')
+  const films = story.dataset.films.split(' ')
+  const revision = story.dataset.revision
+  const [mp4, webm] = video.querySelectorAll('source')
+  const tabKey = 'esignal.nextStory'
+  let index = nextInTab(-1)
+  let startAt = 0
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let visible = false
+  let pausedByUser = false
+  const connection = navigator.connection
+  let savingData
+
+  function nextInTab(fallback) {
+    try {
+      const next = sessionStorage.getItem(tabKey)
+      const saved = films.findIndex((_, position) => String(position) === next)
+      if (saved >= 0) return saved
+    } catch {
+      // Storage can be disabled. The playlist can still rotate on this page.
+    }
+    return fallback
+  }
+  function loadFilm() {
+    // The parking film includes setup. On later visits, jump straight to its chat.
+    if (index < 0) {
+      index = 0
+    } else {
+      startAt = index === 0 ? Number(story.dataset.chatStart) : 0
+      const start = startAt ? '#t=' + startAt : ''
+      mp4.src = films[index] + '.mp4' + revision + start
+      webm.src = films[index] + '.webm' + revision + start
+      image.src = films[0] + '-next.webp' + revision
+      image.hidden = false
+      video.poster = image.src
+    }
+    // Some browsers fetch media even with preload="none". Insert it only on demand.
+    if (!video.isConnected) image.before(video)
+    video.load()
+  }
+  function play() {
+    if (!video.isConnected) {
+      loadFilm()
+    } else if (video.ended) {
+      index = (index + 1) % films.length
+      loadFilm()
+    }
+    video.play().catch(updateButton)
+  }
+  function sync() {
+    savingData = connection?.saveData
+    if (!visible || document.hidden || motion.matches || savingData) {
+      if (!video.paused) video.pause()
+    } else if (video.paused && !pausedByUser) {
+      play()
+    }
+  }
+  function revealFilm() {
+    if (!video.isConnected || image.hidden || video.paused) return
+    // WebKit can fire playing while the opening frames are still being skipped.
+    if (video.currentTime < startAt) {
+      video.addEventListener('timeupdate', revealFilm, { once: true })
+      return
+    }
+    image.hidden = true
+    try {
+      sessionStorage.setItem(tabKey, String((index + 1) % films.length))
+    } catch {
+      // Playback also works when the tab cannot save the next story.
+    }
+  }
+  function updateButton() {
+    const playLabel = bg ? 'Пусни видеото' : 'Play video'
+    const pauseLabel = bg ? 'Пауза' : 'Pause video'
+    button.setAttribute('aria-label', video.paused ? playLabel : pauseLabel)
+  }
+  function toggle() {
+    pausedByUser = !video.paused
+    if (pausedByUser) video.pause()
+    else play()
+  }
+  function showStill() {
+    // A source can fail while the video is still in the inactive template.
+    if (!video.isConnected) return
+    observer.disconnect()
+    visible = false
+    video.pause()
+    video.remove()
+    image.src = films[0] + '.webp' + revision
+    image.hidden = false
+    button.replaceWith(image)
+  }
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting
+    sync()
+  })
+  still.replaceWith(button)
+  button.append(image)
+  button.hidden = false
+  observer.observe(story)
+  document.addEventListener('visibilitychange', sync)
+  motion.addEventListener?.('change', sync)
+  connection?.addEventListener?.('change', () => {
+    if (connection.saveData !== savingData) sync()
+  })
+  webm.addEventListener('error', showStill)
+  video.addEventListener('playing', revealFilm)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || !button.isConnected) return
+    // A later visit in this tab can play a story while this page waits for a tap.
+    const next = nextInTab(image.hidden ? (index + 1) % films.length : -1)
+    if (next < 0) return
+    if (video.isConnected) {
+      video.pause()
+      video.remove()
+    }
+    index = next
+    image.hidden = false
+    sync()
+  })
+  video.addEventListener('ended', sync)
+  video.addEventListener('error', showStill)
+  video.addEventListener('suspend', () => {
+    // Some players advance the clock without reading the stream metadata or firing ended.
+    if (video.readyState === video.HAVE_NOTHING && video.currentTime > 0) showStill()
+  })
+  video.addEventListener('play', updateButton)
+  video.addEventListener('pause', updateButton)
+  button.addEventListener('click', toggle)
+}
+
+const story = document.querySelector('.story')
+if (story && window.IntersectionObserver) preview(story)
 
 const menu = document.querySelector('.mobile')
 document.addEventListener('click', event => {
@@ -118,16 +310,16 @@ if (form && crypto.randomUUID) {
       if (response.status === 202) {
         form.reset()
         request = null
-        status.textContent = bg ? 'Благодарим! Съобщението е прието за доставка.' : 'Thank you! Your message was accepted for delivery.'
+        status.textContent = bg ? 'Благодарим! Приехме съобщението ви за изпращане.' : 'Thank you! Your message was accepted for delivery.'
       } else if (response.status === 400) {
-        status.textContent = bg ? 'Проверете данните във формата.' : 'Check the details in the form.'
+        status.textContent = bg ? 'Проверете попълнените полета.' : 'Check the details in the form.'
       } else if (response.status === 429) {
-        status.textContent = bg ? 'Достигнат е лимитът за съобщения. Опитайте по-късно.' : 'The message limit was reached. Please try later.'
+        status.textContent = bg ? 'Достигнат е лимитът за съобщения. Опитайте отново по-късно.' : 'The message limit was reached. Please try later.'
       } else {
         throw new Error('Unconfirmed')
       }
     } catch {
-      status.textContent = bg ? 'Липсва потвърждение. Запазете текста тук и опитайте по-късно.' : 'No confirmation. Keep your text here and try again later.'
+      status.textContent = bg ? 'Не получихме потвърждение. Запазете текста тук и опитайте отново по-късно.' : 'No confirmation. Keep your text here and try again later.'
     } finally {
       sending = false
       fields.forEach(field => { field.disabled = false })

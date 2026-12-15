@@ -1,12 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { readdirSync, statSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { decodeHTML } from 'entities'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { createApp, sendRecording } from '../server.mjs'
+import { createApp } from '../server.mjs'
 import { openStatistics } from '../statistics.mjs'
 import { pages } from '../pages.mjs'
 
@@ -76,7 +75,7 @@ test('public files match the served assets and public routes contain only public
     const bytes = Buffer.from(await result.arrayBuffer())
     assert.equal(bytes.length, size)
     const type = result.headers.get('content-type')
-    const binary = ['image/webp', 'image/png', 'image/x-icon', 'font/woff2', 'video/webm'].includes(type)
+    const binary = ['image/webp', 'image/png', 'image/x-icon', 'font/woff2', 'video/webm', 'video/mp4'].includes(type)
     inspect(bytes, binary)
   }
 
@@ -99,21 +98,32 @@ test('public files match the served assets and public routes contain only public
   checkText(JSON.stringify(await client.listTools()))
 })
 
-test('the demo player can seek without reading past the file', async t => {
-  const data = Buffer.from('0123456789')
-  const app = createServer((req, res) => sendRecording(res, data, req.headers.range))
+test('the player can seek without reading past the file', async t => {
+  const data = readFileSync(new URL('../public/story-en.webm', import.meta.url))
+  const size = data.length
+  const last = data.subarray(-2)
+  const statistics = openStatistics(':memory:')
+  const app = createApp({ publicURL: 'https://example.org', statistics })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
-  t.after(() => app.close())
-  const url = 'http://127.0.0.1:' + app.address().port
+  t.after(() => { app.close(); statistics.close() })
+  const url = `http://127.0.0.1:${app.address().port}/story-en.webm`
+  const empty = Buffer.alloc(0)
   for (const [range, status, expected] of [
-    ['bytes=1-3', 206, '123'], ['bytes=8-', 206, '89'], ['bytes=-2', 206, '89'],
-    ['bytes=8-30', 206, '89'], ['bytes=10-', 416, ''], ['bytes=-0', 416, ''],
-    ['bytes=7-2', 416, ''], ['bytes=0-1,4-6', 200, '0123456789']
+    ['bytes=1-3', 206, data.subarray(1, 4)], [`bytes=${size - 2}-`, 206, last],
+    ['bytes=-2', 206, last], [`bytes=${size - 2}-${size + 9}`, 206, last],
+    [`bytes=${size}-`, 416, empty], ['bytes=-0', 416, empty], ['bytes=7-2', 416, empty],
+    ['bytes=0-1,4-6', 200, data]
   ]) {
     const response = await fetch(url, { headers: { range } })
     assert.equal(response.status, status)
     assert.equal(response.headers.get('content-type'), 'video/webm')
-    assert.equal(await response.text(), expected)
+    assert.equal(response.headers.get('content-length'), String(expected.length))
+    if (status === 416) assert.equal(response.headers.get('content-range'), `bytes */${size}`)
+    assert.ok(expected.equals(Buffer.from(await response.arrayBuffer())), range)
   }
+  const head = await fetch(url, { method: 'HEAD' })
+  assert.equal(head.status, 200)
+  assert.equal(head.headers.get('content-length'), String(size))
+  assert.equal((await head.arrayBuffer()).byteLength, 0)
 })

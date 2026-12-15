@@ -19,7 +19,9 @@ The country download checks the file against the published SHA-256 sum. Without 
 
 ## Link to the public listings
 
-The ChatGPT and Claude buttons open setup steps in the visitor's language. After each directory publishes the plugin, set `CHATGPT_PLUGIN_URL` or `CLAUDE_PLUGIN_URL` to its verified public page. Use the direct link without tracking codes. Keep each setting empty until the listing opens when signed out.
+The Claude button opens [eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory). Leave `CLAUDE_PLUGIN_URL` unset to use this link. An empty value sends visitors to the local setup steps instead. You can also set a verified Claude Marketplace plugin URL.
+
+The ChatGPT button opens setup in the visitor’s language. Once the plugin is public, set `CHATGPT_PLUGIN_URL` to its directory page. Use direct links without tracking codes. Check both the home and install pages in each language.
 
 ## Use the public tools
 
@@ -41,7 +43,13 @@ Build the [Docker image](Dockerfile) from this directory. Use one instance and a
 
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 
-To include the optional demo in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
+When you first play the video in a tab, you see how to choose ChatGPT or Claude and install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English show a blocked crossing, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
+
+The player remembers the next story number in this tab, across reloads and language changes. If browser storage is blocked, the stories still rotate while the page is open. The browser loads one video at a time. Tap the video or focus it and press Space or Enter to pause or play. With reduced motion or data saving on, each video waits for you to start it.
+
+Keep MP4 and WebM files for each story in `public`. The parking video starts with setup. Keep `data-chat-start` in `story()` in `pages.mjs` in sync with the first chat frame in seconds. Change the video revision when you replace the media. The WebP stills show the conversation, the app choice and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
+
+To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
 SQLite stores a single row of totals in `statistics.sqlite` on the volume. There is no visitor or event table. The totals can be inaccurate because there is no way to match a contribution to a person or verify it with an office.
 
@@ -54,4 +62,6 @@ For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY`
 - [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
 - The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
 - [Lucide](public/lucide-license.txt) supplies the navigation and checklist icons.
-- The eight [topic illustrations](topic-icons.mjs) are drawn for this project.
+- The parking photo adapts two photos of The Mall in Sofia by The Mall I Tsarigradsko ([entrance](https://commons.wikimedia.org/wiki/File:The_Mall_Management.jpg) and [forecourt](https://commons.wikimedia.org/wiki/File:The_Mall_photo,_daylight.jpg)). The new scene adds a car at the crossing. The original photos and the adapted photo use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The [topic and step illustrations](topic-icons.mjs) were drawn for this project.
+- The [OpenAI](https://openai.com/brand/) and [Claude](https://www.anthropic.com/news) marks identify the apps. Their owners keep the rights to these marks. The MIT license for the code does not grant trademark rights.

@@ -1,17 +1,21 @@
 import { createServer } from 'node:http'
-import { existsSync, readFileSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { pipeline } from 'node:stream'
 import { createContact } from './contact.mjs'
 import { homeLanguage, loadCountries } from './language.mjs'
 import { serveMcp } from './mcp.mjs'
-import { cities, pages, renderPage, sitemap } from './pages.mjs'
+import { cities, films, pages, renderPage, sitemap } from './pages.mjs'
 import { budget, openStatistics } from './statistics.mjs'
 import { topics } from './topics.mjs'
 
+const claudePlugin = 'https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory'
 const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
   'swallow.webp': 'image/webp',
+  'flight-path.svg': 'image/svg+xml', 'flight-path-mobile.svg': 'image/svg+xml',
+  'openai-white.svg': 'image/svg+xml', 'openai-black.svg': 'image/svg+xml', 'claude.svg': 'image/svg+xml',
   'apple-touch-icon.png': 'image/png', 'favicon-32.png': 'image/png',
   'favicon.ico': 'image/x-icon', 'favicon.svg': 'image/svg+xml',
   'manrope-latin-wght-normal.woff2': 'font/woff2', 'manrope-cyrillic-wght-normal.woff2': 'font/woff2',
@@ -19,10 +23,24 @@ const files = {
   'manrope-license.txt': 'text/plain', 'dm-sans-license.txt': 'text/plain',
   'lucide-license.txt': 'text/plain'
 }
+for (const language of ['bg', 'en']) {
+  for (const film of films) {
+    files[`${film}-${language}.mp4`] = 'video/mp4'
+    files[`${film}-${language}.webm`] = 'video/webm'
+  }
+  files[`story-${language}.webp`] = 'image/webp'
+  files[`story-${language}-start.webp`] = 'image/webp'
+  files[`story-${language}-next.webp`] = 'image/webp'
+}
 for (const city of cities) files[city + '.webp'] = 'image/webp'
 if (existsSync(new URL('./public/demo.webm', import.meta.url))) files['demo.webm'] = 'video/webm'
 for (const [file, type] of Object.entries(files)) {
-  assets.set('/' + file, { type, data: readFileSync(new URL('./public/' + file, import.meta.url)) })
+  const source = new URL('./public/' + file, import.meta.url)
+  // Stream only the requested video bytes. Keep small static assets in memory.
+  const asset = type.startsWith('video/')
+    ? { type, source, size: statSync(source).size }
+    : { type, data: readFileSync(source) }
+  assets.set('/' + file, asset)
 }
 
 function send(res, status, content, type = 'application/json; charset=utf-8') {
@@ -31,20 +49,27 @@ function send(res, status, content, type = 'application/json; charset=utf-8') {
   res.end(data)
 }
 
-// A player can seek to one section of the short public recording.
-export function sendRecording(res, data, range) {
+function sendRecording(req, res, { source, type, size }) {
   res.setHeader('Accept-Ranges', 'bytes')
-  const type = 'video/webm'
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range || '')
-  if (!match || (!match[1] && !match[2])) return send(res, 200, data, type)
-  const start = match[1] ? Number(match[1]) : Math.max(0, data.length - Number(match[2]))
-  const end = match[1] && match[2] ? Math.min(Number(match[2]), data.length - 1) : data.length - 1
-  if (start > end) {
-    res.setHeader('Content-Range', 'bytes */' + data.length)
-    return send(res, 416, '', type)
+  const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '')
+  let start = 0
+  let end = size - 1
+  let status = 200
+  if (match && (match[1] || match[2])) {
+    start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+    if (match[1] && match[2]) end = Math.min(Number(match[2]), end)
+    if (start > end) {
+      res.setHeader('Content-Range', 'bytes */' + size)
+      return send(res, 416, '', type)
+    }
+    res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`)
+    status = 206
   }
-  res.setHeader('Content-Range', `bytes ${start}-${end}/${data.length}`)
-  return send(res, 206, data.subarray(start, end + 1), type)
+  res.writeHead(status, { 'Content-Type': type, 'Content-Length': end - start + 1 })
+  if (req.method === 'HEAD') return res.end()
+  pipeline(createReadStream(source, { start, end }), res, error => {
+    if (error && error.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('Video stream interrupted.')
+  })
 }
 
 async function parseBody(req, res, limit) {
@@ -104,10 +129,10 @@ function route(req, res, services) {
   }
   if (path === '/health') return send(res, 200, { ok: true })
   if (assets.has(path)) {
-    const { type, data } = assets.get(path)
+    const asset = assets.get(path)
     res.setHeader('Cache-Control', 'public, max-age=3600')
-    if (type === 'video/webm') return sendRecording(res, data, req.headers.range)
-    return send(res, 200, data, type)
+    if (asset.source) return sendRecording(req, res, asset)
+    return send(res, 200, asset.data, asset.type)
   }
   if (path === '/robots.txt') {
     return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /contact\nDisallow: /mcp\nSitemap: ${publicURL}/sitemap.xml\n`, 'text/plain')
@@ -125,7 +150,10 @@ function route(req, res, services) {
   }
   const localized = path.match(/^\/(bg|en)\/(.*)$/)
   if (path !== '/' && (!localized || !pages.includes(localized[2]))) {
-    return send(res, 404, '<!doctype html><html lang="en"><title>eSignal.bg</title><p>Page not found. <a href="/">eSignal.bg</a></p></html>', 'text/html; charset=utf-8')
+    const language = localized?.[1] || 'en'
+    const message = language === 'bg' ? 'Страницата не е намерена.' : 'Page not found.'
+    res.setHeader('Content-Language', language)
+    return send(res, 404, `<!doctype html><html lang="${language}"><title>eSignal.bg</title><p>${message} <a href="/${language}/">eSignal.bg</a></p></html>`, 'text/html; charset=utf-8')
   }
   const language = localized?.[1] || homeLanguage(req.headers, countries)
   const page = localized?.[2] || ''
@@ -138,17 +166,19 @@ function route(req, res, services) {
 }
 
 export function createApp({ publicURL, statistics, countries, contact, challenge, listings = {} }) {
-  // Use only direct public listings. Until approval, the buttons lead to local setup steps.
-  const directories = {
-    chatgpt: /^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/,
-    claude: /^https:\/\/claude\.com\/marketplace\/plugins\/[\w-]+\/?$/
+  const { chatgpt, claude = claudePlugin } = listings
+  if (chatgpt && !/^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/.test(chatgpt)) {
+    throw new Error('Invalid chatgpt listing')
   }
-  for (const [platform, pattern] of Object.entries(directories)) {
-    if (listings[platform] && !pattern.test(listings[platform])) throw new Error('Invalid ' + platform + ' listing')
+  if (claude && claude !== claudePlugin && !/^https:\/\/claude\.com\/marketplace\/plugins\/[\w-]+\/?$/.test(claude)) {
+    throw new Error('Invalid claude listing')
   }
   // The directory supplies a public domain proof. Keep it separate from every credential.
   if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
-  const services = { publicURL, statistics, countries, contact, challenge, listings, allowCount: budget(30, 60_000) }
+  const services = {
+    publicURL, statistics, countries, contact, challenge,
+    listings: { chatgpt, claude }, allowCount: budget(30, 60_000)
+  }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
     try {
       await route(req, res, services)

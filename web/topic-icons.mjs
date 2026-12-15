@@ -1,4 +1,4 @@
-// Each illustration appears once on the home page. Keep the gradient IDs unique.
+// Use each gradient ID only once per page.
 function illustration(id, light, dark, drawing) {
   return `<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"
     fill="url(#ink-${id})" stroke-linecap="round" stroke-linejoin="round">
@@ -60,4 +60,22 @@ export const topicIcons = {
     <path d="M26 14q20 0 20 15 0 6-5 11l1 7-11-4q-18 1-18-14z" fill="#a0dace"/>
     <path d="M21 4C10 4 2 10 2 20q0 8 6 12L6 42l11-6c12 2 23-5 23-16C40 10 32 4 21 4"/>
     <path d="M16 15a5 5 0 1 1 8 4q-3 2-3 4m0 5h.02" fill="none" stroke="#fff" stroke-width="3.8"/>`)
+}
+
+export const stepIcons = {
+  chat: illustration('chat', '#61b1ff', '#2556d9', `
+    <path d="M22 19h15a8 8 0 0 1 8 8v7a8 8 0 0 1-5 7v5l-8-4H22a7 7 0 0 1-7-7v-9a7 7 0 0 1 7-7Z" fill="#aacbff"/>
+    <path d="M13 4h15a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10H17L6 41l1-9a9 9 0 0 1-4-8V14A10 10 0 0 1 13 4Z"/>
+    <g fill="white"><circle cx="12" cy="19" r="2.4"/><circle cx="20.5" cy="19" r="2.4"/><circle cx="29" cy="19" r="2.4"/></g>`),
+  send: illustration('file', '#2bc7a3', '#007567', `
+    <path d="M5 10a6 6 0 0 1 6-6h16l10 10v24a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6Z"/>
+    <path d="M27 4v7q0 3 3 3h7Z" fill="#aff7e5"/>
+    <path d="M12 17h10m-10 7h15m-15 7h8" stroke="white" stroke-width="2.8"/>
+    <circle cx="35" cy="34" r="12" fill="#074d4c"/>
+    <path d="m29 34 4 4 8-8" stroke="white" stroke-width="3.1" fill="none"/>`),
+  reply: illustration('reply', '#b490ff', '#6e39d4', `
+    <path d="M16 38a7 7 0 0 0 14 0" fill="#46248d"/>
+    <path d="M23 3q4 0 4 5c8 2 10 8 10 15 0 5 5 8 5 11q0 4-5 4H9q-5 0-5-4c0-3 5-6 5-11q0-12 10-15 0-5 4-5Z"/>
+    <path d="M14 23q0-7 6-10" fill="none" stroke="#f8eeff" stroke-width="3"/>
+    <circle cx="38" cy="11" r="8" fill="#ff8758" stroke="#fff" stroke-width="2.5"/>`)
 }

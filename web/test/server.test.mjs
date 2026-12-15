@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { decodeHTML } from 'entities'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { createApp } from '../server.mjs'
@@ -42,7 +43,8 @@ test('search and sharing details match each public page and language', async t =
   const titles = new Set()
   const descriptions = new Set()
   const readData = html => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
-  const site = readData(await (await fetch(url)).text())
+  const [site] = readData(await (await fetch(url)).text())['@graph']
+  assert.equal(site['@id'], publicURL + '/#website')
   assert.equal(site['@type'], 'WebSite')
   assert.equal(site.name, 'eSignal.bg')
   assert.equal(site.url, publicURL + '/')
@@ -67,21 +69,60 @@ test('search and sharing details match each public page and language', async t =
       assert.ok(html.includes(`hreflang="x-default" href="${publicURL}${fallback}"`))
       const data = readData(html)
       assert.equal(data['@context'], 'https://schema.org')
+      const [parent, detail] = data['@graph']
+      assert.deepEqual(parent, site)
+      assert.equal(detail['@type'], 'WebPage')
+      assert.equal(detail['@id'], publicURL + path)
+      assert.equal(detail.url, publicURL + path)
+      assert.equal(detail.inLanguage, language)
+      assert.equal(detail.name + ' | eSignal.bg', decodeHTML(title))
+      assert.equal(detail.description, decodeHTML(description))
+      assert.deepEqual(detail.isPartOf, { '@id': site['@id'] })
+      const guide = page.startsWith('guide/') ? topics[page.slice(6)][language] : null
+      const main = decodeHTML(html.match(/<main\b.*?<\/main>/s)[0])
+      if (guide) {
+        assert.ok(main.includes(detail.description), path)
+        if (language === 'en') assert.ok(detail.name.includes('Bulgaria'), path)
+      }
+      if (guide?.links.length) {
+        assert.deepEqual(detail.citation, guide.links.map(({ url, label }) => ({ '@type': 'WebPage', url, name: label })))
+        for (const { url, name } of detail.citation) {
+          assert.ok(main.includes(`href="${url}" rel="noreferrer">${name} `), path)
+        }
+      } else {
+        assert.equal(detail.citation, undefined)
+      }
       if (!page) {
-        assert.deepEqual(data, site)
+        assert.equal(detail.breadcrumb, undefined)
         continue
       }
-      assert.equal(data['@type'], 'BreadcrumbList')
-      const heading = html.match(/<h1>(.*?)<\/h1>/)[1]
-      assert.deepEqual(data.itemListElement, [
+      assert.equal(detail.breadcrumb['@type'], 'BreadcrumbList')
+      const heading = html.match(/<h1>(.*?)<\/h1>/)[1].replaceAll(/<\/?em>/g, '')
+      assert.deepEqual(detail.breadcrumb.itemListElement, [
         { '@type': 'ListItem', position: 1, name: site.name, item: publicURL + base },
-        { '@type': 'ListItem', position: 2, name: heading, item: publicURL + path }
+        { '@type': 'ListItem', position: 2, name: decodeHTML(heading), item: publicURL + path }
       ])
-      if (page === 'guide/unsure') {
-        for (const id of Object.keys(topics)) {
-          if (id !== 'unsure') assert.ok(html.includes(`href="${base}guide/${id}"`), id)
-        }
+    }
+  }
+})
+
+test('guides link related problems to the right offices in the same language', async t => {
+  const url = await listen(t)
+  for (const lang of ['bg', 'en']) {
+    const base = '/' + lang + '/guide/'
+    for (const id of Object.keys(topics)) {
+      const html = await (await fetch(url + base + id)).text()
+      const main = html.match(/<main\b.*?<\/main>/s)[0]
+      const links = [...main.matchAll(/<a href="(\/[a-z]+\/guide\/([a-z]+))">([^<]+)/g)]
+      const destinations = new Set(links.map(([, , target]) => target))
+      assert.ok(destinations.size && destinations.size === links.length, id)
+      assert.ok(!destinations.has(id))
+      for (const [, href, target, label] of links) {
+        assert.equal(href, base + target)
+        assert.ok(decodeHTML(label).includes(topics[target][lang].authority))
       }
+      if (id === 'consumer') assert.deepEqual(destinations, new Set(['tax', 'food', 'competition']))
+      if (id === 'unsure') assert.equal(destinations.size, Object.keys(topics).length - 1)
     }
   }
 })
@@ -115,7 +156,9 @@ test('the sitemap, local links, both languages and the selected topic agree', as
         const name = locale === 'bg' ? 'Български' : 'English'
         const link = html.match(new RegExp(`<a [^>]*data-language="${locale}"[^>]*>.*?</a>`, 's'))?.[0]
         assert.ok(link?.includes(`href="/${locale}/${page}"`))
-        assert.ok(link.includes(`aria-label="${name}"`))
+        const code = locale === 'bg' ? 'БГ' : 'EN'
+        assert.ok(link.includes(`aria-label="${code} (${name})"`))
+        assert.ok(link.includes(`<span>${code}</span>`))
         assert.ok(link.includes(`title="${name}"`))
         assert.equal(link.includes('aria-current="true"'), locale === language)
         assert.match(link, /<svg [^>]*aria-hidden="true"/)
@@ -143,26 +186,97 @@ test('the sitemap, local links, both languages and the selected topic agree', as
   assert.equal(home.headers.get('content-language'), 'en')
   assert.equal(home.headers.get('cache-control'), 'no-store')
   assert.equal(home.headers.get('set-cookie'), null)
-  for (const path of ['/en/guide/missing', '/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
+  for (const lang of ['bg', 'en']) {
+    const missing = await fetch(url + '/' + lang + '/guide/missing')
+    assert.equal(missing.status, 404)
+    assert.equal(missing.headers.get('content-language'), lang)
+    assert.ok((await missing.text()).includes(`href="/${lang}/"`))
+  }
+  for (const path of ['/bg/guide/constructor', '/server.mjs', '/user-country.mmdb', '/api/guides/en/constructor']) {
     assert.equal((await fetch(url + path)).status, 404, path)
   }
 })
 
-test('both home pages start with one scene and the same swallow over 27 distinct local illustrations', async t => {
+test('the home stylesheet links to both local flight paths as SVG images', async t => {
+  const url = await listen(t)
+  const html = await (await fetch(url + '/bg/')).text()
+  const stylesheet = html.match(/<link rel="stylesheet" href="(\/site\.css[^"]*)"/)[1]
+  const css = await (await fetch(url + stylesheet)).text()
+  for (const path of ['/flight-path.svg', '/flight-path-mobile.svg']) {
+    assert.ok(css.includes(path), path)
+    const image = await fetch(url + path)
+    assert.equal(image.status, 200, path)
+    assert.equal(image.headers.get('content-type'), 'image/svg+xml')
+    assert.match(await image.text(), /^<svg\b/)
+  }
+})
+
+test('the home videos share a local playlist with two seekable formats and a text alternative', async t => {
+  const url = await listen(t)
+  for (const language of ['bg', 'en']) {
+    const home = await (await fetch(`${url}/${language}/`)).text()
+    assert.match(home, /<svg class="skeleton" aria-hidden="true"[^>]*>/)
+    const video = home.match(/<video (.*?)<\/video>/s)[1]
+    assert.doesNotMatch(home, /data-scenes=/)
+    assert.doesNotMatch(video, /autoplay|loop/)
+    for (const attribute of ['muted', 'playsinline', 'preload="none"', 'aria-describedby="story-text"']) {
+      assert.ok(video.includes(attribute), attribute)
+    }
+    const film = '/story-' + language
+    const revision = home.match(/data-revision="(\?v=\d+)"/)[1]
+    assert.ok(home.includes(`<a class="still" href="${film}.mp4${revision}"`))
+    assert.ok(home.includes(`<img src="${film}.webp${revision}"`))
+    assert.ok(video.includes(`poster="${film}.webp${revision}"`))
+    const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
+    assert.ok(caption.includes('ChatGPT'))
+    assert.ok(caption.includes('@eSignal.bg'))
+    assert.ok(caption.includes('The Mall'))
+    assert.match(home, /data-chat-start="5\.25"/)
+    assert.doesNotMatch(home, /class="playback"/)
+    assert.match(home, /<button class="film" type="button" hidden aria-label="[^"]+" aria-describedby="story-text"><\/button>/)
+    const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
+    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
+    assert.deepEqual(films, names.map(name => `/${name}-${language}`))
+    for (const frame of ['start', 'next']) {
+      const still = await fetch(`${url}${film}-${frame}.webp${revision}`, { method: 'HEAD' })
+      assert.equal(still.status, 200)
+      assert.equal(still.headers.get('content-type'), 'image/webp')
+    }
+    for (const item of films) {
+      for (const type of ['mp4', 'webm']) {
+        const file = `${item}.${type}${revision}`
+        assert.equal(video.includes(`src="${file}" type="video/${type}"`), item === film)
+        const part = await fetch(url + file, { headers: { range: 'bytes=0-15' } })
+        assert.equal(part.status, 206)
+        assert.equal(part.headers.get('content-type'), 'video/' + type)
+        assert.match(part.headers.get('content-range'), /^bytes 0-15\/\d+$/)
+        assert.equal((await part.arrayBuffer()).byteLength, 16)
+      }
+    }
+  }
+})
+
+test('setup and guides show one scene and the same swallow over 27 distinct local illustrations', async t => {
   const url = await listen(t)
   let sources
-  for (const language of ['bg', 'en']) {
-    const home = await (await fetch(url + '/' + language + '/')).text()
-    const art = home.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
-    const paths = art[1].split(' ')
-    assert.equal(paths.length, 27)
-    assert.equal(new Set(paths).size, paths.length)
-    assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
-    assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
-    assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
-    assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
-    if (sources) assert.deepEqual(paths, sources)
-    sources = paths
+  for (const page of ['install', ...Object.keys(topics).map(id => 'guide/' + id)]) {
+    let order
+    for (const language of ['bg', 'en']) {
+      const html = await (await fetch(`${url}/${language}/${page}`)).text()
+      const art = html.match(/<div class="city" aria-hidden="true" data-scenes="([^"]+)">(.+?)<\/div>/s)
+      const paths = art[1].split(' ')
+      assert.match(art[2], /<svg class="skeleton" aria-hidden="true"[^>]*>/)
+      assert.equal(paths.length, 27)
+      assert.equal(new Set(paths).size, paths.length)
+      assert.equal((art[2].match(/class="scene"/g) ?? []).length, 1)
+      assert.ok(art[2].includes('class="scene" src="' + paths[0] + '"'))
+      assert.match(art[2], /class="swallow" src="\/swallow.webp"/)
+      assert.doesNotMatch(art[2], /<button|<a |<select|<[^>]+>[^<]*\p{Letter}[^<]*</u)
+      order ??= paths
+      sources ??= new Set(paths)
+      assert.deepEqual(paths, order)
+      assert.deepEqual(new Set(paths), sources)
+    }
   }
   const images = new Set()
   for (const path of sources) {
@@ -177,20 +291,52 @@ test('both home pages start with one scene and the same swallow over 27 distinct
   assert.equal(images.size, 27)
 })
 
-test('home links lead to the right setup steps until each listing is live', async t => {
-  const local = await listen(t)
+test('Claude links to the published plugin while ChatGPT setup stays local', async t => {
+  const plugin = 'https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory'
+  const url = await listen(t)
+  for (const lang of ['bg', 'en']) {
+    const home = await (await fetch(`${url}/${lang}/`)).text()
+    assert.ok(home.includes(`href="${plugin}"`))
+    assert.ok(home.includes(`href="/${lang}/install#chatgpt"`))
+    const steps = await (await fetch(`${url}/${lang}/install`)).text()
+    const claude = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.ok(claude.includes(`href="${plugin}"`))
+    assert.ok(claude.includes('<b>Add</b>'))
+    assert.doesNotMatch(claude, /\.zip/)
+    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
+  }
+
+  for (const claude of [
+    plugin.replace('claude.ai', 'claude.ai.example.org'),
+    plugin.replace('daa611d9', 'baa611d9'),
+    plugin + '?via=directory',
+    'https://claude.ai/directory/esignal-bg'
+  ]) {
+    assert.throws(() => createApp({ listings: { claude } }), /Invalid claude listing/)
+  }
+})
+
+test('listing settings can switch each app between setup and the directory', async t => {
+  const local = await listen(t, null, null, { claude: '' })
   const chatgpt = 'https://chatgpt.com/plugins/example/app_123'
   const claude = 'https://claude.com/marketplace/plugins/example'
-  const partial = await listen(t, null, null, { chatgpt })
+  const partial = await listen(t, null, null, { chatgpt, claude: '' })
   const live = await listen(t, null, null, { chatgpt, claude })
   for (const lang of ['bg', 'en']) {
     const home = await (await fetch(`${local}/${lang}/`)).text()
     const steps = await (await fetch(`${local}/${lang}/install`)).text()
     for (const id of ['chatgpt', 'claude', 'codex']) {
       assert.ok(home.includes(`href="/${lang}/install#${id}"`))
+    }
+    for (const id of ['chatgpt', 'claude', 'codex', 'claude-code', 'mcp']) {
+      assert.ok(steps.includes(`href="#${id}"`))
       assert.ok(steps.includes(`<section id="${id}">`))
     }
-    const chatSteps = steps.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    assert.match(home, /href="[^"]+#chatgpt">\s*<img [^>]*src="\/openai-white.svg"/)
+    assert.match(home, /href="[^"]+#claude">\s*<img [^>]*src="\/claude.svg"/)
+    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
+    const chatgptPanel = html => html.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
+    const chatSteps = chatgptPanel(steps)
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
     const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
     assert.ok(chatSteps.includes(release + '/esignal-bg-openai-' + pkg.version + '.zip"'))
@@ -198,19 +344,34 @@ test('home links lead to the right setup steps until each listing is live', asyn
     const one = await (await fetch(`${partial}/${lang}/`)).text()
     assert.ok(one.includes(`href="${chatgpt}"`))
     assert.ok(one.includes(`href="/${lang}/install#claude"`))
-    const fullDownload = lang === 'bg' ? 'Изтегли пълната версия от GitHub' : 'Download the full GitHub edition'
+    const fullDownload = lang === 'bg' ? 'пълната версия от GitHub' : 'full plugin from GitHub'
     assert.ok(claudeSteps.includes(fullDownload))
     assert.ok(!chatSteps.includes(fullDownload))
+    assert.ok(chatSteps.includes('@eSignal.bg'))
+    assert.ok(!claudeSteps.includes('@eSignal.bg'))
     for (const page of ['', 'install']) {
       const both = await (await fetch(`${live}/${lang}/${page}`)).text()
       assert.ok(both.includes(`href="${chatgpt}"`))
       assert.ok(both.includes(`href="${claude}"`))
       assert.doesNotMatch(both, /ZIP|\.zip/)
       assert.ok(!both.includes(fullDownload))
+      if (page === 'install') assert.ok(chatgptPanel(both).includes('@eSignal.bg'))
     }
   }
   assert.throws(() => createApp({ listings: { claude: chatgpt } }), /Invalid claude listing/)
   assert.throws(() => createApp({ listings: { chatgpt: 'https://chatgpt.com.example.org/plugins/example' } }))
+})
+
+test('emergency advice stays visible in the guides and public tools', async t => {
+  const url = await listen(t)
+  for (const language of ['bg', 'en']) {
+    for (const id of ['parking', 'driving', 'health', 'food', 'unsure']) {
+      const guide = await (await fetch(`${url}/api/guides/${language}/${id}`)).json()
+      const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      assert.match(guide.note, /\b112\b/, id)
+      assert.ok(html.includes(guide.note), id)
+    }
+  }
 })
 
 test('each step has a distinct decorative icon that stays the same in both languages', async t => {
@@ -219,6 +380,15 @@ test('each step has a distinct decorative icon that stays the same in both langu
     const icons = {}
     for (const language of ['bg', 'en']) {
       const html = await (await fetch(`${url}/${language}/guide/${id}`)).text()
+      assert.ok(!html.includes(topic[language].prompt))
+      assert.doesNotMatch(html, /class="copybox"/)
+      for (const link of topic[language].links) {
+        assert.equal(html.split(`href="${link.url}"`).length, 2, link.url)
+      }
+      if (id === 'consumer') {
+        assert.match(html, /class="button primary" href="https:\/\/kzp.bg\/bg\/signals"/)
+        assert.match(html, /class="follow">.*?href="https:\/\/kzp.bg\/bg\/kakvo-se-sluchva-sled-podavane-na-zhalba-signal"/s)
+      }
       const list = html.match(/<ul class="checklist">(.+?)<\/ul>/s)[1]
       icons[language] = Array.from(list.matchAll(/<li>(<svg[^>]*aria-hidden="true".+?<\/svg>)/gs), m => m[1])
       assert.equal(icons[language].length, topic[language].requirements.length, id)
