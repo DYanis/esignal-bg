@@ -9,6 +9,7 @@ import { cities, films, pages, renderPage, sitemap } from './pages.mjs'
 import { budget, openStatistics } from './statistics.mjs'
 import { topics } from './topics.mjs'
 
+const claudePlugin = 'https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory'
 const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
@@ -165,17 +166,19 @@ function route(req, res, services) {
 }
 
 export function createApp({ publicURL, statistics, countries, contact, challenge, listings = {} }) {
-  // Use only direct public listings. Until approval, the buttons lead to local setup steps.
-  const directories = {
-    chatgpt: /^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/,
-    claude: /^https:\/\/claude\.com\/marketplace\/plugins\/[\w-]+\/?$/
+  const { chatgpt, claude = claudePlugin } = listings
+  if (chatgpt && !/^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/.test(chatgpt)) {
+    throw new Error('Invalid chatgpt listing')
   }
-  for (const [platform, pattern] of Object.entries(directories)) {
-    if (listings[platform] && !pattern.test(listings[platform])) throw new Error('Invalid ' + platform + ' listing')
+  if (claude && claude !== claudePlugin && !/^https:\/\/claude\.com\/marketplace\/plugins\/[\w-]+\/?$/.test(claude)) {
+    throw new Error('Invalid claude listing')
   }
   // The directory supplies a public domain proof. Keep it separate from every credential.
   if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
-  const services = { publicURL, statistics, countries, contact, challenge, listings, allowCount: budget(30, 60_000) }
+  const services = {
+    publicURL, statistics, countries, contact, challenge,
+    listings: { chatgpt, claude }, allowCount: budget(30, 60_000)
+  }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
     try {
       await route(req, res, services)

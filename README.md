@@ -40,7 +40,7 @@ Enter each command in a Claude Code session.
 
 ### ChatGPT, Claude and Cowork
 
-The [Claude directory edition](plugins/claude-directory) has the same seven topics. It uses Claude's available tools without extra scripts. You handle evidence and save your own contact details and case numbers. Choose the full GitHub edition for the optional local file tools. Install one edition at a time.
+[Open eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory) and choose **Add**. You may need to sign in. The [directory edition](plugins/claude-directory) covers all seven topics. You attach files and keep your own case numbers. For a saved contact profile, use the full GitHub edition. Install one edition at a time.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 

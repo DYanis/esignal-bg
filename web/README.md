@@ -19,7 +19,9 @@ The country download checks the file against the published SHA-256 sum. Without 
 
 ## Link to the public listings
 
-The ChatGPT and Claude buttons open setup steps in the visitor's language. After each directory publishes the plugin, set `CHATGPT_PLUGIN_URL` or `CLAUDE_PLUGIN_URL` to its verified public page. Use the direct link without tracking codes. Keep each setting empty until the listing opens when signed out.
+The Claude button opens [eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory). Leave `CLAUDE_PLUGIN_URL` unset to use this link. An empty value sends visitors to the local setup steps instead. You can also set a verified Claude Marketplace plugin URL.
+
+The ChatGPT button opens setup in the visitor’s language. Once the plugin is public, set `CHATGPT_PLUGIN_URL` to its directory page. Use direct links without tracking codes. Check both the home and install pages in each language.
 
 ## Use the public tools
 

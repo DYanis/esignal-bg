@@ -291,11 +291,36 @@ test('setup and guides show one scene and the same swallow over 27 distinct loca
   assert.equal(images.size, 27)
 })
 
-test('home links lead to the right setup steps until each listing is live', async t => {
-  const local = await listen(t)
+test('Claude links to the published plugin while ChatGPT setup stays local', async t => {
+  const plugin = 'https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory'
+  const url = await listen(t)
+  for (const lang of ['bg', 'en']) {
+    const home = await (await fetch(`${url}/${lang}/`)).text()
+    assert.ok(home.includes(`href="${plugin}"`))
+    assert.ok(home.includes(`href="/${lang}/install#chatgpt"`))
+    const steps = await (await fetch(`${url}/${lang}/install`)).text()
+    const claude = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.ok(claude.includes(`href="${plugin}"`))
+    assert.ok(claude.includes('<b>Add</b>'))
+    assert.doesNotMatch(claude, /\.zip/)
+    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
+  }
+
+  for (const claude of [
+    plugin.replace('claude.ai', 'claude.ai.example.org'),
+    plugin.replace('daa611d9', 'baa611d9'),
+    plugin + '?via=directory',
+    'https://claude.ai/directory/esignal-bg'
+  ]) {
+    assert.throws(() => createApp({ listings: { claude } }), /Invalid claude listing/)
+  }
+})
+
+test('listing settings can switch each app between setup and the directory', async t => {
+  const local = await listen(t, null, null, { claude: '' })
   const chatgpt = 'https://chatgpt.com/plugins/example/app_123'
   const claude = 'https://claude.com/marketplace/plugins/example'
-  const partial = await listen(t, null, null, { chatgpt })
+  const partial = await listen(t, null, null, { chatgpt, claude: '' })
   const live = await listen(t, null, null, { chatgpt, claude })
   for (const lang of ['bg', 'en']) {
     const home = await (await fetch(`${local}/${lang}/`)).text()
