@@ -4,15 +4,15 @@
     "name": "DYanis"
   },
   "metadata": {
-    "description": "Independent help for reporting problems in Bulgaria."
+    "description": "Easily submit reports to public authorities across Bulgaria."
   },
   "plugins": [
     {
       "name": "esignal-bg",
       "source": "./plugins/esignal-bg",
-      "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
+      "description": "Easily submit reports to public authorities across Bulgaria.",
       "category": "productivity",
-      "version": "1.0.1"
+      "version": "1.0.3"
     }
   ]
 }

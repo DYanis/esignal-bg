@@ -1,7 +1,7 @@
 {
   "name": "esignal-bg",
-  "version": "1.0.2",
-  "description": "Find the right Bulgarian authority, draft a report in Bulgarian and review it before filing. Keep references in your own files.",
+  "version": "1.0.3",
+  "description": "Easily submit reports to public authorities across Bulgaria.",
   "author": {
     "name": "DYanis",
     "url": "https://github.com/DYanis"

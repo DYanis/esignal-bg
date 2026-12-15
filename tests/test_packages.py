@@ -37,11 +37,12 @@ class Packages(unittest.TestCase):
         codex = read(".codex-plugin/plugin.json")
         claude = read(".claude-plugin/plugin.json")
         for other in (codex, claude):
-            for field in ("version", "name", "license", "author", "repository", "homepage"):
+            for field in ("version", "name", "description", "license", "author", "repository", "homepage"):
                 self.assertEqual(other[field], manifest[field], field)
             self.assertNotIn("apps", other)
         self.assertEqual(codex["interface"], openai["interface"])
         self.assertEqual(openai["interface"]["displayName"], "eSignal.bg")
+        self.assertEqual(openai["interface"]["longDescription"], manifest["description"])
         self.assertEqual(claude["displayName"], openai["interface"]["displayName"])
         self.assertEqual(claude["privacyPolicyUrl"], openai["interface"]["privacyPolicyURL"])
         for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
@@ -55,6 +56,8 @@ class Packages(unittest.TestCase):
                 source = source["path"]
             else:
                 self.assertEqual(item["version"], manifest["version"])
+                self.assertEqual(item["description"], manifest["description"])
+                self.assertEqual(market["metadata"]["description"], manifest["description"])
             self.assertEqual(source, "./plugins/esignal-bg")
         servers = read("mcp.json")["mcpServers"]
         self.assertEqual(list(servers), [manifest["name"]])
@@ -98,9 +101,13 @@ class Packages(unittest.TestCase):
         ui = read("plugin.json")["extensions"]["com.openai"]["interface"]
         for key in ("composerIcon", "logo", "composerIconDark", "logoDark"):
             self.assertEqual(ui[key], "./assets/icon.png", key)
+        self.assertEqual(read(".claude-plugin/plugin.json")["icon"], "./assets/icon.png")
         claude = read(".claude-plugin/plugin.json", DIRECTORY)
         self.assertEqual(claude["icon"], "./.claude-plugin/icon.png")
         self.assertEqual((DIRECTORY / claude["icon"]).read_bytes(), icon)
+        for folder in (PLUGIN, DIRECTORY):
+            path = read(".claude-plugin/plugin.json", folder)["icon"]
+            self.assertIn(f'src="{path}"', (folder / "README.md").read_text(encoding="utf-8"))
 
     def test_skills_have_unique_triggers_and_reachable_references(self):
         self.check_skills(PLUGIN, set(SHARED))
@@ -169,8 +176,12 @@ class Packages(unittest.TestCase):
             for link in re.findall(r"\]\(([^)]+)\)", content):
                 if link.startswith("https://"):
                     continue
-                target = (file.parent / link.split("#", 1)[0]).resolve().relative_to(root).as_posix()
-                self.assertIn(target, allowed)
+                path, _, anchor = link.partition("#")
+                target = (file.parent / path).resolve()
+                self.assertIn(target.relative_to(root).as_posix(), allowed)
+                if anchor:
+                    headings = re.findall(r"^#{1,6} (.+)$", target.read_text(encoding="utf-8"), re.M)
+                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], link)
             for block in re.findall(r"^" + chr(96) * 3 + r"json\n(.*?)\n" + chr(96) * 3, content, re.M | re.S):
                 self.assertIn("op", json.loads(block))
 

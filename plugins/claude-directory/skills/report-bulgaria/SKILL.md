@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Help with a non-urgent report in Bulgaria, identify the office, prepare a Bulgarian draft and review a possible filing. Covers unclear topics and questions about voluntary public totals.
+description: Use when finding a Bulgarian authority, drafting, editing or submitting a report, or checking public totals.
 ---
 
 # Report a problem in Bulgaria
@@ -10,6 +10,9 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 ## Start with the situation
 
 - If someone needs urgent help, direct them to call 112 from safety and stop. Never encourage filming while driving or confronting anyone.
+- If the sender changes a named competition tip to anonymous or withdraws the choice to give a name, first cancel that draft's approval. Never carry its data or files to the anonymous route. Do not change or submit the old form.
+- For follow-up on any anonymous report, give private guidance only and stop. Skip tools, accounts, records, reminders and counts.
+- For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
 - If the user may already have sent the report, pause filing and use [follow-up](../report-follow-up/SKILL.md). Never repeat an uncertain attempt.
 - Check the country of the incident. Ask if unclear. For other countries, permits, renewals and appeals, explain the scope and point to the appropriate local service without using the public connector.
 - For public totals alone, use `get_report_statistics` without arguments if available. Give both figures, including zero. Explain that sharing is voluntary and counts are unverified. Never add a count or infer a private case status.
@@ -35,8 +38,6 @@ Read the matching topic. Its filing limits apply in addition to the following ru
 | [health](../report-health/SKILL.md) | Indoor smoking or hygiene in a public place. |
 | [food](../report-food/SKILL.md) | Food, supplements or food handling may be unsafe. |
 
-An anonymous competition tip gets private guidance only. Stop before any account, agent, data collection, tool call, draft storage, filing, tracking or public count. Direct the sender to use the official channel privately.
-
 For other reports, if the connector is available, `get_reporting_guide` takes only the topic code and `language` (`bg` or `en`). Use `unsure` for an unclear Bulgarian problem. Without the connector, use the links in the README. Never send incident details, contacts, locations or files to the public connector. For another topic, verify the responsible office directly. Do not force a match.
 
 ## Check facts and evidence
@@ -52,8 +53,8 @@ Ask once for missing facts. Include place, time, what the person observed, wheth
 
 ## Prepare and review
 
-Name one recipient and link to its official page. Use only facts the sender gives for this request. Draft a subject, timeline, observations, uncertainties, specific request, list of available evidence and a reply route. Mark missing details. Never invent a date, file, motive, violation or legal result.
+Name one recipient and link to its official page. Use only facts the sender gives for this request. Draft a subject, timeline, observations, uncertainties, specific request, list of available evidence and a reply route. State what is available without claiming that a file is attached. Mark missing details. Never invent a date, file, motive, violation or legal result.
 
 Follow [approval and filing](references/filing.md) before entering any data. Offer a private PDF or the visible official form where available. If these are unavailable, show the draft in a private conversation and leave filing to the sender. Never file with missing required facts.
 
-After a confirmed result, offer [follow-up](../report-follow-up/SKILL.md) and a separate choice about [public counts](references/filing.md#optional-public-counts). A draft, a handoff and a receipt are different states. Never imply success without evidence.
+After a confirmed result, offer [follow-up](../report-follow-up/SKILL.md) and a separate choice about [public counts](references/filing.md). A draft, a handoff and a receipt are different states. Never imply success without evidence.

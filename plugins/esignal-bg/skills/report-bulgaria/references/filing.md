@@ -8,7 +8,7 @@ The main assistant owns one draft and one attempt. A host is the app running thi
 2. Check for an earlier submission or pending attempt. With consent, check the local case and any matching receipt. If a prior attempt is uncertain, check its outcome first. Never send a duplicate to test a route.
 3. Explain that entering fields or adding evidence can transfer them before submission. Get specific permission to enter those details on that site and to upload the named files. If a page saves or sends on entry and cannot be staged safely, prepare the draft offline and leave entry to the user.
 4. Let the user handle sign-in and human checks privately. Fill only the authorized fields. Use exact values and original units. Do not guess missing selections or accept terms for someone else. If entry, upload, pressing Enter or a next step may itself file, stop before it. Do not use hidden endpoints. For an email check From, To, subject, body, every attachment and the absence of other recipients. Avoid server-side drafts unless explicitly authorized.
-5. Check every required field, automatic account values, map position, file name, size, content, audience and any limit. If evidence or text is truncated, correct it with the sender. Keep the final version still for review.
+5. Check required fields, automatic values, map position, audience and each file's name, size and contents. Compare each complete value on the page with the intended text and the published limit. Stop for truncation or overflow even if the form accepts it. Agree on any edits with the sender and review the new version.
 
 ## Ask for final approval
 
@@ -18,13 +18,15 @@ Show the complete rendered page or the private [PDF](local-files.md). Include th
 - If the user will file personally, use `handoff` for a live local preview. Give clear steps for that office. Never click Send after a handoff. The sender's own click is their decision.
 - When the app has no local helper, use only a supported host with an action confirmation tied to the exact visible form or private draft. First ask in chat for fresh, unambiguous approval naming the destination and current version. Then require the host's own final confirmation. If either is missing, give a manual handoff. A failed or rejected local check is a stop, never a reason to take this route.
 
-Immediately before sending, read the final values, destination, signed-in account and files back. Recheck the sender's latest instruction. Stop for edits, new fields, a changed page, a different account, another file, stale approval or cancellation. Show a new preview and ask again. Never reuse approval across cases, channels, attempts or revisions.
+If the sender cancels, approval goes stale or any field, account, page, recipient or file changes, stop. For a live local draft, use [cancel_preview](local-files.md#cancel-or-edit) immediately, before making edits. Never reuse approval across cases, channels, attempts or revisions. On cancellation, stop there. For a revision, show a fresh preview and ask again. If an attempt may have started, check the outcome first.
+
+Immediately before sending, read back every value, the destination, signed-in account and files. Compare them with the approved version and check the sender's latest instruction.
 
 If using the local helper, run `claim` with the full verified report and verbatim user reply. Only a fresh `pending` result allows the single host action. If anything changes after claiming, do not send. Check the outcome before attempting anything else.
 
 ## After one send
 
-Use the approved control once. Check the resulting page or permitted mail confirmation. Capture an official number exactly if present. A queued email is not registration. A confirmation link may itself submit the report. Leave it to the sender unless they independently review and approve that specific step. On any timeout, missing evidence or interrupted session, mark the outcome uncertain, check the existing case and never resubmit automatically.
+Before sending, note any existing confirmation or reference. Use the approved control once. Verify a new response tied to this attempt on the page or in permitted mail. A pre-existing success message, unrelated reference or queued email does not prove delivery or registration. Record a new official number exactly only if it cannot grant access. A confirmation link may itself submit the report. Leave it to the sender unless they independently review and approve that specific step. On any timeout, missing evidence or interrupted session, mark the outcome uncertain, check the existing case and never resubmit automatically.
 
 If local records are unavailable, offer a minimal summary the user can save in a private file. Include the office, public link, topic, date, delivery state and any safe reference. Exclude credentials, contact fields and evidence. Tell them they will need that file next time. Do not claim to remember it.
 

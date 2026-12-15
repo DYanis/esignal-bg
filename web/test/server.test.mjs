@@ -417,6 +417,26 @@ test('contact is same-origin only, requires JSON and cannot act as an arbitrary 
   assert.equal(calls, 1)
 })
 
+test('MCP clients get the public swallow icons at their actual sizes', async t => {
+  const url = await listen(t)
+  const client = new Client({ name: 'icon-check', version: '1.0.0' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp')))
+  t.after(() => client.close())
+  const { icons } = client.getServerVersion()
+  assert.deepEqual(icons, [
+    { src: publicURL + '/apple-touch-icon.png', mimeType: 'image/png', sizes: ['180x180'] },
+    { src: publicURL + '/favicon-32.png', mimeType: 'image/png', sizes: ['32x32'] }
+  ])
+  for (const icon of icons) {
+    const response = await fetch(url + new URL(icon.src).pathname)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), icon.mimeType)
+    const png = Buffer.from(await response.arrayBuffer())
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+    assert.deepEqual(icon.sizes, [`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`])
+  }
+})
+
 test('an MCP client can read all guides and share only an explicit count', async t => {
   const url = await listen(t)
   const client = new Client({ name: 'local-check', version: '1.0.0' })

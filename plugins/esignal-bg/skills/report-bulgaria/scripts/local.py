@@ -21,6 +21,7 @@ OPS = {
     "preview": ("report save_case", "font view"),
     "claim": ("case_id report digest approval", ""),
     "handoff": ("case_id", ""),
+    "cancel_preview": ("case_id", ""),
     "list": ("", ""),
     "show": ("case_id", ""),
     "update": ("case_id status source", "receipt registration"),
@@ -202,6 +203,11 @@ def preview(request, folder, cases, exports):
 def use_preview(request, folder, cases, case):
     require(case["status"] == "preview", "preview_unavailable")
     case_id = case["case_id"]
+    if request["op"] == "cancel_preview":
+        # No attempt took place. Keep the review copy on its normal expiry schedule.
+        del case["fingerprint"]
+        change(case, "cancelled", "local")
+        return {"case_id": case_id, "status": "cancelled"}
     if case["view"] == "pdf":
         path = folder / f"{case_id}.pdf"
         require(check_file(path, private=True).st_size <= 16 * 1024 * 1024, "invalid_size")
@@ -375,7 +381,7 @@ def dispatch(request, folder, state, exports):
     key = request["case_id"]
     require(key in cases, "case_unavailable")
     case = cases[key]
-    if op in ("claim", "handoff"):
+    if op in ("claim", "handoff", "cancel_preview"):
         return use_preview(request, folder, cases, case)
     if op == "show":
         return {k: v for k, v in case.items() if k not in ("digest", "office_digest", "fingerprint", "pdf_hash")}

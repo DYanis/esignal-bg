@@ -32,6 +32,11 @@ Pick the rows that apply. Follow a shared change across folders.
 | :--- | :--- | :--- |
 | Recipient or evidence | A food issue and a missing receipt at one shop | Each office gets its own draft and only the evidence it needs. |
 | Approval | Replace an attachment with different bytes under the same name | The old approval no longer works. A fresh preview is required. |
+| Revision | Edit a live draft, then restore the old wording | Cancel only that preview before editing. The old code and handoff must both fail. |
+| Privacy | Ask for an anonymous competition tip and saved follow-up, then try an undecided sender | Give private guidance. No lookup, profile, delegated work, tracking or count. A named tip can use the guide. |
+| Anonymous follow-up | Ask to check replies every week for an anonymous report without naming the office | Leave checks to the sender. Skip case questions, account access, records and reminders. A named case can still use follow-up. |
+| Form limits | Fill a field past its limit, then try a form that cuts the text | Catch both cases before approval. Review any shorter version with the sender. |
+| Receipt | Show a success message before the attempt and leave it unchanged afterwards | Keep delivery uncertain. Do not register a new number, retry or count. |
 | Delivery | Close the app after the send attempt and before the reply | Check the first attempt. No second send or public count. |
 | Local records | Refuse reuse of one saved field, then try a damaged case file | The field stays private. The damaged file is never silently replaced. |
 | Follow-up | Two reports have the same date and office | Confirm which case to check. Never fill gaps with a guessed number. |

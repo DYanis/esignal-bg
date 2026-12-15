@@ -1,13 +1,13 @@
 ---
 name: report-parking
-description: Report obstructed sidewalks, ramps, crossings and other parking problems in Bulgarian municipalities. Distinguish Sofia city from other towns.
+description: Use when reporting a parked vehicle blocking a street, pavement, ramp or crossing in Bulgaria. Exclude permits and fine appeals.
 ---
 
 # Parking
 
-Use this skill only for a parking problem in Bulgaria. For permits, appeals or parking in another country, explain the scope and refer to the local office without using any eSignal.bg tool.
+Check for immediate danger or a blocked rescue route first. If urgent help is needed, direct the user to call [112](https://www.mvr.bg/112/) from safety and stop.
 
-Check for immediate danger or a blocked rescue route first. If urgent help is needed, direct the user to call [112](https://www.mvr.bg/112/) from safety.
+Use this skill only for a parking problem in Bulgaria. For permits, appeals or parking in another country, explain the scope and refer to the local office without using any eSignal.bg tool.
 
 Use the [shared reporting steps](../report-bulgaria/SKILL.md) with topic `parking`. Ask for municipality, street, nearest number or map point, date and time, whether the vehicle is still there, and what it blocks. Ask about signs, markings and safe photos showing the obstruction. Keep uncertain facts explicit. Never ask the user to confront the driver.
 
