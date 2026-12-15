@@ -107,10 +107,11 @@ function preview(story) {
   const button = story.querySelector('button')
   const still = story.querySelector('.still')
   const image = still.querySelector('img')
-  const setupCover = image.src
+  const setupCover = image.getAttribute('src')
   const video = story.querySelector('template').content.querySelector('video')
   const films = story.dataset.films.split(' ')
   const revision = story.dataset.revision
+  const chatCover = films[0] + '-next.webp' + revision
   const [mp4, webm] = video.querySelectorAll('source')
   const tabKey = 'esignal.nextStory'
   let index = nextInTab(0)
@@ -131,14 +132,26 @@ function preview(story) {
     }
     return fallback
   }
+  function syncCover() {
+    // A partial image can paint over the previous video poster.
+    story.toggleAttribute('data-loading-cover', !image.hidden && (!image.complete || !image.naturalWidth))
+  }
+  function showCover(src) {
+    if (image.getAttribute('src') !== src) image.src = src
+    image.hidden = false
+    syncCover()
+  }
+  function prepareChatCover() {
+    // Let the page finish loading before fetching a later frame.
+    if (!startAt && image.hidden && !motion.matches && !connection?.saveData) image.src = chatCover
+  }
   function loadFilm() {
     // Every film opens with setup. Only skip it between chats on the same visit.
     startAt = video.isConnected ? Number(story.dataset.chatStart) : 0
     const start = startAt ? '#t=' + startAt : ''
     mp4.src = films[index] + '.mp4' + revision + start
     webm.src = films[index] + '.webm' + revision + start
-    if (startAt) image.src = films[0] + '-next.webp' + revision
-    image.hidden = false
+    showCover(startAt ? chatCover : setupCover)
     video.poster = image.src
     // Some browsers fetch media even with preload="none". Insert it only on demand.
     if (!video.isConnected) image.before(video)
@@ -169,6 +182,8 @@ function preview(story) {
       return
     }
     image.hidden = true
+    syncCover()
+    if (document.readyState === 'complete') prepareChatCover()
     try {
       sessionStorage.setItem(tabKey, String((index + 1) % films.length))
     } catch {
@@ -181,6 +196,7 @@ function preview(story) {
     button.setAttribute('aria-label', video.paused ? playLabel : pauseLabel)
   }
   function toggle() {
+    savingData = connection?.saveData
     pausedByUser = !video.paused
     if (pausedByUser) video.pause()
     else play()
@@ -192,16 +208,19 @@ function preview(story) {
     visible = false
     video.pause()
     video.remove()
-    image.src = films[0] + '.webp' + revision
-    image.hidden = false
+    showCover(films[0] + '.webp' + revision)
     button.replaceWith(image)
   }
   const observer = new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting
-    sync()
+    // A visitor can press Play before the first visibility update.
+    if (!visible || video.paused) sync()
   })
   still.replaceWith(button)
   button.append(image)
+  image.addEventListener('load', syncCover)
+  window.addEventListener('load', prepareChatCover, { once: true })
+  syncCover()
   button.hidden = false
   observer.observe(story)
   document.addEventListener('visibilitychange', sync)
@@ -220,8 +239,7 @@ function preview(story) {
       video.remove()
     }
     index = next
-    image.src = setupCover
-    image.hidden = false
+    showCover(setupCover)
     sync()
   })
   video.addEventListener('ended', sync)

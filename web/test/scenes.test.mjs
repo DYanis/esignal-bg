@@ -66,6 +66,7 @@ function player(sessionStorage) {
   let observe
   let plays = 0
   let label
+  let loadingCover = false
   const motion = new EventTarget()
   const connection = new EventTarget()
   const button = Object.assign(new EventTarget(), {
@@ -75,7 +76,8 @@ function player(sessionStorage) {
     setAttribute(name, value) { if (name === 'aria-label') label = value }
   })
   const image = Object.assign(new EventTarget(), {
-    src: '/story-bg-start.webp?v=2', hidden: false,
+    src: '/story-bg-start.webp?v=2', hidden: false, complete: true, naturalWidth: 1080,
+    getAttribute(name) { return this[name] },
     before() { video.isConnected = true }
   })
   const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4?v=2' })
@@ -110,10 +112,14 @@ function player(sessionStorage) {
   }
   const story = {
     dataset: { revision: '?v=2', chatStart: '6.3', films: '/story-bg /story-candy-bg /story-restaurant-bg' },
+    toggleAttribute(name, value) {
+      assert.equal(name, 'data-loading-cover')
+      loadingCover = value
+    },
     querySelector: selector => elements[selector]
   }
   const document = Object.assign(new EventTarget(), {
-    documentElement: { lang: 'bg' },
+    documentElement: { lang: 'bg' }, readyState: 'complete',
     querySelector: selector => selector === '.story' ? story : null,
     querySelectorAll: () => [], getElementById: () => null
   })
@@ -129,6 +135,11 @@ function player(sessionStorage) {
   })
   return {
     motion, connection, document, video, button, lastSource, image, loaded,
+    showingSkeleton: () => loadingCover,
+    finishPage() {
+      document.readyState = 'complete'
+      window.dispatchEvent(new Event('load'))
+    },
     restore: () => window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true })),
     end() {
       video.ended = true
@@ -172,6 +183,29 @@ test('reduced motion and data saving keep the video out of the page until a clic
     assert.deepEqual(p.loaded, [])
     p.click()
     assert.deepEqual(p.status(), { posterVisible: false, plays: 1, paused: false, label: 'Пауза' })
+    assert.equal(p.image.src, '/story-bg-start.webp?v=2')
+  }
+})
+
+test('a click before the first visibility update still plays the video', () => {
+  for (const mode of ['motion', 'connection']) {
+    const p = player()
+    p.motion.matches = mode === 'motion'
+    p.connection.saveData = mode === 'connection'
+    p.image.complete = false
+    p.video.waiting = true
+    p.click()
+    p.visible(true)
+    assert.ok(!p.video.paused)
+    p.connection.dispatchEvent(new Event('change'))
+    assert.ok(p.showingSkeleton())
+    assert.ok(!p.video.paused)
+    p.video.dispatchEvent(new Event('playing'))
+    assert.ok(!p.showingSkeleton())
+    assert.equal(p.status().plays, 1)
+    p.visible(false)
+    p.visible(true)
+    assert.ok(p.video.paused)
   }
 })
 
@@ -241,6 +275,55 @@ test('the cover stays up until each movie plays, including a slow change of sour
   p.video.dispatchEvent(new Event('playing'))
   assert.ok(p.status().posterVisible)
   assert.equal(p.image.src, '/story-bg.webp?v=2')
+})
+
+test('preparing the next cover waits for both the page and the first video', () => {
+  for (const first of ['page', 'video']) {
+    const p = player()
+    p.document.readyState = 'interactive'
+    if (first === 'page') p.finishPage()
+    else p.visible(true)
+    assert.equal(p.image.src, '/story-bg-start.webp?v=2')
+    if (first === 'page') p.visible(true)
+    else p.finishPage()
+    assert.equal(p.image.src, '/story-bg-next.webp?v=2')
+  }
+})
+
+test('a partial chat cover stays behind the skeleton until the image or video is ready', () => {
+  for (const first of ['image', 'video']) {
+    const p = player()
+    p.visible(true)
+    assert.equal(p.image.src, '/story-bg-next.webp?v=2')
+    p.image.complete = false
+    p.video.waiting = true
+    p.end()
+    assert.ok(p.showingSkeleton())
+    if (first === 'video') {
+      p.video.dispatchEvent(new Event('playing'))
+      assert.ok(!p.showingSkeleton())
+    }
+    p.image.complete = true
+    p.image.dispatchEvent(new Event('load'))
+    assert.ok(!p.showingSkeleton())
+    assert.equal(p.status().posterVisible, first === 'image')
+    if (first === 'image') p.video.dispatchEvent(new Event('playing'))
+    assert.ok(!p.status().posterVisible)
+  }
+})
+
+test('a broken cover cannot hold up the next chat', () => {
+  const p = player()
+  p.visible(true)
+  p.image.naturalWidth = 0
+  p.image.dispatchEvent(new Event('error'))
+  assert.ok(!p.showingSkeleton())
+  p.video.waiting = true
+  p.end()
+  assert.ok(p.showingSkeleton())
+  p.video.dispatchEvent(new Event('playing'))
+  assert.ok(!p.showingSkeleton())
+  assert.ok(!p.status().posterVisible)
 })
 
 test('only the first film on the page plays setup, including across full loops', () => {
