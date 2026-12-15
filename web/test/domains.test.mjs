@@ -38,9 +38,12 @@ test('every page uses its own language on esignal.bg and keeps the existing plug
   assert.deepEqual(locations.sort(), paths.map(path => site + path).sort())
   assert.ok((await read(site, '/robots.txt')).body.includes('Sitemap: ' + site + '/sitemap.xml'))
   for (const path of paths) {
+    const publisher = path.startsWith('/bg/') ? 'Издател за ChatGPT е Mentorsko Ltd.' : 'ChatGPT publisher · Mentorsko Ltd.'
     for (const origin of [site, railway]) {
       const { status, body } = await read(origin, path, { cookie: 'esignal_lang=bg' })
       assert.equal(status, 200, origin + path)
+      const credit = body.match(/<footer>[\s\S]*?<p>([\s\S]*?)<\/p>/)?.[1]
+      assert.ok(credit?.includes('DYanis') && credit.includes(publisher), origin + path)
       assert.ok(body.includes('rel="canonical" href="' + site + path + '"'))
       for (const lang of ['bg', 'en']) {
         assert.ok(body.includes('hreflang="' + lang + '" href="' + site + '/' + lang + path.slice(3) + '"'))

@@ -572,7 +572,8 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   </div></header>
   <main class="${page ? 'wrap' : 'home'}" id="main">${content}</main>
   <footer><div class="wrap">
-    <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}</p>
+    <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}<br>
+      ${t('Издател за ChatGPT е Mentorsko Ltd.', 'ChatGPT publisher · Mentorsko Ltd.')}</p>
     <nav aria-label="${t('Още', 'More')}">
       ${['privacy', 'terms', 'support'].map(k => `<a href="${base}${k}">${labels[k]}</a>`).join('')}
       <a href="${repo}">GitHub</a>
