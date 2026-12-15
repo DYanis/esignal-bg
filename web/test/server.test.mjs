@@ -230,15 +230,17 @@ test('the home videos share a local playlist with two seekable formats and a tex
     const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
-    assert.ok(caption.includes(language === 'bg' ? 'инсталира eSignal.bg в ChatGPT' : 'installs eSignal.bg in ChatGPT'))
+    assert.ok(caption.includes(language === 'bg' ? 'плъгинът се инсталира в ChatGPT' : 'the plugin installs in ChatGPT'))
     assert.ok(caption.includes(language === 'bg' ? 'показва готовия сигнал в чата' : 'shows the report in the chat'))
-    assert.ok(caption.includes(language === 'bg' ? 'го е подписал с КЕП и го е подал лично' : 'signed it with a qualified electronic signature and filed it themselves'))
+    assert.ok(caption.includes(language === 'bg' ? 'изпраща сигнала и при желание следи за отговор' : 'the assistant sends it and checks for replies on request'))
+    assert.ok(caption.includes(language === 'bg' ? 'непоискан ремонт в сервиз' : 'an unauthorised car repair'))
+    assert.ok(caption.includes(language === 'bg' ? 'отказан документ за ремонт на жилище' : 'a contractor refusing proof of payment'))
     assert.ok(caption.includes(language === 'bg' ? 'кола, спряла на пешеходната пътека пред The Mall' : 'a car stopped on a crosswalk outside The Mall'))
     assert.match(home, /data-chat-start="6\.3"/)
     assert.doesNotMatch(home, /class="playback"/)
     assert.match(home, /<button class="film" type="button" hidden aria-label="[^"]+" aria-describedby="story-text"><\/button>/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
-    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
+    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge', 'story-renovation']
     assert.deepEqual(films, names.map(name => `/${name}-${language}`))
     for (const frame of ['start', 'next']) {
       const still = await fetch(`${url}${film}-${frame}.webp${revision}`, { method: 'HEAD' })

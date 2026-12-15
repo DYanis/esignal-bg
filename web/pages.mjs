@@ -58,7 +58,7 @@ const languageFlags = {
 }
 const languages = Object.keys(languageFlags)
 const release = pkg.version
-export const films = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
+export const films = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge', 'story-renovation']
 export const cities = [
   'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
   'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
@@ -87,7 +87,7 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=8'
+  const revision = '?v=9'
   const poster = film + '-start.webp' + revision
   const play = t('Пусни видеото', 'Play video')
   return `<figure class="story" id="demo" data-chat-start="6.3" data-revision="${revision}" data-films="${playlist.join(' ')}">
@@ -112,8 +112,8 @@ function story(t) {
     </template>
     <button class="film" type="button" hidden aria-label="${play}" aria-describedby="story-text"></button>
     <figcaption class="sr-only" id="story-text">${t(
-      'Шест измислени разговора показват как се подава сигнал. Първо потребителят избира между ChatGPT и Claude и инсталира eSignal.bg в ChatGPT. Във всеки нов разговор пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни и показва готовия сигнал в чата. След потвърждение го изпраща до Столична община за кола, спряла на пешеходната пътека пред The Mall, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. При липсваща касова бележка от автосервиз асистентът подготвя сигнала до НАП. Човекът потвърждава, че го е подписал с КЕП и го е подал лично. По желание асистентът следи за отговор.',
-      'Six fictional chats show how to report a problem. The user first chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details and shows the report in the chat. With approval, it reports a car stopped on a crosswalk outside The Mall to Sofia Municipality, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the assistant prepares the report for the revenue agency. The user confirms they signed it with a qualified electronic signature and filed it themselves. The assistant checks for replies on request.')}</figcaption>
+      'Седем измислени разговора показват как работи eSignal.bg. След избор между ChatGPT и Claude плъгинът се инсталира в ChatGPT. Разговорът започва с @eSignal.bg. Асистентът уточнява подробностите и показва готовия сигнал в чата. След кратко „Да“ изпраща сигнала и при желание следи за отговор. Столична община получава сигнал за кола, спряла на пешеходната пътека пред The Mall. До КЗП отиват сигнали за подвеждащо намаление, непоискан ремонт в сервиз, завишена сметка в ресторант и отказан документ за ремонт на жилище. БАБХ получава сигнал за мухлясали ягоди, а Столичната РЗИ за пушене на закрито.',
+      'Seven fictional chats show how eSignal.bg works. After a choice of ChatGPT or Claude, the plugin installs in ChatGPT. Each chat starts with @eSignal.bg. The assistant asks for missing details and shows the report in the chat. After a quick yes, the assistant sends it and checks for replies on request. Sofia Municipality receives a report about a car stopped on a crosswalk outside The Mall. Consumer Protection receives reports about a misleading discount, an unauthorised car repair, a restaurant overcharge and a contractor refusing proof of payment. The food safety agency receives a report about mouldy strawberries and the health inspectorate gets one about indoor smoking.')}</figcaption>
   </figure>`
 }
 
