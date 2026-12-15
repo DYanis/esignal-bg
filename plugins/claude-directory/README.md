@@ -41,8 +41,8 @@ Start with the place where the problem happened. Check the current form and rule
 
 ## Public guides and totals
 
-The optional eSignal.bg connection needs no account. It provides public guidance and voluntary totals. It cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If the connection is unavailable, you can still use the topic instructions and [official links](https://esignal-bg-production.up.railway.app/en/#topics).
+The optional eSignal.bg connection needs no account. It provides public guidance and voluntary totals. It cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If the connection is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
 
 The server takes only a topic and language for guides. Sharing a confirmed outcome needs separate permission. The database keeps totals for reports sent and receipts received without an expiry date. It keeps no individual requests or reports. Shared counts cannot be undone. Our host Railway keeps separate technical request logs.
 
-[Documentation](https://esignal-bg-production.up.railway.app/en/install) · [Privacy](https://esignal-bg-production.up.railway.app/en/privacy) · [Terms](https://esignal-bg-production.up.railway.app/en/terms) · [Support](https://esignal-bg-production.up.railway.app/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)
+[Documentation](https://esignal.bg/en/install) · [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)
