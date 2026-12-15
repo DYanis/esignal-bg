@@ -1,12 +1,12 @@
 {
   "name": "esignal-bg",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Easily submit reports to public authorities across Bulgaria.",
   "author": {
     "name": "DYanis",
     "url": "https://github.com/DYanis"
   },
-  "homepage": "https://esignal-bg-production.up.railway.app/en/",
+  "homepage": "https://esignal.bg/en/",
   "repository": "https://github.com/DYanis/esignal-bg",
   "license": "MIT",
   "keywords": [
@@ -36,10 +36,10 @@
       "Submit a report",
       "Read community totals"
     ],
-    "websiteURL": "https://esignal-bg-production.up.railway.app/en/",
-    "supportURL": "https://esignal-bg-production.up.railway.app/en/support",
-    "privacyPolicyURL": "https://esignal-bg-production.up.railway.app/en/privacy",
-    "termsOfServiceURL": "https://esignal-bg-production.up.railway.app/en/terms",
+    "websiteURL": "https://esignal.bg/en/",
+    "supportURL": "https://esignal.bg/en/support",
+    "privacyPolicyURL": "https://esignal.bg/en/privacy",
+    "termsOfServiceURL": "https://esignal.bg/en/terms",
     "defaultPrompt": [
       "A car is blocking a pavement in Sofia. Where can I report it?",
       "A shop refused my warranty claim. Help me draft a complaint in Bulgarian.",

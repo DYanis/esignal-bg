@@ -68,6 +68,21 @@ class Packages(unittest.TestCase):
         self.assertEqual(read(".mcp.json")["mcpServers"],
                          {"esignal-bg": {"type": "http", "url": remote["url"]}})
 
+    def test_public_links_use_the_project_domain(self):
+        manifest = read("plugin.json")
+        home = "https://esignal.bg/en/"
+        self.assertEqual(manifest["homepage"], home)
+        ui = manifest["extensions"]["com.openai"]["interface"]
+        self.assertEqual(ui["websiteURL"], home)
+        self.assertEqual(ui["supportURL"], home + "support")
+        self.assertEqual(ui["privacyPolicyURL"], home + "privacy")
+        self.assertEqual(ui["termsOfServiceURL"], home + "terms")
+        for folder in (PLUGIN, DIRECTORY):
+            readme = (folder / "README.md").read_text(encoding="utf-8")
+            for page in ("install", "privacy", "support", "terms"):
+                self.assertIn(f"]({home}{page})", readme, folder.name)
+        self.assertIn(f"]({home}#topics)", (DIRECTORY / "README.md").read_text(encoding="utf-8"))
+
     def test_listing_and_review_metadata(self):
         info = read("plugin.json")["extensions"]["com.openai"]
         ui = info["interface"]
@@ -75,9 +90,6 @@ class Packages(unittest.TestCase):
         for field, limit in (("displayName", 30), ("shortDescription", 30),
                              ("longDescription", 4000), ("developerName", 80)):
             self.assertTrue(0 < len(ui[field].strip()) <= limit)
-        for key in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"):
-            self.assertTrue(ui[key].startswith("https://"))
-            self.assertNotIn("@", ui[key])
         self.assertEqual(len(set(ui["defaultPrompt"])), 3)
         self.assertTrue(all(0 < len(item) <= 128 for item in ui["defaultPrompt"]))
         cases = info["review"]["test_cases"]
