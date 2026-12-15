@@ -107,12 +107,13 @@ function preview(story) {
   const button = story.querySelector('button')
   const still = story.querySelector('.still')
   const image = still.querySelector('img')
+  const setupCover = image.src
   const video = story.querySelector('template').content.querySelector('video')
   const films = story.dataset.films.split(' ')
   const revision = story.dataset.revision
   const [mp4, webm] = video.querySelectorAll('source')
   const tabKey = 'esignal.nextStory'
-  let index = nextInTab(-1)
+  let index = nextInTab(0)
   let startAt = 0
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let visible = false
@@ -131,18 +132,14 @@ function preview(story) {
     return fallback
   }
   function loadFilm() {
-    // The parking film includes setup. On later visits, jump straight to its chat.
-    if (index < 0) {
-      index = 0
-    } else {
-      startAt = index === 0 ? Number(story.dataset.chatStart) : 0
-      const start = startAt ? '#t=' + startAt : ''
-      mp4.src = films[index] + '.mp4' + revision + start
-      webm.src = films[index] + '.webm' + revision + start
-      image.src = films[0] + '-next.webp' + revision
-      image.hidden = false
-      video.poster = image.src
-    }
+    // Every film opens with setup. Only skip it between chats on the same visit.
+    startAt = video.isConnected ? Number(story.dataset.chatStart) : 0
+    const start = startAt ? '#t=' + startAt : ''
+    mp4.src = films[index] + '.mp4' + revision + start
+    webm.src = films[index] + '.webm' + revision + start
+    if (startAt) image.src = films[0] + '-next.webp' + revision
+    image.hidden = false
+    video.poster = image.src
     // Some browsers fetch media even with preload="none". Insert it only on demand.
     if (!video.isConnected) image.before(video)
     video.load()
@@ -216,14 +213,14 @@ function preview(story) {
   video.addEventListener('playing', revealFilm)
   window.addEventListener('pageshow', event => {
     if (!event.persisted || !button.isConnected) return
-    // A later visit in this tab can play a story while this page waits for a tap.
-    const next = nextInTab(image.hidden ? (index + 1) % films.length : -1)
-    if (next < 0) return
+    // Without storage, keep a story that was still loading when the visitor left.
+    const next = nextInTab(image.hidden ? (index + 1) % films.length : index)
     if (video.isConnected) {
       video.pause()
       video.remove()
     }
     index = next
+    image.src = setupCover
     image.hidden = false
     sync()
   })

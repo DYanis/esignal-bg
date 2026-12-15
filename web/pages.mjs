@@ -87,7 +87,8 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=6'
+  const revision = '?v=7'
+  const poster = film + '-start.webp' + revision
   const play = t('Пусни видеото', 'Play video')
   return `<figure class="story" id="demo" data-chat-start="6.3" data-revision="${revision}" data-films="${playlist.join(' ')}">
     <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
@@ -100,10 +101,10 @@ function story(t) {
       <circle cx="473" cy="331" r="19"/>
     </svg>
     <a class="still" href="${film}.mp4${revision}" aria-label="${play}" aria-describedby="story-text">
-      <img src="${film}.webp${revision}" width="1080" height="720" fetchpriority="high" alt="">
+      <img src="${poster}" width="1080" height="720" fetchpriority="high" alt="">
     </a>
     <template>
-      <video width="960" height="640" muted playsinline preload="none" poster="${film}.webp${revision}"
+      <video width="960" height="640" muted playsinline preload="none" poster="${poster}"
         aria-label="${t('Подаване на сигнал през ChatGPT', 'Filing a report in ChatGPT')}" aria-describedby="story-text">
         <source src="${film}.mp4${revision}" type="video/mp4">
         <source src="${film}.webm${revision}" type="video/webm">
@@ -111,8 +112,8 @@ function story(t) {
     </template>
     <button class="film" type="button" hidden aria-label="${play}" aria-describedby="story-text"></button>
     <figcaption class="sr-only" id="story-text">${t(
-      'Шест измислени разговора показват как се подава сигнал. При първото пускане в този раздел се вижда как потребителят избира ChatGPT или Claude и инсталира плъгина в ChatGPT. В началото на всеки чат пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до Столична община за кола, спряла на пешеходната пътека пред The Mall, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
-      'Six fictional chats show how to report a problem. The first play in this tab shows a user choosing between ChatGPT and Claude and installing eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a car stopped on a crosswalk outside The Mall to Sofia Municipality, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
+      'Шест измислени разговора показват как се подава сигнал. Първо потребителят избира между ChatGPT и Claude и инсталира eSignal.bg в ChatGPT. Във всеки нов разговор пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до Столична община за кола, спряла на пешеходната пътека пред The Mall, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
+      'Six fictional chats show how to report a problem. The user first chooses between ChatGPT and Claude and installs eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a car stopped on a crosswalk outside The Mall to Sofia Municipality, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
   </figure>`
 }
 
@@ -558,7 +559,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="stylesheet" href="/site.css?v=9">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=6"></script>
+  <script defer src="/site.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>

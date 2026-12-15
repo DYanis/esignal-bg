@@ -75,17 +75,18 @@ function player(sessionStorage) {
     setAttribute(name, value) { if (name === 'aria-label') label = value }
   })
   const image = Object.assign(new EventTarget(), {
-    src: '/story-bg.webp?v=2', hidden: false,
+    src: '/story-bg-start.webp?v=2', hidden: false,
     before() { video.isConnected = true }
   })
   const mp4 = Object.assign(new EventTarget(), { src: '/story-bg.mp4?v=2' })
   const lastSource = Object.assign(new EventTarget(), { src: '/story-bg.webm?v=2' })
   const loaded = []
   const video = Object.assign(new EventTarget(), {
-    paused: true, ended: false, currentTime: 0, poster: '/story-bg.webp?v=2', querySelectorAll: () => [mp4, lastSource],
+    paused: true, ended: false, currentTime: 0, poster: image.src, querySelectorAll: () => [mp4, lastSource],
     load() {
       assert.ok(this.isConnected)
       this.ended = false
+      this.currentTime = Number(mp4.src.split('#t=')[1] ?? 0)
       loaded.push([mp4.src, lastSource.src, this.poster])
     },
     isConnected: false,
@@ -155,7 +156,7 @@ test('errors in the inactive template leave the poster and controls available', 
       p.click()
     }
     assert.equal(p.status().plays, 1)
-    assert.deepEqual(p.loaded, [['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg.webp?v=2']])
+    assert.deepEqual(p.loaded, [['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg-start.webp?v=2']])
     assert.equal(p.status().label, 'Пауза')
   }
 })
@@ -242,7 +243,7 @@ test('the cover stays up until each movie plays, including a slow change of sour
   assert.equal(p.image.src, '/story-bg.webp?v=2')
 })
 
-test('the next chat waits until the end and the last one skips setup on the next loop', () => {
+test('only the first film on the page plays setup, including across full loops', () => {
   const p = player()
   p.visible(true)
   p.visible(false)
@@ -252,9 +253,9 @@ test('the next chat waits until the end and the last one skips setup on the next
   p.end()
   p.end()
   assert.deepEqual(p.loaded, [
-    ['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg.webp?v=2'],
-    ['/story-candy-bg.mp4?v=2', '/story-candy-bg.webm?v=2', '/story-bg-next.webp?v=2'],
-    ['/story-restaurant-bg.mp4?v=2', '/story-restaurant-bg.webm?v=2', '/story-bg-next.webp?v=2'],
+    ['/story-bg.mp4?v=2', '/story-bg.webm?v=2', '/story-bg-start.webp?v=2'],
+    ['/story-candy-bg.mp4?v=2#t=6.3', '/story-candy-bg.webm?v=2#t=6.3', '/story-bg-next.webp?v=2'],
+    ['/story-restaurant-bg.mp4?v=2#t=6.3', '/story-restaurant-bg.webm?v=2#t=6.3', '/story-bg-next.webp?v=2'],
     ['/story-bg.mp4?v=2#t=6.3', '/story-bg.webm?v=2#t=6.3', '/story-bg-next.webp?v=2']
   ])
   assert.equal(p.status().label, 'Пауза')
@@ -273,21 +274,19 @@ function tab(saved = null) {
   }
 }
 
-test('each tab starts with setup once, then rotates through all stories across visits', () => {
+test('each visit starts with setup, then shows the next story saved in the tab', () => {
   const storage = tab()
   for (const [file, next] of [
     ['/story-bg.mp4?v=2', '1'],
     ['/story-candy-bg.mp4?v=2', '2'],
     ['/story-restaurant-bg.mp4?v=2', '0'],
-    ['/story-bg.mp4?v=2#t=6.3', '1']
+    ['/story-bg.mp4?v=2', '1']
   ]) {
     const p = player(storage)
     p.visible(true)
-    if (file.endsWith('#t=6.3')) {
-      p.video.currentTime = 6.3
-      p.video.dispatchEvent(new Event('timeupdate'))
-    }
-    assert.equal(p.loaded[0][0], file)
+    assert.deepEqual(p.loaded[0], [file, file.replace('.mp4', '.webm'), '/story-bg-start.webp?v=2'])
+    assert.equal(p.video.currentTime, 0)
+    assert.ok(!p.status().posterVisible)
     p.click()
     p.click()
     assert.equal(p.loaded.length, 1)
@@ -301,17 +300,49 @@ test('each tab starts with setup once, then rotates through all stories across v
 test('the setup screen stays covered when playback starts before the seek finishes', () => {
   const storage = tab('0')
   const p = player(storage)
-  p.video.currentTime = 0
   p.visible(true)
+  p.video.waiting = true
+  p.end()
+  p.video.currentTime = 0
+  p.video.dispatchEvent(new Event('playing'))
   assert.ok(p.status().posterVisible)
   p.video.currentTime = 0.1
   p.video.dispatchEvent(new Event('timeupdate'))
   assert.ok(p.status().posterVisible)
-  assert.equal(storage.getItem('esignal.nextStory'), '0')
+  assert.equal(storage.getItem('esignal.nextStory'), '1')
   p.video.currentTime = 6.3
   p.video.dispatchEvent(new Event('timeupdate'))
   assert.ok(!p.status().posterVisible)
-  assert.equal(storage.getItem('esignal.nextStory'), '1')
+  assert.equal(storage.getItem('esignal.nextStory'), '2')
+})
+
+test('going back after an automatic transition shows setup before the next saved chat', () => {
+  const p = player(tab())
+  p.visible(true)
+  p.end()
+  assert.equal(p.image.src, '/story-bg-next.webp?v=2')
+  p.motion.matches = true
+  p.restore()
+  assert.ok(p.status().posterVisible)
+  assert.equal(p.image.src, '/story-bg-start.webp?v=2')
+  p.click()
+  assert.deepEqual(p.loaded.at(-1), ['/story-restaurant-bg.mp4?v=2', '/story-restaurant-bg.webm?v=2', '/story-bg-start.webp?v=2'])
+})
+
+test('going back during a slow transition keeps the pending chat and shows setup without storage', () => {
+  const blocked = () => { throw new Error('Storage disabled') }
+  const p = player({ getItem: blocked, setItem: blocked })
+  p.visible(true)
+  p.video.waiting = true
+  p.end()
+  p.click()
+  p.restore()
+  assert.ok(p.status().paused)
+  assert.equal(p.image.src, '/story-bg-start.webp?v=2')
+  p.video.waiting = false
+  p.click()
+  assert.deepEqual(p.loaded.at(-1), ['/story-candy-bg.mp4?v=2', '/story-candy-bg.webm?v=2', '/story-bg-start.webp?v=2'])
+  assert.equal(p.video.currentTime, 0)
 })
 
 test('only actual playback advances the tab, including on a return through history', () => {
@@ -368,7 +399,7 @@ test('unavailable storage and invalid values never choose an unknown file', () =
     p.visible(true)
     assert.equal(p.loaded[0][0], '/story-bg.mp4?v=2')
     p.end()
-    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4?v=2')
+    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4?v=2#t=6.3')
   }
 })
 
@@ -383,7 +414,7 @@ test('the player waits for a click before loading another chat under motion or d
     assert.equal(p.loaded.length, 1)
     assert.equal(p.status().label, 'Пусни видеото')
     p.click()
-    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4?v=2')
+    assert.equal(p.loaded[1][0], '/story-candy-bg.mp4?v=2#t=6.3')
     assert.equal(p.status().label, 'Пауза')
   }
 })

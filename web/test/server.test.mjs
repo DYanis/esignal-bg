@@ -225,11 +225,12 @@ test('the home videos share a local playlist with two seekable formats and a tex
     const film = '/story-' + language
     const revision = home.match(/data-revision="(\?v=\d+)"/)[1]
     assert.ok(home.includes(`<a class="still" href="${film}.mp4${revision}"`))
-    assert.ok(home.includes(`<img src="${film}.webp${revision}"`))
-    assert.ok(video.includes(`poster="${film}.webp${revision}"`))
+    assert.ok(home.includes(`<img src="${film}-start.webp${revision}"`))
+    assert.ok(video.includes(`poster="${film}-start.webp${revision}"`))
     const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
+    assert.ok(caption.includes(language === 'bg' ? 'инсталира eSignal.bg в ChatGPT' : 'installs eSignal.bg in ChatGPT'))
     assert.ok(caption.includes(language === 'bg' ? 'кола, спряла на пешеходната пътека пред The Mall' : 'a car stopped on a crosswalk outside The Mall'))
     assert.match(home, /data-chat-start="6\.3"/)
     assert.doesNotMatch(home, /class="playback"/)

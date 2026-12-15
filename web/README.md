@@ -43,11 +43,11 @@ Build the [Docker image](Dockerfile) from this directory. Use one instance and a
 
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 
-When you first play the video in a tab, you see how to choose ChatGPT or Claude and install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English show a car stopped on a crosswalk, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
+Each visit to the home page starts with a choice of ChatGPT or Claude and shows how to install eSignal.bg in ChatGPT. Setup plays once per visit. Six silent chats in Bulgarian or English show a car stopped on a crosswalk, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
 
 The player remembers the next story number in this tab, across reloads and language changes. If browser storage is blocked, the stories still rotate while the page is open. The browser loads one video at a time. Tap the video or focus it and press Space or Enter to pause or play. With reduced motion or data saving on, each video waits for you to start it.
 
-Keep MP4 and WebM files for each story in `public`. The parking video starts with setup. Keep `data-chat-start` in `story()` in `pages.mjs` in sync with the first chat frame in seconds. Change the video revision when you replace the media. The WebP stills show the conversation, the app choice and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
+Keep MP4 and WebM files for each story in `public`. Start each file with the same setup so any story can play first. Keep `data-chat-start` in `story()` in `pages.mjs` in sync with the first chat frame in seconds. Change the video revision when you replace the media. The WebP stills show the conversation, the app choice and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
 
 To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
