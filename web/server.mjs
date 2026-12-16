@@ -10,6 +10,10 @@ import { budget, openStatistics } from './statistics.mjs'
 import { topics } from './topics.mjs'
 
 const claudePlugin = 'https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory'
+const siteOrigin = 'https://esignal.bg'
+const wwwOrigin = 'https://www.esignal.bg'
+const railwayOrigin = 'https://esignal-bg-production.up.railway.app'
+const siteOrigins = new Set([siteOrigin, wwwOrigin, railwayOrigin])
 const assets = new Map()
 const files = {
   'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8',
@@ -92,10 +96,17 @@ async function parseBody(req, res, limit) {
   send(res, 400, { error: 'Expected one JSON object.' })
 }
 
+function httpsOrigin(req) {
+  return 'https://' + req.headers.host?.toLowerCase().replace(/:443$/, '')
+}
+
 async function post(req, res, path, services) {
   const contact = path === '/contact'
   const origin = req.headers.origin
-  if ((contact || origin !== undefined) && origin !== services.publicURL) {
+  const allowed = services.publicURL === siteOrigin
+    ? siteOrigins.has(origin) && origin === httpsOrigin(req)
+    : origin === services.publicURL
+  if ((contact || origin !== undefined) && (!origin || !allowed)) {
     return send(res, 403, { error: 'Origin not allowed.' })
   }
   if (contact && !services.contact) return send(res, 503, { error: 'Support is unavailable.' })
@@ -144,16 +155,19 @@ function route(req, res, services) {
     const [, language, topic] = guide
     return send(res, 200, { topic, ...topics[topic][language], guide: publicURL + '/' + language + '/guide/' + topic })
   }
-  if (['/en', '/bg'].includes(path)) {
-    res.writeHead(308, { Location: path + '/' })
-    return res.end()
-  }
+  const needsSlash = path === '/en' || path === '/bg'
   const localized = path.match(/^\/(bg|en)\/(.*)$/)
-  if (path !== '/' && (!localized || !pages.includes(localized[2]))) {
+  if (!needsSlash && path !== '/' && (!localized || !pages.includes(localized[2]))) {
     const language = localized?.[1] || 'en'
     const message = language === 'bg' ? 'Страницата не е намерена.' : 'Page not found.'
     res.setHeader('Content-Language', language)
     return send(res, 404, `<!doctype html><html lang="${language}"><title>eSignal.bg</title><p>${message} <a href="/${language}/">eSignal.bg</a></p></html>`, 'text/html; charset=utf-8')
+  }
+  const fromWWW = publicURL === siteOrigin && httpsOrigin(req) === wwwOrigin
+  if (needsSlash || fromWWW) {
+    const target = (fromWWW ? siteOrigin : '') + path + (needsSlash ? '/' : '')
+    res.writeHead(308, { Location: target + req.url.slice(path.length) })
+    return res.end()
   }
   const language = localized?.[1] || homeLanguage(req.headers, countries)
   const page = localized?.[2] || ''
@@ -175,8 +189,10 @@ export function createApp({ publicURL, statistics, countries, contact, challenge
   }
   // The directory supplies a public domain proof. Keep it separate from every credential.
   if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
+  // Older plugins still connect to the Railway host. Advertise the same public links on all three hosts.
   const services = {
-    publicURL, statistics, countries, contact, challenge,
+    publicURL: siteOrigins.has(publicURL) ? siteOrigin : publicURL,
+    statistics, countries, contact, challenge,
     listings: { chatgpt, claude }, allowCount: budget(30, 60_000)
   }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {

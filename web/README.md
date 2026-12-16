@@ -25,7 +25,7 @@ The ChatGPT button opens setup in the visitor’s language. Once the plugin is p
 
 ## Use the public tools
 
-The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
+The remote endpoint is `https://esignal.bg/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
 
 | Tool | Input | Result |
 | :--- | :--- | :--- |
@@ -40,6 +40,10 @@ On browsers that support WebMCP, the open page also offers read-only tools for g
 ## Run in production
 
 Build the [Docker image](Dockerfile) from this directory. Use one instance and a persistent volume. Railway supplies `PORT` and `RAILWAY_VOLUME_MOUNT_PATH`. Set `PUBLIC_URL` to the public HTTPS origin. The health check is `GET /health`.
+
+For eSignal.bg, set `PUBLIC_URL` to `https://esignal.bg`. Connect both `esignal.bg` and `www.esignal.bg` to this service. The site uses `esignal.bg` for page links, search, sharing, MCP and icons. Pages on `www` redirect to the same path on `esignal.bg`. Keep the original Railway address active so older plugins and bookmarks still work.
+
+The proxy must keep the original `Host` header. The feedback form only accepts requests from its own address. Other deployments use their own `PUBLIC_URL` for both the site and MCP.
 
 For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
 

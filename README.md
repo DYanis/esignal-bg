@@ -5,10 +5,10 @@
 <h1 align="center">eSignal.bg</h1>
 <p align="center"><b>Easily submit reports to public authorities across Bulgaria.</b></p>
 <p align="center">
-  <a href="https://esignal-bg-production.up.railway.app/en/">English</a> ·
-  <a href="https://esignal-bg-production.up.railway.app/bg/">Bulgarian</a> ·
-  <a href="https://esignal-bg-production.up.railway.app/en/install">Install</a> ·
-  <a href="https://esignal-bg-production.up.railway.app/en/privacy">Privacy</a> ·
+  <a href="https://esignal.bg/en/">English</a> ·
+  <a href="https://esignal.bg/bg/">Bulgarian</a> ·
+  <a href="https://esignal.bg/en/install">Install</a> ·
+  <a href="https://esignal.bg/en/privacy">Privacy</a> ·
   <a href="LICENSE">MIT license</a>
 </p>
 
@@ -44,20 +44,20 @@ Enter each command in a Claude Code session.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides and totals, you can also add [the remote MCP connection](https://esignal.bg/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
 | Problem | Where to start | Example |
 | :--- | :--- | :--- |
-| [Parking](https://esignal-bg-production.up.railway.app/en/guide/parking) | The municipality | A blocked ramp |
-| [Unsafe driving](https://esignal-bg-production.up.railway.app/en/guide/driving) | Local Traffic Police | A past incident on the road |
-| [Consumer rights](https://esignal-bg-production.up.railway.app/en/guide/consumer) | KZP, the consumer protection commission | A seller refused a warranty claim |
-| [Tax and receipts](https://esignal-bg-production.up.railway.app/en/guide/tax) | NRA, also called NAP | A shop gave no receipt |
-| [Competition](https://esignal-bg-production.up.railway.app/en/guide/competition) | KZK, the competition commission | Signs of a price agreement |
-| [Public health](https://esignal-bg-production.up.railway.app/en/guide/health) | Regional health inspectorate, RZI or former HEI | Indoor smoking |
-| [Food safety](https://esignal-bg-production.up.railway.app/en/guide/food) | BFSA, the food safety agency | Spoiled food |
-| [Help me choose](https://esignal-bg-production.up.railway.app/en/guide/unsure) | Start with the facts | Two offices may be involved |
+| [Parking](https://esignal.bg/en/guide/parking) | The municipality | A blocked ramp |
+| [Unsafe driving](https://esignal.bg/en/guide/driving) | Local Traffic Police | A past incident on the road |
+| [Consumer rights](https://esignal.bg/en/guide/consumer) | KZP, the consumer protection commission | A seller refused a warranty claim |
+| [Tax and receipts](https://esignal.bg/en/guide/tax) | NRA, also called NAP | A shop gave no receipt |
+| [Competition](https://esignal.bg/en/guide/competition) | KZK, the competition commission | Signs of a price agreement |
+| [Public health](https://esignal.bg/en/guide/health) | Regional health inspectorate, RZI or former HEI | Indoor smoking |
+| [Food safety](https://esignal.bg/en/guide/food) | BFSA, the food safety agency | Spoiled food |
+| [Help me choose](https://esignal.bg/en/guide/unsure) | Start with the facts | Two offices may be involved |
 
 Each topic has a [skill](plugins/esignal-bg/skills) with links to official sources. Three more skills help you choose an office, manage your contact details and follow up. When the app supports private, separate checks, two helpers check the official route and the evidence required. They never need your identity or files.
 
@@ -83,7 +83,7 @@ This is a fictional report. [Watch the parking story as a video](web/public/stor
 - The full plugin's file tools need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
 - Records live in `~/.esignal-bg`. Windows protects records with your user account. macOS and Linux use private file permissions. PDFs and calendars are readable files. Keep them out of shared folders.
 - The [public service](web/README.md) stores two totals. Sharing a count is optional and separate from filing. The totals are unverified. The service cannot take a report or search for a private case.
-- Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal-bg-production.up.railway.app/en/support) is only for help with this project.
+- Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal.bg/en/support) is only for help with this project.
 
 ## Contribute
 

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Find a Bulgarian authority
-    url: https://esignal-bg-production.up.railway.app/en/
+    url: https://esignal.bg/en/
     about: Find the official route for a report or complaint.
   - name: Contact the maintainer
-    url: https://esignal-bg-production.up.railway.app/en/support
+    url: https://esignal.bg/en/support
     about: Ask about eSignal.bg without posting a public issue.
