@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -684,7 +684,7 @@ class LocalFiles(unittest.TestCase):
         self.assertNotIn("receipt", self.call("list")["cases"][0])
 
     def test_one_decision_to_send_with_or_without_a_count(self):
-        day = local.now().date().isoformat()
+        day = local.sofia_day(local.now()).isoformat()
         for include in (False, True):
             with self.subTest(include=include):
                 draft = self.call("preview", report=self.report, save_case=True,
@@ -736,7 +736,7 @@ class LocalFiles(unittest.TestCase):
         self.assertNotIn("approval_text", draft)
         signed = local.execute(apply)
         args = dict(case_id=key, consent=True, outcome="submitted_with_receipt",
-                    submitted_on=local.now().date().isoformat())
+                    submitted_on=local.sofia_day(local.now()).isoformat())
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, verified_status="confirmed")
         self.call("claim", case_id=key, report=self.report, digest=signed["digest"],
@@ -769,7 +769,7 @@ class LocalFiles(unittest.TestCase):
         self.call("update", case_id=key, status="sent", source="user")
         with self.assertRaises(Rejected):
             self.call("prepare_count", case_id=key, outcome="submitted", consent=True,
-                      submitted_on=local.now().date().isoformat())
+                      submitted_on=local.sofia_day(local.now()).isoformat())
 
     def test_parallel_temporary_count_exposes_only_the_four_public_fields_once(self):
         draft = self.call("preview", report=self.report, save_case=False,
@@ -777,7 +777,7 @@ class LocalFiles(unittest.TestCase):
         key = draft["case_id"]
         self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
                   approval=draft["approval_text"])
-        day = local.now().date().isoformat()
+        day = local.sofia_day(local.now()).isoformat()
         public = dict(outcome="submitted_with_receipt", consent=True, submitted_on=day)
         request = dict(op="prepare_count", case_id=key, verified_status="registered", **public)
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -786,12 +786,58 @@ class LocalFiles(unittest.TestCase):
         self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
         self.assertEqual(self.call("list"), {"cases": []})
 
-    def test_count_is_reserved_once_and_only_after_consent_and_real_status(self):
+    def test_count_never_uses_the_old_payload_for_a_new_send_or_a_handoff(self):
+        for action in ("claim", "handoff", "legacy_handoff"):
+            with self.subTest(action=action):
+                self.report["fields"]["message"] = "Test " + action
+                self.preview(view="form")
+                if action == "claim":
+                    local.execute(self.claim)
+                else:
+                    self.call("handoff", case_id=self.key)
+                if action == "legacy_handoff":
+                    with local.locked_store() as (_, state, _):
+                        state["cases"][self.key].pop("count_approved", None)
+                self.call("update", case_id=self.key, source="user", status="registered",
+                          registration="DEMO")
+                with self.assertRaisesRegex(Rejected, "count_unavailable"):
+                    self.call("prepare_count", case_id=self.key, outcome="submitted_with_receipt",
+                              consent=True)
+
+    def test_count_uses_the_bulgarian_day_of_the_send_in_winter_and_summer(self):
+        for instant, day, wrong_day in (
+            ("2026-12-15T21:59:59Z", "2026-12-15", "2026-12-16"),
+            ("2026-12-15T22:00:00Z", "2026-12-16", "2026-12-15"),
+            ("2026-07-15T20:59:59Z", "2026-07-15", "2026-07-16"),
+            ("2026-07-15T21:00:00Z", "2026-07-16", "2026-07-15"),
+            ("2026-03-29T21:00:00Z", "2026-03-30", "2026-03-29"),
+            ("2026-10-25T21:59:59Z", "2026-10-25", "2026-10-26"),
+        ):
+            at = datetime.fromisoformat(instant)
+            with self.subTest(instant=instant), patch.object(local, "now", return_value=at):
+                self.report["fields"]["message"] = "Test " + instant
+                with patch.object(local, "now", return_value=at - timedelta(minutes=5)):
+                    draft = self.call("preview", report=self.report, save_case=True,
+                                      view="form", count_for="municipality")
+                key = draft["case_id"]
+                self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
+                          approval=draft["approval_text"])
+                self.call("update", case_id=key, source="portal", status="sent")
+                args = dict(case_id=key, outcome="submitted", consent=True)
+                with self.assertRaisesRegex(Rejected, "invalid_date"):
+                    self.call("prepare_count", **args, submitted_on=wrong_day)
+                payload = self.call("prepare_count", **args, submitted_on=day)
+                self.assertEqual(payload["submitted_on"], day)
+
+    def test_legacy_saved_claim_is_counted_once_only_after_consent_and_real_status(self):
         self.preview(view="form")
         args = {"case_id": self.key, "outcome": "submitted"}
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
         local.execute(self.claim)
+        # Older saved claims have a pending step but no combined choice.
+        with local.locked_store() as (_, state, _):
+            state["cases"][self.key].pop("count_approved", None)
         self.call("update", case_id=self.key, source="user", status="uncertain")
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
@@ -816,15 +862,19 @@ class LocalFiles(unittest.TestCase):
             self.call("prepare_count", **args, consent=True)
 
     def test_concurrent_combined_count_keeps_only_one_attempt(self):
-        self.preview(view="form")
-        self.call("handoff", case_id=self.key)
-        self.call("update", case_id=self.key, source="user", status="registered", registration="DEMO")
-        public = {"outcome": "submitted_with_receipt", "consent": True}
-        request = dict(op="prepare_count", case_id=self.key, **public)
+        draft = self.call("preview", report=self.report, save_case=True,
+                          view="form", count_for="municipality")
+        key = draft["case_id"]
+        self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
+                  approval=draft["approval_text"])
+        self.call("update", case_id=key, source="portal", status="registered", registration="DEMO")
+        public = dict(outcome="submitted_with_receipt", consent=True,
+                      submitted_on=local.sofia_day(local.now()).isoformat())
+        request = dict(op="prepare_count", case_id=key, **public)
         with ThreadPoolExecutor(max_workers=2) as pool:
             result = list(pool.map(self.run_cli, [request, request]))
-        self.assertCountEqual(result, [public, {"error": "count_unavailable"}])
-        self.call("confirm_count", case_id=self.key, outcome=public["outcome"])
+        self.assertCountEqual(result, [dict(authority="municipality", **public), {"error": "count_unavailable"}])
+        self.call("confirm_count", case_id=key, outcome=public["outcome"])
         self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
 
     def test_profile_consent_whitelist_and_delete(self):

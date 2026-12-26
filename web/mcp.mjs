@@ -88,7 +88,7 @@ function createServer({ statistics, allowCount, publicURL }) {
     ...toolLabels('Add to the public totals', {
       readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true
     }),
-    description: 'Count one verified submission after the sender approves sending and counting together, or explicitly chooses a count. Include the broad authority group and filing date for new submissions. Only overall totals are public. Never count drafts, tests, anonymous tips, uncertain deliveries or repeats. Counts cannot be undone. Do not retry.',
+    description: 'Count a verified submission once when the sender chooses to send and count together. Include the authority group and Bulgarian filing date. Only older clients or a requested later receipt may use separate explicit consent without these fields. Never count drafts, handoffs, tests, anonymous tips, uncertain deliveries or repeats. Only totals are public. Counts cannot be undone. Do not retry.',
     inputSchema: z.strictObject({
       outcome: z.enum(outcomes).describe('submitted adds a report without a receipt. submitted_with_receipt adds both. receipt_for_previous adds only a later receipt for a report already counted without one.'),
       consent: z.literal(true).describe('The sender approved this specific count. Sending alone is not consent.'),

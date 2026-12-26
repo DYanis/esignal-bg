@@ -10,6 +10,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from private_files import Rejected, check_file, encode, locked_store, remove_private, require
 from report_pdf import FIELDS, TOPICS, document_pdf, preview_pdf
@@ -53,6 +54,20 @@ NEXT = {
 
 def now():
     return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def sofia_day(instant):
+    try:
+        return instant.astimezone(ZoneInfo("Europe/Sofia")).date()
+    except ZoneInfoNotFoundError:
+        # Windows can lack zone data. EU summer time runs between the last
+        # Sundays of March and October, with both changes at 01:00 UTC.
+        def transition(month):
+            last = datetime(instant.year, month, 31, 1, tzinfo=timezone.utc)
+            return last - timedelta(days=(last.weekday() + 1) % 7)
+
+        hours = 3 if transition(3) <= instant < transition(10) else 2
+        return (instant + timedelta(hours=hours)).date()
 
 
 def schema(data, required, optional=""):
@@ -213,6 +228,7 @@ def preview(request, folder, cases, exports):
     case = {
         "case_id": case_id, "saved": saved, "channel": report["channel"],
         "view": view, "lang": report["lang"],
+        "count_approved": False,
         "created_at": created.strftime(UTC),
         "expires_at": (created + timedelta(minutes=15)).strftime(UTC),
         "fingerprint": fingerprint(report, evidence),
@@ -331,8 +347,8 @@ def use_preview(request, folder, cases, case):
         report = request["report"]
         evidence = validate_report(report, folder)
         require(approval_digest(case, report, evidence) == digest, "preview_changed")
+        case["count_approved"] = include
         if include:
-            case["count_approved"] = True
             result["count_for"] = case["count_for"]
         status = "pending"
     # Check the PDF after reading potentially large attachments.
@@ -410,12 +426,19 @@ def local_count(request, case):
     previous = case.get("counted")
     status = case["status"]
     grouped = "count_for" in case
-    require(not grouped or case.get("count_approved") is True, "count_unavailable")
+    if grouped:
+        require(case.get("count_approved") is True, "count_unavailable")
+    else:
+        # Only earlier helpers saved a claim without a counting choice.
+        require("count_approved" not in case, "count_unavailable")
     if case["saved"]:
         require("verified_status" not in request, "count_unavailable")
+        claimed = next((step["at"] for step in case["history"] if step["status"] == "pending"), None)
+        require(claimed is not None, "count_unavailable")
     else:
         # A temporary claim has no saved history. Accept only the observed outcome of this send.
         require(grouped and status == "pending" and previous is None, "count_unavailable")
+        claimed = case["updated_at"]
         status = request.get("verified_status")
     if status == "sent" and previous is None:
         expected = "submitted"
@@ -431,8 +454,9 @@ def local_count(request, case):
             reported = datetime.strptime(day, "%Y-%m-%d").date()
         except ValueError:
             raise Rejected("invalid_date") from None
-        require(reported.isoformat() == day and case["created_at"][:10] <= day
-                and reported <= (now() + timedelta(hours=3)).date(), "invalid_date")
+        started = datetime.strptime(claimed, UTC).replace(tzinfo=timezone.utc)
+        require(reported.isoformat() == day and sofia_day(started) <= reported <= sofia_day(now()),
+                "invalid_date")
         payload.update(authority=case["count_for"], submitted_on=day)
     else:
         require("submitted_on" not in request, "count_unavailable")
