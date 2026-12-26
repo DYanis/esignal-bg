@@ -59,4 +59,4 @@ Name one recipient and link to its official page. Use only facts the sender give
 
 Follow [approval and filing](references/filing.md) before entering any data. Offer a private PDF or the visible official form where available. If these are unavailable, show the draft in a private conversation and leave filing to the sender. Never file with missing required facts.
 
-After a confirmed result, offer [follow-up](../report-follow-up/SKILL.md) and a separate choice about [public counts](references/filing.md). A draft, a handoff and a receipt are different states. Never imply success without evidence.
+Include [optional counting](references/filing.md) in the final send decision. Only the explicit combined choice and verified delivery permit one count. Offer [follow-up](../report-follow-up/SKILL.md) after a confirmed result. Never imply success without evidence.

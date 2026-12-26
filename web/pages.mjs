@@ -167,8 +167,8 @@ function home({ t, base, statistics, listings, how, stats }) {
   </section>
   <section class="wrap${statistics.submitted >= 1000 ? ' large-totals' : ''}" id="stats" aria-label="${stats}">
     <div><h2>${t('Сигнали в числа', 'Community totals')}</h2>
-      <p>${t('Данните са споделени по желание и не са проверени.',
-        'People choose whether to share a count. The totals are unverified.')}</p></div>
+      <p>${t('Броим сигналите анонимно, по ваш избор. Данните не са официални.',
+        'Counts are anonymous and optional. These are not official figures.')}</p></div>
     <div class="metric">${icon(Send, 24)}<b>${format.format(statistics.submitted)}</b>
       <span>${t('Изпратени сигнали', 'Reports sent')}</span></div>
     <div class="metric">${icon(BadgeCheck, 26)}<b>${format.format(statistics.receipts)}</b>
@@ -187,7 +187,7 @@ function sectionStart({ t, base, topicId, topic, title, topicsLabel }) {
   const heading = topic ? title.replace(escape(topic.authority), `<em>${escape(topic.authority)}</em>`)
     : t('Добавете <em>eSignal.bg</em>', 'Add <em>eSignal.bg</em>')
   const description = topic ? escape(topic.summary)
-    : t('Безплатният плъгин помага да подадете сигнал в България. Връзката чрез MCP е само за справки и статистика.', 'The free plugin helps you file reports in Bulgaria. The MCP connection is for guides and statistics only.')
+    : t('Безплатният плъгин помага да подадете сигнал в България. Връзката чрез MCP предлага указания, поле за подпис и статистика.', 'The free plugin helps you file reports in Bulgaria. The MCP connection provides guides, a signature pad and totals.')
   return `<div class="page-top">
     <div>
       <a class="back" href="${base}${topic ? '#topics' : ''}">${icon(ArrowLeft, 18)} ${topic ? topicsLabel : t('Начало', 'Home')}</a>
@@ -362,8 +362,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       'Enter these commands one at a time in Claude Code.')}</p>
       ${copyBox('/plugin marketplace add DYanis/esignal-bg', t)}
       ${copyBox('/plugin install esignal-bg@esignal', t)}`,
-    mcp: `<p>${t('Връзката чрез MCP дава достъп до указанията и статистиката на eSignal.bg. Чрез нея не можете да подавате сигнали или да четете лични файлове.',
-      'MCP connects your chat to eSignal.bg guides and statistics. The connection cannot file reports or read your files.')}</p>
+    mcp: `<p>${t('Чрез MCP чатът показва указания, статистика и поле за подпис, ако го поддържа. Сървърът не получава подписа или документа и не подава сигнали.',
+      'MCP provides guides, totals and a signature pad in supported chats. The server never receives your signature or PDF and cannot file a report.')}</p>
       <ol>
         <li>${t('В <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> изберете <b>+</b> и <b>Add custom MCP server</b> или отворете настройките за връзки в приложението си.',
           'In <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> choose <b>+</b> and <b>Add custom MCP server</b>, or open your app’s connector settings.')}</li>
@@ -376,8 +376,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
         <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">${t('Помощ за ChatGPT', 'ChatGPT help')} ${icon(ArrowUpRight, 17)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">${t('Помощ за Claude', 'Claude help')} ${icon(ArrowUpRight, 17)}</a>
       </div>
-      <p class="hint">${icon(Info, 18)}<span>${t('Не изпращайте лични данни към сървъра. След подаване можете да включите сигнала в общата статистика. Това е по избор и не може да се отмени.',
-        'Keep personal details out of server requests. After a successful filing, you can choose to add a count. This cannot be undone.')}</span></p>`
+      <p class="hint">${icon(Info, 18)}<span>${t('Не изпращайте лични данни към сървъра. При прегледа изберете „Само изпрати“, за да пропуснете анонимното броене.',
+        'Keep personal details out of server requests. At review, choose “Send only” to skip the anonymous count.')}</span></p>`
   }
   return `<div class="setup">
     <nav class="app-menu" aria-label="${t('Приложения', 'Apps')}">

@@ -33,7 +33,7 @@ The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It us
 | :--- | :--- | :--- |
 | `get_reporting_guide` | A topic code and `bg` or `en` | An office, checklist, example and official links |
 | `get_report_statistics` | None | Total reports sent and receipts shared |
-| `share_report_count` | An outcome and separate consent | Updated totals after one voluntary contribution |
+| `share_report_count` | Outcome and consent, plus authority group and filing date for new reports | Updated totals after one voluntary contribution |
 | `open_signature_pad` | Topic, language, random label, expiry and image settings | A private chat control for one reviewed PDF |
 
 Run `npm run build` after changing the pad. The check command and Docker build include this step. The pad runs without network access. The sender can share a new mark directly with the active chat after an explicit choice. The server cannot see the mark or PDF. A host without image messaging needs a personal signing step. A signature image does not replace a qualified electronic signature.
@@ -56,7 +56,7 @@ Keep MP4 and WebM files for each story in `public`. The parking video starts wit
 
 To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
-SQLite stores a single row of totals in `statistics.sqlite` on the volume. There is no visitor or event table. The totals can be inaccurate because there is no way to match a contribution to a person or verify it with an office.
+SQLite stores two public totals in `statistics.sqlite`. A second table keeps only the number of submissions per authority group and Bulgarian filing day. All municipalities share one group, all police another and all regional health inspectorates a third. The daily totals stay private. Older clients without a group or date update only the overall totals. There is no visitor or event table. We cannot check these figures against an office's records or undo a contribution.
 
 The home page uses a saved language first. Otherwise, it checks the country of the IP address supplied by the host. This lookup runs in memory. It falls back to the browser language. An explicit `/bg/` or `/en/` link always wins.
 

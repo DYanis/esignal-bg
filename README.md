@@ -84,7 +84,7 @@ If the office accepts a signature image, you can [add your mark to one PDF](plug
 - Save only the contact fields you choose. You can ask the plugin to reuse those fields, stop using them, or delete them. A saved case keeps a short history and any reference numbers.
 - The full plugin's file tools need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
 - Records live in `~/.esignal-bg`. Windows protects records with your user account. macOS and Linux use private file permissions. PDFs and calendars are readable files. Keep them out of shared folders.
-- The [public service](web/README.md) stores two totals. Sharing a count is optional and separate from filing. The totals are unverified. The service cannot take a report or search for a private case.
+- At the final review, choose **Send and count anonymously** or **Send only**. The [public service](web/README.md) groups successful submissions by authority and filing day. Only overall totals are public. They are voluntary and unverified. The service cannot file or look up a report.
 - Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal-bg-production.up.railway.app/en/support) is only for help with this project.
 
 ## Contribute

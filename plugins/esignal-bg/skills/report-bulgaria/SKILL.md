@@ -66,4 +66,4 @@ Respect manual routes. Only the sender files tax reports and formal competition 
 
 Check for a new receipt matching this attempt. Distinguish a draft, manual handoff, uncertain delivery, transmission, acknowledgement and registration. Give the user safe references and the next step privately. Leave access codes with the sender. Offer [follow-up](../report-follow-up/SKILL.md), including records in their files and a choice of recurring checks.
 
-Only after a real, confirmed outcome, offer to share one optional count with the public service. Explain what changes and that it cannot be undone. Never assume permission, count a test or infer consent from filing. Follow the [count rules](references/filing.md). Skip this for anonymous tips and uncertain results.
+Include [optional counting](references/filing.md) in the final send decision. Only the explicit combined choice and verified delivery permit one count. Never ask again after sending.

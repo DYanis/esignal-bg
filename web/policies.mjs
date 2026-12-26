@@ -1,6 +1,6 @@
 function privacy({ t, base }) {
-  return `<p class="lead">${t('eSignal.bg е личен проект на DYanis. В базата данни пазим само общия брой изпратени сигнали и общия брой получени потвърждения.',
-    'eSignal.bg is a personal project by DYanis. The public service database holds just two totals.')}</p>
+  return `<p class="lead">${t('eSignal.bg е личен проект на DYanis. Пазим само обобщена статистика. Сигналите ви остават извън нашата база данни.',
+    'eSignal.bg is a personal project by DYanis. Our database holds only totals. We keep no copy of your reports.')}</p>
   <section><h2>${t('Вашите сигнали', 'Your reports')}</h2>
     <p>${t('Сайтът и MCP сървърът не изискват и не пазят сигнала ви, доказателствата или входящия номер. За справка са достатъчни тема и език. Не въвеждайте лични данни в заявките към сървъра.',
       'The site and MCP server do not ask for or store your reports, evidence or reference numbers. Guides need only a topic and language. Keep personal details out of server requests.')}</p>
@@ -17,9 +17,15 @@ function privacy({ t, base }) {
     <p>${t('Само с ваше съгласие полето предава подписа в текущия чат. Чатът може да го запази в историята си. Можете да затворите полето или да подпишете на своето устройство. Подписът не се добавя към профила ви. Подаването на сигнала е отделна стъпка.',
       'The pad shares your mark with this chat only with your consent. The chat may keep it in its history. You can close the pad or sign on your device. The plugin never adds the mark to a contact profile. Filing is a separate step.')}</p>
   </section>
-  <section><h2>${t('Статистика по избор', 'Optional statistics')}</h2>
-    <p>${t('За всеки сигнал решавате отделно дали плъгинът да го включи в статистиката. Същото важи и за получените потвърждения. Пазим само общите стойности. Затова не можем да свържем отделен запис с вас или да го премахнем.',
-      'Only if you agree separately for each case can the plugin increase the total of reports sent or receipts received. There is no event list. We cannot tie a count to a person or undo one contribution.')}</p>
+  <section><h2>${t('Анонимно броене', 'Anonymous counts')}</h2>
+    <p>${t('При прегледа избирате „Изпрати и преброй анонимно“ или „Само изпрати“. Броим само успешно подадени сигнали. Ако вече има потвърждение, броим и него. Анонимността се отнася до статистиката. Институцията може да изисква името ви.',
+      'At review, choose “Send and count anonymously” or “Send only”. We count successful submissions and any receipt already available. Only the count is anonymous. The authority may need your name.')}</p>
+    <p>${t('Получаваме само избора за броене, резултата, групата на институцията и датата на подаване. Събираме броя на сигналите по институция и ден без град, час, име или входящ номер. Всички общини са в една група. Същото важи за РЗИ и за полицията.',
+      'We receive only the choice to count, the outcome, the authority group and the filing date. We add up reports by group and day without a city, time, name or reference number. Municipalities, health inspectorates and police each have one nationwide group.')}</p>
+    <p>${t('По-старите версии добавят само към общия брой. Ако потвърждението пристигне по-късно, го броим само по ваше искане, без институция и дата.',
+      'Older versions update only the overall totals. We count a later receipt only at your request, without an authority or date.')}</p>
+    <p>${t('Показваме само общия брой сигнали и потвърждения. Пазим сборовете безсрочно. Няма списък на отделните сигнали, затова не можем да премахнем отделен принос.',
+      'We publish only the overall totals for reports and receipts. We keep the totals indefinitely. We have no list of individual reports, so we cannot undo a single contribution.')}</p>
   </section>
   <section><h2>${t('Език и хостинг', 'Language and hosting')}</h2>
     <p>${t('Ако не сте избрали език, при отваряне на началната страница определяме държавата по IP адреса ви. Правим проверката на нашия сървър. Не записваме адреса в базата данни и не го изпращаме на външна услуга за местоположение. Ако не успеем да определим държавата, използваме езика на браузъра. Когато изберете език, бисквитката esignal_lang пази избора ви за 180 дни. Можете да я изтриете от браузъра.',

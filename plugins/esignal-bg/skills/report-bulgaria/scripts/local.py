@@ -16,11 +16,12 @@ from report_pdf import FIELDS, TOPICS, document_pdf, preview_pdf
 
 
 CONTACTS = {"full_name", "email", "phone", "postal_address"}
+AUTHORITIES = ("municipality", "police", "kzp", "nap", "kzk", "rzi", "bfsa", "other")
 DNS = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 OPS = {
-    "preview": ("report save_case", "font view"),
-    "preview_signature": ("report save_case image_allowed", "font signature_language"),
+    "preview": ("report save_case", "font view count_for"),
+    "preview_signature": ("report save_case image_allowed", "font signature_language count_for"),
     "add_signature": ("case_id report digest image image_sha256 authorization", "font"),
     "claim": ("case_id report digest approval", ""),
     "handoff": ("case_id", ""),
@@ -30,7 +31,7 @@ OPS = {
     "update": ("case_id status source", "receipt registration"),
     "save_outcome": ("topic recipient url status source consent", "case_id receipt registration reported_on"),
     "delete_case": ("case_id confirm", ""),
-    "prepare_count": ("case_id outcome consent", ""),
+    "prepare_count": ("case_id outcome consent", "submitted_on verified_status"),
     "confirm_count": ("case_id outcome", ""),
     "save_profile": ("fields consent", "auto_fill"),
     "read_profile": ("fields consent", ""),
@@ -151,12 +152,29 @@ def approval_digest(case, report, evidence):
     # Older helpers share this folder. They can delete the PDF but must not claim it.
     if "signature" in case:
         parts.extend([case["signature"], case["signature_language"]])
+    if "count_for" in case:
+        parts.append(case["count_for"])
     return sha256(encode(parts))
 
 
-def approval_text(case):
-    word = "ИЗПРАТИ" if case["lang"] == "bg" else "SEND"
+def approval_text(case, *, count=False):
+    bg = case.get("signature_language", case["lang"]) == "bg"
+    if count:
+        word = "ИЗПРАТИ И ПРЕБРОЙ АНОНИМНО" if bg else "SEND AND COUNT ANONYMOUSLY"
+    elif "count_for" in case:
+        word = "САМО ИЗПРАТИ" if bg else "SEND ONLY"
+    else:
+        word = "ИЗПРАТИ" if bg else "SEND"
     return word + " " + case["digest"][:10].upper()
+
+
+def add_choices(case, result):
+    if case["channel"] == "manual" or case.get("signature") == "required":
+        return
+    result["approval_text"] = approval_text(case, count="count_for" in case)
+    if "count_for" in case:
+        result["count_for"] = case["count_for"]
+        result["send_only_text"] = approval_text(case)
 
 
 def signature_text(case):
@@ -200,6 +218,9 @@ def preview(request, folder, cases, exports):
         "fingerprint": fingerprint(report, evidence),
     }
     result = {"case_id": case_id, "expires_at": case["expires_at"], "status": "preview"}
+    if "count_for" in request:
+        require(report["channel"] != "manual" and request["count_for"] in AUTHORITIES)
+        case["count_for"] = request["count_for"]
     if view != "form":
         if signing:
             # The pad sees a random matching label, never a case ID or a report hash.
@@ -225,8 +246,7 @@ def preview(request, folder, cases, exports):
     case["digest"] = approval_digest(case, report, evidence)
     cases[case_id] = case
     result["digest"] = case["digest"]
-    if report["channel"] != "manual" and not signing:
-        result["approval_text"] = approval_text(case)
+    add_choices(case, result)
     return result
 
 
@@ -280,8 +300,7 @@ def add_signature(request, folder, case, exports):
     case["digest"] = approval_digest(case, report, evidence)
     result = {k: case[k] for k in ("case_id", "expires_at", "status", "digest")}
     result["pdf"] = str(path)
-    if case["channel"] != "manual":
-        result["approval_text"] = approval_text(case)
+    add_choices(case, result)
     return result
 
 
@@ -306,11 +325,15 @@ def use_preview(request, folder, cases, case):
     if request["op"] == "claim":
         require(case["channel"] != "manual", "manual_only")
         digest = case["digest"]
-        require(request["digest"] == digest and request["approval"] == approval_text(case),
+        include = "count_for" in case and request["approval"] == approval_text(case, count=True)
+        require(request["digest"] == digest and (include or request["approval"] == approval_text(case)),
                 "approval_mismatch")
         report = request["report"]
         evidence = validate_report(report, folder)
         require(approval_digest(case, report, evidence) == digest, "preview_changed")
+        if include:
+            case["count_approved"] = True
+            result["count_for"] = case["count_for"]
         status = "pending"
     # Check the PDF after reading potentially large attachments.
     if case["view"] != "form":
@@ -383,9 +406,17 @@ def local_count(request, case):
         case["counted"] = case.pop("count_attempt")
         return {"counted": outcome}
 
-    require(case["saved"] and "count_attempt" not in case, "count_unavailable")
+    require("count_attempt" not in case, "count_unavailable")
     previous = case.get("counted")
     status = case["status"]
+    grouped = "count_for" in case
+    require(not grouped or case.get("count_approved") is True, "count_unavailable")
+    if case["saved"]:
+        require("verified_status" not in request, "count_unavailable")
+    else:
+        # A temporary claim has no saved history. Accept only the observed outcome of this send.
+        require(grouped and status == "pending" and previous is None, "count_unavailable")
+        status = request.get("verified_status")
     if status == "sent" and previous is None:
         expected = "submitted"
     elif status in ("confirmed", "registered") and previous in (None, "submitted"):
@@ -393,8 +424,20 @@ def local_count(request, case):
     else:
         raise Rejected("count_unavailable")
     require(expected == outcome, "count_unavailable")
+    payload = {"outcome": outcome, "consent": True}
+    if grouped and previous is None:
+        day = text(request.get("submitted_on"), 10)
+        try:
+            reported = datetime.strptime(day, "%Y-%m-%d").date()
+        except ValueError:
+            raise Rejected("invalid_date") from None
+        require(reported.isoformat() == day and case["created_at"][:10] <= day
+                and reported <= (now() + timedelta(hours=3)).date(), "invalid_date")
+        payload.update(authority=case["count_for"], submitted_on=day)
+    else:
+        require("submitted_on" not in request, "count_unavailable")
     case["count_attempt"] = outcome
-    return {"outcome": outcome, "consent": True}
+    return payload
 
 
 def reminder(request, folder, case, exports):

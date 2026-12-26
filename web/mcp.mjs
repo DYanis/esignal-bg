@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
 import { topics } from './topics.mjs'
-import { outcomes } from './statistics.mjs'
+import { authorities, outcomes } from './statistics.mjs'
 import pkg from './package.json' with { type: 'json' }
 
 const padUri = 'ui://esignal-bg/signature-v1.html'
@@ -88,15 +88,22 @@ function createServer({ statistics, allowCount, publicURL }) {
     ...toolLabels('Add to the public totals', {
       readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true
     }),
-    description: 'Adds one irreversible contribution to voluntary public totals with separate user consent for a confirmed outcome. Drafts, tests, anonymous tips, uncertain deliveries and repeats are ineligible. A retry can double count.',
+    description: 'Count one verified submission after the sender approves sending and counting together, or explicitly chooses a count. Include the broad authority group and filing date for new submissions. Only overall totals are public. Never count drafts, tests, anonymous tips, uncertain deliveries or repeats. Counts cannot be undone. Do not retry.',
     inputSchema: z.strictObject({
       outcome: z.enum(outcomes).describe('submitted adds a report without a receipt. submitted_with_receipt adds both. receipt_for_previous adds only a later receipt for a report already counted without one.'),
-      consent: z.literal(true).describe('The user explicitly chose to share one count for this outcome.')
+      consent: z.literal(true).describe('The sender approved this specific count. Sending alone is not consent.'),
+      authority: z.enum(authorities).optional().describe('Broad recipient group only. Never include a city or office name. Omit for a later receipt.'),
+      submitted_on: z.iso.date().optional().describe('Verified date of submission in Bulgaria, YYYY-MM-DD. Include with authority. Omit for a later receipt.')
     })
-  }, ({ outcome, consent }) => {
+  }, ({ outcome, consent, authority, submitted_on }) => {
     if (!allowCount()) return failure('The count limit has been reached. No change was made.')
-    const updated = statistics.count(outcome, consent)
-    return updated ? result(updated) : failure('No previously shared submission is available for this receipt.')
+    const group = authority === undefined && submitted_on === undefined ? undefined : { authority, submitted_on }
+    try {
+      const updated = statistics.count(outcome, consent, group)
+      return updated ? result(updated) : failure('No previously shared submission is available for this receipt.')
+    } catch {
+      return failure('The count could not be confirmed. Do not retry.')
+    }
   })
   addSignaturePad(server, publicURL)
   return server

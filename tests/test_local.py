@@ -683,6 +683,109 @@ class LocalFiles(unittest.TestCase):
                           "registered", "closed"])
         self.assertNotIn("receipt", self.call("list")["cases"][0])
 
+    def test_one_decision_to_send_with_or_without_a_count(self):
+        day = local.now().date().isoformat()
+        for include in (False, True):
+            with self.subTest(include=include):
+                draft = self.call("preview", report=self.report, save_case=True,
+                                  view="form", count_for="municipality")
+                key = draft["case_id"]
+                self.assertEqual(draft["count_for"], "municipality")
+                self.assertIn("ПРЕБРОЙ", draft["approval_text"])
+                self.assertEqual(draft["send_only_text"], "САМО ИЗПРАТИ " + draft["digest"][:10].upper())
+                for ambiguous in ("Да", "ИЗПРАТИ " + draft["digest"][:10].upper()):
+                    with self.assertRaises(Rejected):
+                        self.call("claim", case_id=key, report=self.report,
+                                  digest=draft["digest"], approval=ambiguous)
+                approve = draft["approval_text" if include else "send_only_text"]
+                claim = self.call("claim", case_id=key, report=self.report,
+                                  digest=draft["digest"], approval=approve)
+                self.assertEqual(claim["status"], "pending")
+                self.assertEqual(claim.get("count_for"), "municipality" if include else None)
+                args = dict(case_id=key, consent=True, outcome="submitted", submitted_on=day)
+                with self.assertRaises(Rejected):
+                    self.call("prepare_count", **args)
+                self.call("update", case_id=key, source="portal", status="sent")
+                with self.assertRaises(Rejected):
+                    self.call("prepare_count", **args, verified_status="confirmed")
+                if include:
+                    for bad in (dict(consent=False), dict(submitted_on="1999-02-29"),
+                                dict(submitted_on="9999-12-31"), dict(submitted_on=day + " 12:00")):
+                        with self.assertRaises(Rejected):
+                            self.call("prepare_count", **(args | bad))
+                    self.assertEqual(self.call("prepare_count", **args), {
+                        "outcome": "submitted", "consent": True,
+                        "authority": "municipality", "submitted_on": day
+                    })
+                    self.call("confirm_count", case_id=key, outcome="submitted")
+                    self.call("update", case_id=key, status="confirmed", source="portal")
+                    late = {"outcome": "receipt_for_previous", "consent": True}
+                    with self.assertRaises(Rejected):
+                        self.call("prepare_count", case_id=key, submitted_on=day, **late)
+                    self.assertEqual(self.call("prepare_count", case_id=key, **late), late)
+                else:
+                    with self.assertRaises(Rejected):
+                        self.call("prepare_count", case_id=key, consent=True, outcome="submitted")
+                with self.assertRaises(Rejected):
+                    self.call("prepare_count", **args)
+                self.call("delete_case", case_id=key, confirm=True)
+
+    def test_temporary_signature_count_needs_its_own_final_choice_and_verified_outcome(self):
+        draft, apply = self.signature_request(count_for="police")
+        key = draft["case_id"]
+        self.assertNotIn("approval_text", draft)
+        signed = local.execute(apply)
+        args = dict(case_id=key, consent=True, outcome="submitted_with_receipt",
+                    submitted_on=local.now().date().isoformat())
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, verified_status="confirmed")
+        self.call("claim", case_id=key, report=self.report, digest=signed["digest"],
+                  approval=signed["approval_text"])
+        for status in ("handoff", "pending", "uncertain", "sent", None):
+            with self.assertRaises(Rejected):
+                self.call("prepare_count", **args, verified_status=status)
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args)
+        payload = self.call("prepare_count", **args, verified_status="confirmed")
+        self.assertEqual(payload, {"outcome": "submitted_with_receipt", "consent": True,
+                                   "authority": "police", "submitted_on": args["submitted_on"]})
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, verified_status="confirmed")
+        self.call("confirm_count", case_id=key, outcome=args["outcome"])
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", **args, verified_status="registered")
+        self.assertEqual(self.call("list")["cases"], [])
+
+    def test_no_grouped_count_for_custom_office_names_or_manual_submissions(self):
+        for value in ("Example Town", "000", None, {}, 1):
+            with self.assertRaises(Rejected):
+                self.call("preview", report=self.report, save_case=True, view="form", count_for=value)
+        with self.assertRaises(Rejected):
+            self.call("preview", report=dict(self.report, channel="manual"), save_case=True,
+                      count_for="nap")
+        draft = self.call("preview", report=self.report, save_case=True, view="form", count_for="police")
+        key = draft["case_id"]
+        self.call("handoff", case_id=key)
+        self.call("update", case_id=key, status="sent", source="user")
+        with self.assertRaises(Rejected):
+            self.call("prepare_count", case_id=key, outcome="submitted", consent=True,
+                      submitted_on=local.now().date().isoformat())
+
+    def test_parallel_temporary_count_exposes_only_the_four_public_fields_once(self):
+        draft = self.call("preview", report=self.report, save_case=False,
+                          view="form", count_for="rzi")
+        key = draft["case_id"]
+        self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
+                  approval=draft["approval_text"])
+        day = local.now().date().isoformat()
+        public = dict(outcome="submitted_with_receipt", consent=True, submitted_on=day)
+        request = dict(op="prepare_count", case_id=key, verified_status="registered", **public)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(self.run_cli, [request, request]))
+        self.assertCountEqual(results, [dict(authority="rzi", **public), {"error": "count_unavailable"}])
+        self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
+        self.assertEqual(self.call("list"), {"cases": []})
+
     def test_count_is_reserved_once_and_only_after_consent_and_real_status(self):
         self.preview(view="form")
         args = {"case_id": self.key, "outcome": "submitted"}

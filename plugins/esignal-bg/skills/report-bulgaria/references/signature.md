@@ -12,7 +12,7 @@ Check and link the office's current instructions for this channel. Skip the pad 
 
 Keep one active copy. Follow [local files](local-files.md) for private input, storage choices and cancellation before edits.
 
-- On a trusted computer, use `preview_signature` with the complete `report`, `save_case`, `image_allowed: true` and optional `font`. Set `signature_language` to the chat language (`bg` or `en`) even when the PDF is in another language. Omit `view`. Keep the returned label, language and expiry.
+- On a trusted computer, use `preview_signature` with the complete `report`, `save_case`, `image_allowed: true` and optional `font`. Set `signature_language` to the chat language (`bg` or `en`) even when the PDF is in another language. For an eligible send, include the optional [count group](local-files.md#optional-count-check) as `count_for`. Omit `view`. Keep the returned label, language and expiry.
 - Without the helper, the host must retain and check this exact generated PDF with a blank signature area, a fresh random label and a 15 minute expiry. Use three groups of four uppercase letters excluding I and O, joined by single hyphens.
 
 Show the PDF with its label, expiry, account, channel, recipient, final fields and list of evidence. Let the sender check it and choose how to sign.

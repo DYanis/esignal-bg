@@ -37,6 +37,7 @@ Ask before creating a local PDF. Ask separately whether to save a case. Use `sav
 - Use `attachments` for the absolute paths of the final local files the user selected. Never use links, network drives or synced folders. The helper accepts up to ten files with a combined limit of 512 MiB. Check the office's own limits. It hashes the file bytes and displays each filename, size and SHA-256 fingerprint. It does not copy evidence. Check each file privately with the sender.
 - Never supply identity numbers, passwords, codes, CAPTCHA answers, login details, payment data or medical records, even in free text or files. The helper checks the structure. It cannot tell what the content means. If the actual form needs a field the helper cannot represent, leave filing to the user.
 - If no suitable system font is available, add `font` at the top level with the absolute path of a trusted local `.ttf` font. Stop if the preview fails or a character is missing.
+- For an eligible plugin send with counting available, pass `count_for` at the top level of `preview` or `preview_signature`. Use the verified [authority group](filing.md#optional-public-counts). This prepares two choices and grants no permission. Omit it for manual filing.
 
 Show the user the private `pdf` or the whole form, all final values and attachments, and the expiry in local time. The ordinary `preview` PDF is for review only. Never attach it. For an accepted [signature image](signature.md), review the new PDF separately. Keep the `case_id` and full current `digest` for the local check. The digest binds the report, files, approval period, storage choice and review copy. If anything changes, follow the steps below.
 
@@ -56,7 +57,7 @@ On cancellation, stop there. For an edit, only a confirmed cancellation or known
 
 ## One filing attempt
 
-Show the exact short phrase from `approval_text` and ask the sender to reply with it after review. The phrase uses a verb and the first ten letters or digits of the draft fingerprint. Never construct a reply on their behalf. Only the host can check who gave approval. Manual cases have no approval phrase.
+Show the exact `approval_text` and, if present, `send_only_text` as alternatives for the reviewed draft. Use the exact phrases as reply choices if supported. The suffix identifies the version. Never generate the sender's answer. Only the host can check who gave approval. Manual cases have no approval phrase.
 
 Immediately before the one approved action, compare the live destination, sending account, fields and files with the preview. Pass the current full `report` to `claim`, together with `case_id`, `digest` and `approval` containing the exact reply. Never reuse a previous reply. If there is a mismatch, a changed page, a delay past expiry or any doubt, stop.
 
@@ -87,19 +88,13 @@ This creates no draft or permission to send. A record with `follow_up_only` can 
 
 ## Optional count check
 
-For a saved case only, check `show` for a previous contribution. If the user has separately agreed to share that verified outcome, reserve one call. The case must already be sent, confirmed or registered. Use the matching outcome from the [count rules](filing.md#optional-public-counts).
+For a new submission, only a successful `claim` returning the reviewed `count_for` permits this check. First verify actual delivery and follow the [count rules](filing.md#optional-public-counts).
 
-```json
-{"op":"prepare_count","case_id":"<id>","outcome":"submitted","consent":true}
-```
+- For a saved case, record the result with `update` first. Do not pass `verified_status`.
+- For a temporary claim, include `verified_status` set to the observed `sent`, `confirmed` or `registered`. Reserve before expiry and before converting to a follow-up record. Never save a case just to count it.
+- Run `prepare_count` with the local `case_id`, `consent: true`, the matching `outcome` and the verified `submitted_on` date. For a separately requested later receipt on a saved, counted submission, omit the date and use `receipt_for_previous` only with fresh permission.
 
-Only a successful reservation returns the two public arguments. Send those arguments once to `share_report_count`. Never include a case ID. Record success only after the tool confirms it.
-
-```json
-{"op":"confirm_count","case_id":"<id>","outcome":"submitted"}
-```
-
-A remaining `count_attempt` means the result is unknown. Do not retry. A confirmed `submitted` permits just one later receipt after a new choice. These marks stay on this device. Deleting the case cannot undo a public count.
+Pass only the successful reservation's returned fields once to `share_report_count`. Never include the local ID or reference. Only after confirmed success run `confirm_count` locally with `case_id` and the same `outcome`. If a check fails or `count_attempt` remains, stop. A lost response may already have changed the total. Never retry. Deleting the case cannot undo a count.
 
 ## Optional contacts
 

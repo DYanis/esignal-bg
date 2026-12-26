@@ -45,6 +45,6 @@ Start with the place where the problem happened. Check the current form and rule
 
 The optional eSignal.bg connection needs no account. It provides public guidance and voluntary totals. It cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If the connection is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
 
-The server takes only a topic and language for guides. Sharing a confirmed outcome needs separate permission. The database keeps totals for reports sent and receipts received without an expiry date. It keeps no individual requests or reports. Shared counts cannot be undone. Our host Railway keeps separate technical request logs.
+Guides use only the topic and language. At final review, choose **Send and count anonymously** or **Send only**. After a successful send, counting shares only the choice, outcome, authority group and filing date. The database keeps totals by group and day indefinitely. Only overall totals are public. There are no individual records, so a count cannot be undone. Our host Railway keeps separate technical request logs.
 
 [Documentation](https://esignal.bg/en/install) · [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)

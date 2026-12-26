@@ -36,6 +36,6 @@ For local records use a private computer with Python 3.11 or newer. The PDF opti
 
 If the office accepts a signature image, ask to [sign one PDF](skills/report-bulgaria/references/signature.md). In a supported private chat, draw your mark or choose a cropped photo where available. Confirm that PDF and review the result. The chat may keep the mark. The public server receives a temporary label and settings, never the mark or PDF. Signing does not send anything to the office.
 
-The public server takes a topic and a language for a guide. Sharing a count is a separate choice. Never send the server report text, contacts, evidence or reference numbers. Your chat app and the receiving authority have their own rules.
+The public server takes a topic and language for guides. At final review you can send with or without a count. After a successful send, counting shares only your choice, the outcome, the authority group and filing date. Never send report text, contacts, evidence or reference numbers to the server. Your chat app and the receiving authority have their own rules.
 
 [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)
