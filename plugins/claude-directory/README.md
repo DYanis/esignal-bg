@@ -22,6 +22,8 @@ This edition uses the features available in Claude. It has no scripts or saved c
 
 ## Who can receive data
 
+- Where the office accepts a signature image and Claude can place it directly, draw your own mark for one PDF. The connector gets a temporary label and settings. Only with your permission does the mark go into this chat, where Claude may keep it. You still send the file yourself.
+
 - Claude can use details you give for this report. Leave contact fields blank if you prefer to fill them in yourself. The public search and browser tools can look up an office by topic and area without your name, street address or evidence.
 - Before entering anything, check the exact office, website or email address. With your permission, your browser or mail service can pass the approved fields to that office. A form may save entries as you type. Sending needs a separate final approval.
 - Depending on the issue, the recipient may be a municipality, Traffic Police, the consumer commission (KZP), the revenue agency (NAP), the competition commission (KZK), a regional health inspectorate (RZI) or the food safety agency (BFSA). You file tax reports, anonymous tips and formal competition petitions yourself.

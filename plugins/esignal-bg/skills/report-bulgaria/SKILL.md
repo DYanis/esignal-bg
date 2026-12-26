@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Use when finding a Bulgarian authority, drafting, editing or submitting a report, or checking public totals.
+description: Use when finding a Bulgarian authority, drafting, editing, signing or submitting a report, or checking public totals.
 ---
 
 # Report a problem in Bulgaria
@@ -46,9 +46,11 @@ Open the official source yourself. Check the office, channel, address, current f
 
 Ask one short group of questions. Distinguish required facts from optional proof. Ask for available photos, clips, receipts or messages only if missing and useful. State what is missing if required evidence is unavailable. Never invent details, dates, attachments, motives, legal findings or file numbers. Preserve originals. Use only approved copies stripped of unrelated people and private details. Check exactly what will be public.
 
-Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. Ask the user to supply restricted fields and files directly to the authority, outside this workflow. The user handles sign-in, verification challenges, declarations, signature and payment. Do not see or store secrets.
+Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. The sender supplies these directly to the office and handles sign-in, identity checks, declarations, signing and payment. Never ask for secrets.
 
 ## Prepare a private draft
+
+Give the next step first. Keep replies short. If a signature is required or requested, check [how to sign one PDF](references/signature.md) before offering the pad. Only the sender signs. Adding their image requires consent for that exact PDF.
 
 Name the office and show a verified link. Explain which contact fields it needs and why. Use only those fields. For local storage or reuse follow [personal contacts](../report-profile/SKILL.md). The user may decline storage. Warn that chat and mail providers have their own retention rules.
 

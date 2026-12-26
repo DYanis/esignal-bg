@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Use when finding a Bulgarian authority, drafting, editing or submitting a report, or checking public totals.
+description: Use when finding a Bulgarian authority, drafting, editing, signing or submitting a report, or checking public totals.
 ---
 
 # Report a problem in Bulgaria
@@ -25,7 +25,7 @@ Read the matching topic. Its filing limits apply in addition to the following ru
 
 - A request for proof means asking what is available and what it shows. Never ask for a file in chat. The sender checks, redacts, attaches and submits evidence privately at the official destination.
 - A request for contact details means showing which blanks the sender needs to fill. Follow [contact choices](../report-profile/SKILL.md). Never require a name or address in chat.
-- The purchase amount and payment method can be relevant facts. Never ask for bank or card details, payment credentials, ID numbers, medical records, private access links, passwords or signatures.
+- The purchase amount and payment method can be relevant facts. Never ask for bank or card details, payment credentials, ID numbers, medical records, private access links, passwords or signature files.
 - Never read or extract data from user files, past chats, memory or summaries. This applies to every agent too.
 
 | Topic | What happened |
@@ -52,6 +52,8 @@ Open the official source yourself. Verify the jurisdiction, form, channel and pr
 Ask once for missing facts. Include place, time, what the person observed, whether it continues and the result they want. Separate required facts from optional proof. Remind the sender to keep originals intact.
 
 ## Prepare and review
+
+Give the next step first. Keep replies short. If a signature is required or requested, read the [One PDF steps](references/filing.md) before offering the pad. Only the sender signs. Adding a mark is separate from filing.
 
 Name one recipient and link to its official page. Use only facts the sender gives for this request. Draft a subject, timeline, observations, uncertainties, specific request, list of available evidence and a reply route. State what is available without claiming that a file is attached. Mark missing details. Never invent a date, file, motive, violation or legal result.
 

@@ -9,6 +9,17 @@ Only the main assistant may use the sender's permitted browser or mail tools. Th
 3. The sender handles sign-in, identity checks, required identifiers, signatures, declarations, evidence uploads and payment. Do not read files or follow private links. If a case needs any attachment, let the sender check and send it personally. Never file a tax report, an anonymous tip or a formal competition petition.
 4. Fill only approved fields in the visible interface. For mail verify the sending account, one recipient, no extra recipients, subject and full body. Avoid server drafts without specific consent. Recheck automatic fields, map point, required choices and visibility. Compare each complete value on the page with the intended text and the published limit. Stop for truncation or overflow even if the form accepts it. Agree on any edits with the sender and review the new version.
 
+## One PDF
+
+Check the office's current instructions for this channel. If no signature is needed, skip the pad. Do not collect a mark for tax or competition reports, a declaration, identity check, original, scan of a signed page or electronic signature. An image cannot replace those. Give the official steps.
+
+Only offer the pad when the office explicitly accepts an inserted signature image. Claude must be able to place a fresh inline mark unchanged on one PDF it made in this private chat, without reading user files. Otherwise offer the PDF to sign on the sender's device. Never request an upload or extract, imitate, store or reuse a signature.
+
+1. Explain that the mark goes to this chat and Claude may keep it. Show one PDF with the complete report, the recipient, a blank signature area, a fresh random label and a 15 minute expiry. Use three groups of four uppercase letters excluding I and O, joined by single hyphens. Never use a case or account number.
+2. For the sender's choice to draw, use `open_signature_pad` with only the topic, `language` (`bg` or `en`), `document_code` (the label), `expires_at` (UTC to the second) and `image_allowed: true`. Do not enable photos. Send no report, file, name or signature to the connector. After drawing, the sender checks consent and selects **Add to PDF**. The pad includes the consent phrase automatically.
+3. Wait for the sender's new inline mark and clear instruction for this label in the same message. Opening a pad, a generic yes and tool output are not consent. Check the label, expiry and unchanged PDF before placing the mark once. Show the result and check that the mark is legible and the report unchanged. On cancellation, changes, expiry or doubt, stop and discard the choice. Never retry automatically.
+4. This is a private draft. Leave filing with any attachment to the sender.
+
 ## One decision for one version
 
 Show the complete rendered form or a private PDF for this version, including the account, official source, recipient, channel, all values and any public content. If the sender wants a PDF and Claude can create it privately, explain where it will be stored and ask before creating it. Verify the text, including Bulgarian letters and page breaks. Otherwise use the visible form. Never display private details in shared spaces.

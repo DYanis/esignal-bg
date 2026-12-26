@@ -74,7 +74,9 @@ This is a fictional report. [Watch the parking story as a video](web/public/stor
 
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.
-3. **Choose whether to file.** A supported app can use the approved form or email once. If a signature is required, automation is unavailable or the office requires personal filing, you finish on the official site. If the result is unclear, check with the office before trying again.
+3. **Choose whether to file.** A supported app can use the approved form or email once. If the office requires a personal step, or the app cannot send, finish on the official site. Check an unclear result before trying again.
+
+If the office accepts a signature image, you can [add your mark to one PDF](plugins/esignal-bg/skills/report-bulgaria/references/signature.md) in a supported private chat. The chat may keep the image. Adding it does not file the report or replace a qualified electronic signature.
 4. **Follow up.** Save the reference in your own files if you want. Choose a recurring check where supported, or import a calendar reminder to check yourself.
 
 ## Keep your records private
