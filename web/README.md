@@ -17,6 +17,8 @@ Open [the local home page](http://localhost:3000). Local totals start in memory.
 
 The country download checks the file against the published SHA-256 sum. Without the file, local development uses the browser language. Production needs the file.
 
+For an offline check of the signature pad, install the Playwright Chromium browser once with `npx playwright install chromium --only-shell`. Run `npm run test:signature`. This uses a simulated chat and a geometric mark.
+
 ## Link to the public listings
 
 The Claude button opens [eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory). Leave `CLAUDE_PLUGIN_URL` unset to use this link. An empty value sends visitors to the local setup steps instead. You can also set a verified Claude Marketplace plugin URL.
@@ -32,6 +34,9 @@ The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It us
 | `get_reporting_guide` | A topic code and `bg` or `en` | An office, checklist, example and official links |
 | `get_report_statistics` | None | Total reports sent and receipts shared |
 | `share_report_count` | An outcome and separate consent | Updated totals after one voluntary contribution |
+| `open_signature_pad` | Topic, language, random label, expiry and image settings | A private chat control for one reviewed PDF |
+
+Run `npm run build` after changing the pad. The check command and Docker build include this step. The pad runs without network access. The sender can share a new mark directly with the active chat after an explicit choice. The server cannot see the mark or PDF. A host without image messaging needs a personal signing step. A signature image does not replace a qualified electronic signature.
 
 The topic codes are `parking`, `driving`, `consumer`, `tax`, `competition`, `health`, `food` and `unsure`. Use [the public directory](topics.mjs) to check links. The [filing guide](../plugins/esignal-bg/skills/report-bulgaria/references/filing.md) explains when each count applies. Never send text, evidence, contacts or case numbers to these tools. Never test a write against the live service.
 

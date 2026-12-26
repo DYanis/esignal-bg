@@ -1,9 +1,14 @@
+import { readFileSync } from 'node:fs'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
 import { topics } from './topics.mjs'
 import { outcomes } from './statistics.mjs'
 import pkg from './package.json' with { type: 'json' }
+
+const padUri = 'ui://esignal-bg/signature-v1.html'
+const padHtml = readFileSync(new URL('./dist/signature.html', import.meta.url), 'utf8')
+const padMime = 'text/html;profile=mcp-app'
 
 const readOnly = {
   readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false
@@ -22,6 +27,35 @@ function failure(text) {
   return { isError: true, content: [{ type: 'text', text }] }
 }
 
+function addSignaturePad(server, publicURL) {
+  const ui = { domain: publicURL, prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }
+  server.registerResource('signature', padUri, { mimeType: padMime, _meta: { ui } }, () => ({
+    contents: [{ uri: padUri, mimeType: padMime, text: padHtml, _meta: { ui } }]
+  }))
+  server.registerTool('open_signature_pad', {
+    ...toolLabels('Add a signature to one PDF', readOnly),
+    description: 'Opens a pad for the sender after they review one PDF and request a signature image. Only when the office explicitly accepts an image. Use the temporary label from the preview. Never pass a PDF, signature, personal data or case number here. The pad can share the mark with this chat only with consent. It cannot file a report.',
+    inputSchema: z.strictObject({
+      topic: z.enum(['parking', 'driving', 'consumer', 'health', 'food']),
+      language: z.enum(['bg', 'en']),
+      document_code: z.string().length(14).regex(/^[A-HJ-NP-Z]{4}(-[A-HJ-NP-Z]{4}){2}$/),
+      expires_at: z.iso.datetime({ precision: 0 }).describe('UTC expiry of the preview, within 15 minutes.'),
+      allow_photo: z.boolean().optional().describe('Enable a cropped photo only if the host and edition allow user files. Omit in Claude.'),
+      image_allowed: z.literal(true).describe('The receiving office explicitly accepts a signature image.')
+    }),
+    _meta: { ui: { resourceUri: padUri, visibility: ['model'] }, 'openai/outputTemplate': padUri }
+  }, ({ topic, language, document_code, expires_at, allow_photo = false }) => {
+    const remaining = Date.parse(expires_at) - Date.now()
+    if (!(remaining > 0 && remaining <= 900_000)) return failure('Start from a fresh PDF preview.')
+    return {
+      structuredContent: { title: topics[topic][language].title, language, document_code, expires_at, allow_photo },
+      content: [{ type: 'text', text: language === 'bg'
+        ? 'Ако полето за подпис не се вижда, попитайте за друг начин. Сигналът не е подаден.'
+        : 'If the pad is unavailable, ask about another way to sign. No report has been sent.' }]
+    }
+  })
+}
+
 function createServer({ statistics, allowCount, publicURL }) {
   const server = new McpServer({
     name: pkg.name, title: 'eSignal.bg', version: pkg.version,
@@ -30,7 +64,7 @@ function createServer({ statistics, allowCount, publicURL }) {
       { src: publicURL + '/favicon-32.png', mimeType: 'image/png', sizes: ['32x32'] }
     ]
   }, {
-    instructions: 'Public guidance for reporting problems in Bulgaria and optional community counts. Inputs are limited to topic and language codes or a count outcome with explicit consent. No personal data, reports, evidence or case numbers are accepted. This service cannot file a report or look up a private case.'
+    instructions: 'Public guidance for Bulgaria, an optional signature pad and voluntary community counts. The pad takes only a topic, language, temporary label, expiry and image settings. Leave the photo option off in Claude. Never send personal data, reports, signatures, evidence or case numbers to these tools. This service cannot file a report or look up a private case.'
   })
 
   server.registerTool('get_reporting_guide', {
@@ -64,6 +98,7 @@ function createServer({ statistics, allowCount, publicURL }) {
     const updated = statistics.count(outcome, consent)
     return updated ? result(updated) : failure('No previously shared submission is available for this receipt.')
   })
+  addSignaturePad(server, publicURL)
   return server
 }
 

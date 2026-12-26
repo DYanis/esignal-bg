@@ -437,6 +437,51 @@ test('MCP clients get the public swallow icons at their actual sizes', async t =
   }
 })
 
+test('the signature pad accepts only public choices and a short-lived random PDF label', async t => {
+  const url = await listen(t)
+  const client = new Client({ name: 'signature-check', version: '1.0.0' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp')))
+  t.after(() => client.close())
+  const { tools } = await client.listTools()
+  const tool = tools.find(t => t.name === 'open_signature_pad')
+  assert.equal(tool.annotations.readOnlyHint, true)
+  const uri = tool._meta.ui.resourceUri
+  assert.equal(tool._meta['openai/outputTemplate'], uri)
+  const { contents: [resource] } = await client.readResource({ uri })
+  assert.equal(resource.mimeType, 'text/html;profile=mcp-app')
+  assert.deepEqual(resource._meta.ui.csp, { connectDomains: [], resourceDomains: [] })
+  assert.equal(resource._meta.ui.domain, publicURL)
+  assert.match(resource.text, /<canvas /)
+  assert.match(resource.text, /connect-src 'none'/)
+  const input = {
+    topic: 'parking', language: 'bg', document_code: 'ABCD-EFGH-JKLM',
+    expires_at: new Date(Date.now() + 600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    image_allowed: true
+  }
+  const call = args => client.callTool({ name: tool.name, arguments: args })
+  for (const language of ['bg', 'en']) {
+    const data = await call({ ...input, language })
+    assert.deepEqual(data.structuredContent, {
+      title: topics.parking[language].title, language,
+      document_code: input.document_code, expires_at: input.expires_at, allow_photo: false
+    })
+    assert.ok(!resource.text.includes(input.document_code))
+  }
+  assert.equal((await call({ ...input, allow_photo: true })).structuredContent.allow_photo, true)
+  for (const change of [
+    { topic: 'tax' }, { topic: 'competition' }, { topic: 'unsure' }, { image_allowed: false },
+    { document_code: 'real case 1' }, { document_code: 'AAAA-BBBB-CCCC\n' },
+    { expires_at: '2021-01-01T10:00:00Z' }, { expires_at: '2100-01-01T10:00:00Z' },
+    { image: 'private-test-input' }, { file: 'private-test-input' }, { case_id: 'private-test-input' }
+  ]) {
+    const response = await call({ ...input, ...change })
+    assert.equal(response.isError, true)
+    assert.ok(!JSON.stringify(response).includes('private-test-input'))
+  }
+  assert.deepEqual((await client.callTool({ name: 'get_report_statistics', arguments: {} }))
+    .structuredContent, { submitted: 0, receipts: 0 })
+})
+
 test('an MCP client can read all guides and share only an explicit count', async t => {
   const url = await listen(t)
   const client = new Client({ name: 'local-check', version: '1.0.0' })
@@ -447,8 +492,9 @@ test('an MCP client can read all guides and share only an explicit count', async
   assert.equal(server.title, 'eSignal.bg')
   assert.equal(server.version, pkg.version)
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
-  assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])
+  assert.deepEqual(tools.map(tool => tool.name),
+    ['get_reporting_guide', 'get_report_statistics', 'share_report_count', 'open_signature_pad'])
+  assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false, true])
   for (const { title, annotations } of tools) {
     assert.ok(title?.trim())
     assert.equal(annotations.title, title)
