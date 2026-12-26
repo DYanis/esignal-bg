@@ -50,7 +50,7 @@ class LocalFiles(unittest.TestCase):
     def call(self, op, **args):
         return local.execute(dict(op=op, **args))
 
-    def signature_request(self, saved=False):
+    def signature_request(self, saved=False, **options):
         from PIL import Image, ImageDraw
         image = Image.new("RGB", (380, 120), "white")
         # A geometric test mark, never a person's signature.
@@ -59,10 +59,11 @@ class LocalFiles(unittest.TestCase):
         path = self.home / "mark.png"
         image.save(path)
         draft = self.call("preview_signature", report=self.report, save_case=saved,
-                          image_allowed=True)
+                          image_allowed=True, **options)
         return draft, dict(op="add_signature", case_id=draft["case_id"],
                            authorization=draft["signature_text"], digest=draft["digest"],
-                           report=self.report, image=str(path))
+                           report=self.report, image=str(path),
+                           image_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_signature_is_a_separate_one_document_choice(self):
         draft, apply = self.signature_request(saved=True)
@@ -83,7 +84,7 @@ class LocalFiles(unittest.TestCase):
         self.assertFalse(before[-1].images)
         signed = self.run_cli(apply)
         self.assertEqual(signed["status"], "preview")
-        self.assertNotEqual(draft["pdf"], signed["pdf"])
+        self.assertEqual(draft["pdf"], signed["pdf"])
         self.assertNotEqual(draft["digest"], signed["digest"])
         self.assertNotIn("document_code", signed)
         after = PdfReader(signed["pdf"]).pages
@@ -124,6 +125,60 @@ class LocalFiles(unittest.TestCase):
                           channel="manual"), save_case=False, image_allowed=accepted)
         with self.assertRaises(Rejected):
             self.call("preview", report=self.report, save_case=False, view="signature")
+        with self.assertRaises(Rejected):
+            self.signature_request(signature_language="other")
+
+    def test_signature_consent_follows_the_chat_language_for_one_document(self):
+        for document, chat in (("bg", "en"), ("en", "bg")):
+            self.report["lang"] = document
+            draft, apply = self.signature_request(signature_language=chat)
+            self.assertEqual(draft["signature_language"], chat)
+            code = draft["document_code"]
+            replies = {
+                "en": f"Add my signature only to PDF {code}. Do not send the report.",
+                "bg": f"Добави този мой подпис само в PDF {code}. Не изпращай сигнала.",
+            }
+            self.assertEqual(draft["signature_text"], replies[chat])
+            with self.assertRaisesRegex(Rejected, "signature_mismatch"):
+                local.execute(apply | {"authorization": replies[document]})
+            signed = local.execute(apply)
+            label = "Подпис" if document == "bg" else "Signature"
+            self.assertIn(label, PdfReader(signed["pdf"]).pages[-1].extract_text())
+
+    def test_signature_uses_one_managed_pdf_and_rejects_legacy_approval(self):
+        draft, apply = self.signature_request()
+        key = draft["case_id"]
+        path = self.folder / (key + ".pdf")
+        for preview in (draft, None):
+            if preview is None:
+                preview = local.execute(apply)
+            case = self.stored()["cases"][key]
+            self.assertEqual(case["view"], "pdf")
+            self.assertEqual(list(self.folder.glob("*.pdf")), [path])
+            self.assertEqual(str(path), preview["pdf"])
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), case["pdf_hash"])
+            # Older versions clean up this path but must never claim a signature preview.
+            legacy = [key, case["expires_at"], case["saved"], self.report,
+                      local.validate_report(self.report, self.folder), "pdf", case["pdf_hash"]]
+            self.assertNotEqual(hashlib.sha256(local.encode(legacy)).hexdigest(), preview["digest"])
+        self.call("delete_case", case_id=key, confirm=True)
+        self.assertFalse(path.exists())
+
+    def test_signature_requires_the_mark_received_with_the_instruction(self):
+        from PIL import Image, ImageDraw
+        draft, apply = self.signature_request()
+        path = Path(apply["image"])
+        missing = dict(apply)
+        del missing["image_sha256"]
+        with self.assertRaises(Rejected):
+            local.execute(missing)
+        other = Image.new("RGB", (380, 120), "white")
+        ImageDraw.Draw(other).line([(70, 10), (230, 60)], width=5, fill="black")
+        other.save(path)
+        with self.assertRaisesRegex(Rejected, "changed_image"):
+            local.execute(apply)
+        self.assertFalse(PdfReader(draft["pdf"]).pages[-1].images)
+        self.assertNotIn(apply["image_sha256"], str(self.stored()))
 
     def test_signature_refuses_swapped_files_cancel_and_expiry(self):
         draft, apply = self.signature_request()
@@ -164,7 +219,7 @@ class LocalFiles(unittest.TestCase):
         with patch.object(local, "read_mark", side_effect=change_preview):
             with self.assertRaisesRegex(Rejected, "preview_changed"):
                 local.execute(apply)
-        self.assertFalse(list(self.folder.glob("*-signed.pdf")))
+        self.assertEqual(Path(draft["pdf"]).read_bytes(), b"edited")
 
         _, apply = self.signature_request()
         signed = local.execute(apply)
@@ -189,11 +244,11 @@ class LocalFiles(unittest.TestCase):
         for data in (b"not an image", b"x" * (4 * 1024 * 1024 + 1)):
             path.write_bytes(data)
             with self.assertRaises(Rejected):
-                local.execute(apply)
+                local.execute(apply | {"image_sha256": hashlib.sha256(data).hexdigest()})
         for mode, fill in (("RGB", "white"), ("RGBA", (0, 0, 0, 0))):
             Image.new(mode, (200, 80), fill).save(path)
-            with self.assertRaises(Rejected):
-                local.execute(apply)
+            with self.assertRaisesRegex(Rejected, "invalid_image"):
+                local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         path.write_bytes(image)
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(self.run_cli, [apply, apply]))
@@ -214,7 +269,7 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, "signature_in_evidence"):
             local.execute(request)
 
-    def test_signature_photo_has_no_metadata_and_delete_cleans_both_pdfs(self):
+    def test_signature_photo_has_no_metadata_and_delete_cleans_the_pdf(self):
         from PIL import Image
         self.report.update(channel="email", to="office@example.invalid")
         self.report["fields"]["subject"] = "Example"
@@ -225,7 +280,8 @@ class LocalFiles(unittest.TestCase):
             exif = Image.Exif()
             exif[315] = "private-photo-owner"
             mark.save(photo, exif=exif)
-        signed = local.execute(apply | {"image": str(photo)})
+        signed = local.execute(apply | {"image": str(photo),
+                                        "image_sha256": hashlib.sha256(photo.read_bytes()).hexdigest()})
         self.assertNotIn(b"private-photo-owner", Path(signed["pdf"]).read_bytes())
         embedded = PdfReader(signed["pdf"]).pages[-1].images[0].image
         self.assertFalse(embedded.getexif())
@@ -245,10 +301,10 @@ class LocalFiles(unittest.TestCase):
             original = mark.copy()
         original.save(path, save_all=True, append_images=[Image.new("RGB", original.size)])
         with self.assertRaisesRegex(Rejected, "invalid_image"):
-            local.execute(apply)
+            local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         original.resize((3001, 2000)).save(path)
         with self.assertRaisesRegex(Rejected, "invalid_image"):
-            local.execute(apply)
+            local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
 
     def test_signature_belongs_on_last_page_and_never_approves_manual_filing(self):
         self.report.update(channel="manual", lang="en")

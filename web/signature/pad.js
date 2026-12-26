@@ -83,10 +83,13 @@ function error(text) {
 
 function open(data) {
   if (closed) return
+  // A tool argument alone cannot tell us whether this client supports photos.
+  const host = app.getHostVersion()?.name.toLowerCase()
+  const photo = data?.allow_photo === true && (host === 'chatgpt' || host === 'codex')
   if (active) {
     if (data?.document_code !== active.code || data.expires_at !== active.expires ||
         data.title !== active.title || data.language !== active.language ||
-        (data.allow_photo === true) !== active.photo) cancel()
+        photo !== active.photo) cancel()
     return
   }
   clearTimeout(timer)
@@ -102,13 +105,13 @@ function open(data) {
   const message = capabilities?.message
   const extended = capabilities?.experimental?.['openai/message']
   if (!message?.text || (!message.image && !extended)) {
-    finish(fallback(data.allow_photo === true))
+    finish(fallback(photo))
     return
   }
   const timeLeft = Date.parse(data.expires_at) - Date.now()
   if (!(timeLeft > 0 && timeLeft <= 900_000)) return expired()
   active = {
-    code: data.document_code, expires: data.expires_at, photo: data.allow_photo === true,
+    code: data.document_code, expires: data.expires_at, photo,
     title: data.title, language: data.language
   }
   timer = setTimeout(expired, timeLeft)
@@ -123,7 +126,7 @@ function open(data) {
     draw: t('Рисуване', 'Draw'), photo: t('Снимка', 'Photo'),
     hint: t('Подпишете се тук', 'Sign here'),
     undo: t('Отмени', 'Undo'), clear: t('Изчисти', 'Clear'),
-    pick: t('Изберете снимка само на подписа', 'Choose a photo of just your signature'),
+    pick: t('Изберете снимка на подписа си за този PDF', 'Choose a photo of your new mark for this PDF'),
     apply: t('Добави в PDF', 'Add to PDF')
   }
   for (const [id, label] of Object.entries(labels)) byId(id).querySelector('span').textContent = label

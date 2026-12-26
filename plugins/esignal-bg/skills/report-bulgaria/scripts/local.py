@@ -20,8 +20,8 @@ DNS = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 OPS = {
     "preview": ("report save_case", "font view"),
-    "preview_signature": ("report save_case image_allowed", "font"),
-    "add_signature": ("case_id report digest image authorization", "font"),
+    "preview_signature": ("report save_case image_allowed", "font signature_language"),
+    "add_signature": ("case_id report digest image image_sha256 authorization", "font"),
     "claim": ("case_id report digest approval", ""),
     "handoff": ("case_id", ""),
     "cancel_preview": ("case_id", ""),
@@ -146,8 +146,12 @@ def office_digest(data):
 
 
 def approval_digest(case, report, evidence):
-    return sha256(encode([case["case_id"], case["expires_at"], case["saved"],
-                          report, evidence, case["view"], case.get("pdf_hash")]))
+    parts = [case["case_id"], case["expires_at"], case["saved"],
+             report, evidence, case["view"], case.get("pdf_hash")]
+    # Older helpers share this folder. They can delete the PDF but must not claim it.
+    if "signature" in case:
+        parts.extend([case["signature"], case["signature_language"]])
+    return sha256(encode(parts))
 
 
 def approval_text(case):
@@ -157,7 +161,7 @@ def approval_text(case):
 
 def signature_text(case):
     code = case["document_code"]
-    if case["lang"] == "bg":
+    if case["signature_language"] == "bg":
         return f"Добави този мой подпис само в PDF {code}. Не изпращай сигнала."
     return f"Add my signature only to PDF {code}. Do not send the report."
 
@@ -178,10 +182,12 @@ def preview(request, folder, cases, exports):
     evidence = validate_report(report, folder)
     view = request.get("view", "pdf")
     require(view in ("pdf", "form"))
-    if request["op"] == "preview_signature":
+    signing = request["op"] == "preview_signature"
+    if signing:
         require(request["image_allowed"] is True and report["topic"] not in ("tax", "competition"),
                 "signature_unavailable")
-        view = "signature"
+        language = request.get("signature_language", report["lang"])
+        require(language in ("bg", "en"))
     if view == "form":
         require(report["channel"] == "form" and "font" not in request)
     case_id = uuid.uuid4().hex
@@ -195,10 +201,12 @@ def preview(request, folder, cases, exports):
     }
     result = {"case_id": case_id, "expires_at": case["expires_at"], "status": "preview"}
     if view != "form":
-        if view == "signature":
+        if signing:
             # The pad sees a random matching label, never a case ID or a report hash.
             letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
             code = "-".join("".join(secrets.choice(letters) for _ in range(4)) for _ in range(3))
+            case["signature"] = "required"
+            case["signature_language"] = result["signature_language"] = language
             case["document_code"] = result["document_code"] = code
             result["signature_text"] = signature_text(case)
             pdf = document_pdf(report, request.get("font"))
@@ -217,7 +225,7 @@ def preview(request, folder, cases, exports):
     case["digest"] = approval_digest(case, report, evidence)
     cases[case_id] = case
     result["digest"] = case["digest"]
-    if report["channel"] != "manual" and view != "signature":
+    if report["channel"] != "manual" and not signing:
         result["approval_text"] = approval_text(case)
     return result
 
@@ -235,23 +243,24 @@ def read_stable(path, limit, changed, *, private=False):
 
 
 def check_pdf(folder, case):
-    suffix = "-signed.pdf" if case["view"] == "signed" else ".pdf"
-    path = folder / (case["case_id"] + suffix)
+    path = folder / (case["case_id"] + ".pdf")
     data = read_stable(path, 16 * 1024 * 1024, "preview_changed", private=True)
     require(sha256(data) == case["pdf_hash"], "preview_changed")
     return str(path)
 
 
-def read_mark(path, folder, evidence):
+def read_mark(path, folder, evidence, expected):
     plugin = Path(__file__).resolve().parents[3]
     require(folder not in path.parents and plugin not in path.parents, "unsafe_path")
     data = read_stable(path, 4 * 1024 * 1024, "changed_image")
-    require(sha256(data) not in {file["sha256"] for file in evidence}, "signature_in_evidence")
+    require(sha256(data) == expected, "changed_image")
+    require(expected not in {file["sha256"] for file in evidence}, "signature_in_evidence")
     return data
 
 
 def add_signature(request, folder, case, exports):
-    require(case["status"] == "preview" and case["view"] == "signature", "signature_unavailable")
+    require(case["status"] == "preview" and case.get("signature") == "required",
+            "signature_unavailable")
     require(request["authorization"] == signature_text(case) and request["digest"] == case["digest"],
             "signature_mismatch")
     report = request["report"]
@@ -260,14 +269,13 @@ def add_signature(request, folder, case, exports):
     check_pdf(folder, case)
     font = text(request["font"], 2048) if "font" in request else None
     require(sha256(document_pdf(report, font)) == case["pdf_hash"], "preview_changed")
-    image = read_mark(Path(text(request["image"], 2048)), folder, evidence)
+    image = read_mark(Path(text(request["image"], 2048)), folder, evidence, request["image_sha256"])
     pdf = document_pdf(report, font, image)
-    check_pdf(folder, case)
+    path = Path(check_pdf(folder, case))
     require(case["created_at"] <= now().strftime(UTC) < case["expires_at"], "expired")
-    path = folder / f"{case['case_id']}-signed.pdf"
     exports[path] = pdf
     del case["document_code"]
-    case["view"] = "signed"
+    case["signature"] = "added"
     case["pdf_hash"] = sha256(pdf)
     case["digest"] = approval_digest(case, report, evidence)
     result = {k: case[k] for k in ("case_id", "expires_at", "status", "digest")}
@@ -277,10 +285,8 @@ def add_signature(request, folder, case, exports):
     return result
 
 
-def remove_pdfs(folder, case):
-    key = case["case_id"]
-    remove_private(folder / f"{key}.pdf")
-    remove_private(folder / f"{key}-signed.pdf")
+def remove_pdf(folder, case):
+    remove_private(folder / (case["case_id"] + ".pdf"))
     case.pop("document_code", None)
     case.pop("pdf_hash", None)
 
@@ -289,12 +295,12 @@ def use_preview(request, folder, cases, case):
     require(case["status"] == "preview", "preview_unavailable")
     case_id = case["case_id"]
     if request["op"] == "cancel_preview":
-        if case["view"] in ("signature", "signed"):
-            remove_pdfs(folder, case)
+        if "signature" in case:
+            remove_pdf(folder, case)
         del case["fingerprint"]
         change(case, "cancelled", "local")
         return {"case_id": case_id, "status": "cancelled"}
-    require(case["view"] != "signature", "signature_required")
+    require(case.get("signature") != "required", "signature_required")
     result = {"case_id": case_id}
     status = "handoff"
     if request["op"] == "claim":
@@ -309,7 +315,7 @@ def use_preview(request, folder, cases, case):
     # Check the PDF after reading potentially large attachments.
     if case["view"] != "form":
         pdf = check_pdf(folder, case)
-        if case["view"] == "signed":
+        if case.get("signature") == "added":
             result["report_pdf"] = pdf
     started = now()
     require(case["created_at"] <= started.strftime(UTC) < case["expires_at"], "expired")
@@ -449,7 +455,7 @@ def dispatch(request, folder, state, exports):
             continue
         if "digest" in case and current >= case["expires_at"]:
             if "pdf_hash" in case:
-                remove_pdfs(folder, case)
+                remove_pdf(folder, case)
             del case["digest"]
             if case["saved"] and case["status"] == "preview":
                 change(case, "expired", "local")
@@ -483,7 +489,7 @@ def dispatch(request, folder, state, exports):
     if op == "reminder":
         return reminder(request, folder, case, exports)
     require(op == "delete_case")
-    remove_pdfs(folder, case)
+    remove_pdf(folder, case)
     remove_private(folder / f"{key}.ics")
     del cases[key]
     return {"deleted": True}

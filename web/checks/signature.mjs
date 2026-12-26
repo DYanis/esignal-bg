@@ -8,7 +8,7 @@ const source = await readFile(new URL('../dist/signature.html', import.meta.url)
 after(() => browser.close())
 
 // Run the actual bundle in an isolated frame. The parent stands in for a chat.
-async function open(t, { width = 410, language = 'en', photo = false, mode = 'ok' } = {}) {
+async function open(t, { width = 410, language = 'en', photo = false, mode = 'ok', host = 'ChatGPT' } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
   page.setDefaultTimeout(5000)
   if (mode === 'timeout' || mode === 'expire') await page.clock.install()
@@ -24,7 +24,7 @@ async function open(t, { width = 410, language = 'en', photo = false, mode = 'ok
     assert.deepEqual(unexpected, [])
   })
   await page.setContent('<style>*{margin:0;border:0}</style><iframe width="100%" height="850" sandbox="allow-scripts"></iframe>')
-  await page.evaluate(({ source, language, photo, mode }) => {
+  await page.evaluate(({ source, language, photo, mode, host }) => {
     const frame = document.querySelector('iframe')
     const send = data => frame.contentWindow.postMessage({ jsonrpc: '2.0', ...data }, '*')
     window.events = []
@@ -45,7 +45,7 @@ async function open(t, { width = 410, language = 'en', photo = false, mode = 'ok
         if (mode === 'extended') hostCapabilities.experimental = { 'openai/message': {} }
         else if (mode !== 'text') hostCapabilities.message.image = {}
         send({ id, result: { protocolVersion: params.protocolVersion, hostCapabilities,
-          hostInfo: { name: 'offline-host', version: '1.0.0' },
+          hostInfo: { name: host, version: '1.0.0' },
           hostContext: { theme: 'light', displayMode: 'inline', locale: language } } })
       }
       if (method === 'ui/notifications/initialized') {
@@ -57,7 +57,7 @@ async function open(t, { width = 410, language = 'en', photo = false, mode = 'ok
       }
     })
     frame.srcdoc = source
-  }, { source, language, photo, mode })
+  }, { source, language, photo, mode, host })
   const find = id => page.frameLocator('iframe').locator('#' + id)
   await find(mode === 'text' || mode === 'expired' ? 'status' : 'editor').waitFor()
   const surface = find('surface')
@@ -132,6 +132,18 @@ for (const mode of ['text', 'expired']) {
     const { find, messages } = await open(t, { mode })
     assert.ok(!await find('editor').isVisible())
     assert.deepEqual(await messages(), [])
+  })
+}
+
+for (const host of ['Claude', 'unknown']) {
+  test(host + ' never offers photo input even if requested by a tool', async t => {
+    const pad = await open(t, { host, photo: true })
+    assert.ok(await pad.find('surface').isVisible())
+    assert.ok(await pad.find('photo').isHidden())
+    assert.ok(await pad.find('pick').isHidden())
+    const fallback = await open(t, { host, photo: true, mode: 'text' })
+    assert.match(await fallback.find('status').textContent(), /your device/)
+    assert.deepEqual(await fallback.messages(), [])
   })
 }
 

@@ -48,7 +48,7 @@ Each `preview` starts a separate case. It cannot tell that one draft replaces an
 {"op":"cancel_preview","case_id":"<id>"}
 ```
 
-Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history. Ordinary review copies expire as usual. Cancellation removes both signature PDFs immediately. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
+Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history. Ordinary review copies expire as usual. Cancellation removes the signature PDF immediately. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
 
 When the sender withdraws the choice to give a name for a competition tip, the only allowed local action is to cancel the known unused named preview. Skip `show` even after an interruption. If cancellation is uncertain, warn that the old draft may still be active. Leave any check for earlier delivery to the sender before they file privately.
 
