@@ -1,6 +1,6 @@
 ---
 name: report-bulgaria
-description: Use when finding a Bulgarian authority, drafting, editing or submitting a report, or checking public totals.
+description: Use when finding a Bulgarian authority, drafting, editing, signing or submitting a report, or checking public totals.
 ---
 
 # Report a problem in Bulgaria
@@ -14,7 +14,7 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 - For follow-up on any anonymous report, give private guidance only and stop. Skip tools, accounts, records, reminders and counts.
 - For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
 - If the report may already have gone through, pause filing and check the existing receipt. Never resubmit or count an uncertain attempt.
-- For public totals alone, use `get_report_statistics` without arguments. Give both numbers, even when zero. Explain that sharing is voluntary and counts are unverified. Never add a count or infer a private case status.
+- Only for a separate question about public report and receipt totals, use `get_report_statistics` without arguments if available. Give both figures, including zero. These voluntary totals are unverified. They do not measure installs or show private case status. Never add a count.
 - Check the incident country. Ask if unclear. For another country, a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call.
 
 ## Find one recipient
@@ -46,9 +46,11 @@ Open the official source yourself. Check the office, channel, address, current f
 
 Ask one short group of questions. Distinguish required facts from optional proof. Ask for available photos, clips, receipts or messages only if missing and useful. State what is missing if required evidence is unavailable. Never invent details, dates, attachments, motives, legal findings or file numbers. Preserve originals. Use only approved copies stripped of unrelated people and private details. Check exactly what will be public.
 
-Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. Ask the user to supply restricted fields and files directly to the authority, outside this workflow. The user handles sign-in, verification challenges, declarations, signature and payment. Do not see or store secrets.
+Do not request or process identity numbers, credentials, login codes, medical records, payment card data or other restricted information. The sender supplies these directly to the office and handles sign-in, identity checks, declarations, signing and payment. Never ask for secrets.
 
 ## Prepare a private draft
+
+Give the next step first. Keep replies short. If a signature is required or requested, check [how to sign one PDF](references/signature.md) before offering the pad. Only the sender signs. Adding their image requires consent for that exact PDF.
 
 Name the office and show a verified link. Explain which contact fields it needs and why. Use only those fields. For local storage or reuse follow [personal contacts](../report-profile/SKILL.md). The user may decline storage. Warn that chat and mail providers have their own retention rules.
 
@@ -58,10 +60,10 @@ Write a short subject, factual timeline, place, direct observations, uncertainty
 
 Use [the browser and approval steps](references/filing.md) for all staging and sending. Show the complete draft as a private PDF or on the official form. Explain any public fields. Obtain the sender's fresh, explicit final approval of this exact version immediately before one send. Approval to prepare, save or upload never authorizes sending. On a change or cancellation, stop and use [cancel_preview](references/local-files.md) on the old draft before making any edits.
 
+For an eligible report, offer one send action, `Изпрати` in Bulgarian or `Send` in English. Bind it to this destination and the exact draft the sender reviewed. Never offer, mention or call statistics tools during filing or follow-up.
+
 Respect manual routes. Only the sender files tax reports and formal competition petitions. For other eligible reports, use a supported browser or email tool for one approved action only. Never use the public MCP service, project support form or GitHub to file. If you cannot show and verify the full draft, establish approval, or safely perform the action, let the sender finish on the official page. Do not retry an uncertain result.
 
 ## Record the result
 
 Check for a new receipt matching this attempt. Distinguish a draft, manual handoff, uncertain delivery, transmission, acknowledgement and registration. Give the user safe references and the next step privately. Leave access codes with the sender. Offer [follow-up](../report-follow-up/SKILL.md), including records in their files and a choice of recurring checks.
-
-Only after a real, confirmed outcome, offer to share one optional count with the public service. Explain what changes and that it cannot be undone. Never assume permission, count a test or infer consent from filing. Follow the [count rules](references/filing.md). Skip this for anonymous tips and uncertain results.

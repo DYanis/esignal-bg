@@ -28,12 +28,14 @@ In Claude Code, enter each command separately.
 /plugin install esignal-bg@esignal
 ```
 
-See [installation and examples](https://esignal.bg/en/install). The plugin includes ten skills. Two helpers check public sources in apps that support them. The optional online connection provides guides and community totals with no account. A connection by itself does not install the skills.
+See [installation and examples](https://esignal.bg/en/install). The plugin includes ten skills. Two helpers check public sources in apps that support them. The optional online connection provides public guides without an account. A connection by itself does not install the skills.
 
 For local records use a private computer with Python 3.11 or newer. The PDF option also needs ReportLab and a TrueType font with Bulgarian letters. A visible form review works without ReportLab. See [local file controls](skills/report-bulgaria/references/local-files.md). If private files are unavailable, you can still ask for a draft and keep your own copy.
 
 ## Privacy and help
 
-The public server takes a topic and a language for a guide. Sharing a count is a separate choice. Never send the server report text, contacts, evidence or reference numbers. Your chat app and the receiving authority have their own rules.
+If the office accepts a signature image, ask to [sign one PDF](skills/report-bulgaria/references/signature.md). In a supported private chat, draw your mark or choose a cropped photo where available. Confirm that PDF and review the result. The chat may keep the mark. The public server receives a temporary label and settings, never the mark or PDF. Signing does not send anything to the office.
+
+The public server takes a topic and a language for a guide. Filing or checking a report sends no statistics. Never send the server report text, contacts, evidence or reference numbers. Your chat app and the receiving authority have their own rules.
 
 [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)

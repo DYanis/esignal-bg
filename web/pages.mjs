@@ -1,9 +1,9 @@
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Banknote, BookOpen, Building2,
+  ArrowLeft, ArrowRight, ArrowUpRight, Banknote, BookOpen, Building2,
   Cable, CalendarClock, CalendarRange, CalendarSync, Camera, CarFront, Check,
   ChevronDown, ChevronRight, CodeXml, Contact, Copy, Download, Eye, EyeOff,
   FileText, GitFork, Goal, Handshake, Images, Info, LayoutGrid, LifeBuoy, LockKeyhole,
-  MapPin, Menu, MessagesSquare, MessageSquareText, Package, ReceiptText, Send,
+  MapPin, Menu, MessagesSquare, MessageSquareText, Package, ReceiptText,
   ShoppingCart, Sparkles, SquareTerminal, Store, Tag, TrafficCone, Video
 } from 'lucide'
 import { topics, urls } from './topics.mjs'
@@ -13,6 +13,7 @@ import { policies } from './policies.mjs'
 import pkg from './package.json' with { type: 'json' }
 
 const repo = 'https://github.com/DYanis/esignal-bg'
+export const pluginInstalls = 16
 const checklist = {
   parking: [
     [MapPin, 'Място', 'Location'], [CalendarClock, 'Дата и час', 'Date and time'],
@@ -116,7 +117,7 @@ function story(t) {
   </figure>`
 }
 
-function home({ t, base, statistics, listings, how, stats }) {
+function home({ t, base, listings, how, stats }) {
   const steps = [
     [stepIcons.chat, t('Опишете случая', 'Describe the issue'),
       t('Разкажете в чата какво се е случило. Асистентът ще попита за подробности и доказателства.',
@@ -135,7 +136,8 @@ function home({ t, base, statistics, listings, how, stats }) {
       <span><strong>${escape(title)}</strong><small>${escape(authority)}</small></span>
       ${icon(ChevronRight, 17)}</a>`
   })
-  const format = new Intl.NumberFormat(t('bg-BG', 'en-GB'))
+  const installs = pluginInstalls.toLocaleString(t('bg-BG', 'en-GB'))
+  const unit = pluginInstalls === 1 ? t('инсталация', 'install') : t('инсталации', 'installs')
   return `<section class="sky"><div class="intro wrap">
     <div class="introtext">
       <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
@@ -165,14 +167,8 @@ function home({ t, base, statistics, listings, how, stats }) {
     <div class="steps">${steps.map(([shape, label, detail]) =>
       `<div class="step"><span class="badge">${shape}</span><div><h3>${label}</h3><p>${detail}</p></div></div>`).join('')}</div>
   </section>
-  <section class="wrap${statistics.submitted >= 1000 ? ' large-totals' : ''}" id="stats" aria-label="${stats}">
-    <div><h2>${t('Сигнали в числа', 'Community totals')}</h2>
-      <p>${t('Данните са споделени по желание и не са проверени.',
-        'People choose whether to share a count. The totals are unverified.')}</p></div>
-    <div class="metric">${icon(Send, 24)}<b>${format.format(statistics.submitted)}</b>
-      <span>${t('Изпратени сигнали', 'Reports sent')}</span></div>
-    <div class="metric">${icon(BadgeCheck, 26)}<b>${format.format(statistics.receipts)}</b>
-      <span>${t('Получени потвърждения', 'Receipts received')}</span></div>
+  <section class="wrap" id="stats" aria-label="${stats}">
+    <h2 class="metric">${icon(Download, 24)}<b>${installs}</b> <span>${unit}</span></h2>
   </section>`
 }
 
@@ -187,7 +183,7 @@ function sectionStart({ t, base, topicId, topic, title, topicsLabel }) {
   const heading = topic ? title.replace(escape(topic.authority), `<em>${escape(topic.authority)}</em>`)
     : t('Добавете <em>eSignal.bg</em>', 'Add <em>eSignal.bg</em>')
   const description = topic ? escape(topic.summary)
-    : t('Безплатният плъгин помага да подадете сигнал в България. Връзката чрез MCP е само за справки и статистика.', 'The free plugin helps you file reports in Bulgaria. The MCP connection is for guides and statistics only.')
+    : t('Изберете къде ще използвате безплатния плъгин за сигнали в България.', 'Choose where to use the free plugin to report problems in Bulgaria.')
   return `<div class="page-top">
     <div>
       <a class="back" href="${base}${topic ? '#topics' : ''}">${icon(ArrowLeft, 18)} ${topic ? topicsLabel : t('Начало', 'Home')}</a>
@@ -318,7 +314,7 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
     ['claude', 'Claude', t('Чат и Cowork', 'Chat and Cowork'), claudeMark],
     ['codex', 'Codex', t('През терминала', 'In a terminal'), icon(SquareTerminal, 25)],
     ['claude-code', 'Claude Code', t('С две команди', 'Two commands'), icon(CodeXml, 25)],
-    ['mcp', 'MCP', t('Справки и статистика', 'Guides and totals'), icon(Cable, 25)]
+    ['mcp', 'MCP', t('Справки и подпис', 'Guides and signing'), icon(Cable, 25)]
   ]
   const badge = (id, mark) => `<span class="app-icon ${id}">${mark}</span>`
   const menu = apps.map(([id, name, hint, mark]) =>
@@ -362,8 +358,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       'Enter these commands one at a time in Claude Code.')}</p>
       ${copyBox('/plugin marketplace add DYanis/esignal-bg', t)}
       ${copyBox('/plugin install esignal-bg@esignal', t)}`,
-    mcp: `<p>${t('Връзката чрез MCP дава достъп до указанията и статистиката на eSignal.bg. Чрез нея не можете да подавате сигнали или да четете лични файлове.',
-      'MCP connects your chat to eSignal.bg guides and statistics. The connection cannot file reports or read your files.')}</p>
+    mcp: `<p>${t('Чрез MCP получавате указания и можете да добавите подпис към PDF, ако чатът го позволява. Връзката не подава сигнали и няма достъп до файловете ви.',
+      'MCP provides guides and a signature pad in supported chats. The connection cannot file reports or read your files.')}</p>
       <ol>
         <li>${t('В <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> изберете <b>+</b> и <b>Add custom MCP server</b> или отворете настройките за връзки в приложението си.',
           'In <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> choose <b>+</b> and <b>Add custom MCP server</b>, or open your app’s connector settings.')}</li>
@@ -376,8 +372,8 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
         <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">${t('Помощ за ChatGPT', 'ChatGPT help')} ${icon(ArrowUpRight, 17)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">${t('Помощ за Claude', 'Claude help')} ${icon(ArrowUpRight, 17)}</a>
       </div>
-      <p class="hint">${icon(Info, 18)}<span>${t('Не изпращайте лични данни към сървъра. След подаване можете да включите сигнала в общата статистика. Това е по избор и не може да се отмени.',
-        'Keep personal details out of server requests. After a successful filing, you can choose to add a count. This cannot be undone.')}</span></p>`
+      <p class="hint">${icon(Info, 18)}<span>${t('Не изпращайте лични данни към сървъра. Той не получава подписа или документа ви.',
+        'Keep personal details out of server requests. The server does not receive your signature or PDF.')}</span></p>`
   }
   return `<div class="setup">
     <nav class="app-menu" aria-label="${t('Приложения', 'Apps')}">
@@ -456,7 +452,7 @@ function searchData({ publicURL, base, canonical, language, name, description, h
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, page] }).replaceAll('<', '\\u003c')
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
+export function renderPage({ language, page, publicURL, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
   const topicId = page.startsWith('guide/') ? page.slice(6) : null
@@ -476,8 +472,8 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
       'Set up the free eSignal.bg plugin in ChatGPT, Codex or Claude. Follow the steps for your app or connect to MCP for guides.'),
     support: t('Свържете се с DYanis за проблем с плъгина или сайта. Не изпращайте тук сигнали до институции или лични документи.',
       'Contact DYanis for help with the plugin or website. Keep reports for public offices and personal documents out of support messages.'),
-    privacy: t('Вижте как да управлявате личния си профил, историята и напомнянията и какво се споделя при доброволно участие в статистиката.',
-      'Learn where the plugin saves your profile, case history and reminders, how to remove them and what the optional statistics include.'),
+    privacy: t('Вижте къде се пазят контактите, историята и напомнянията ви и как да добавите подпис към PDF в чата.',
+      'Learn where the plugin saves your contact details, history and reminders, how to remove them and how signing a PDF in chat works.'),
     terms: t('Как да използвате eSignal.bg за подготовка на сигнал, какво да проверите преди подаване и кога е нужно вашето одобрение.',
       'Read how to use eSignal.bg to prepare a report, what to check before you file and when your approval is needed.')
   }
@@ -512,7 +508,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
        <span>${short}</span>
      </a>`
   })
-  const context = { t, base, topicId, topic, title, topicsLabel, publicURL, statistics, listings, contactEnabled, demoAvailable, how, stats }
+  const context = { t, base, topicId, topic, title, topicsLabel, publicURL, listings, contactEnabled, demoAvailable, how, stats }
   let content
   if (!page) {
     content = home(context)

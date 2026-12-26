@@ -103,6 +103,19 @@ class Packages(unittest.TestCase):
         for case in cases["negative"]:
             self.assertEqual(set(case), {"description", "prompt"})
 
+    def test_filing_has_one_send_action_and_no_statistics_step(self):
+        for folder in (PLUGIN, DIRECTORY):
+            with self.subTest(edition=folder.name):
+                skills = folder / "skills"
+                common = (skills / "report-bulgaria/SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("`Изпрати`", common)
+                self.assertIn("`Send`", common)
+                self.assertIn("Never offer, mention or call statistics tools", common)
+                for file in skills.rglob("*.md"):
+                    text = file.read_text(encoding="utf-8")
+                    for action in ("share_report_count", "prepare_count", "confirm_count"):
+                        self.assertNotIn(action, text, file)
+
     def test_both_listings_use_the_same_swallow(self):
         icon = (PLUGIN / "assets/icon.png").read_bytes()
         self.assertTrue(icon.startswith(b"\x89PNG\r\n\x1a\n"))

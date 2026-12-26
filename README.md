@@ -44,7 +44,7 @@ Enter each command in a Claude Code session.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides, you can also add [the remote MCP connection](https://esignal.bg/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
@@ -74,7 +74,9 @@ This is a fictional report. [Watch the parking story as a video](web/public/stor
 
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.
-3. **Choose whether to file.** A supported app can use the approved form or email once. If a signature is required, automation is unavailable or the office requires personal filing, you finish on the official site. If the result is unclear, check with the office before trying again.
+3. **Choose whether to file.** A supported app can use the approved form or email once. If the office requires a personal step, or the app cannot send, finish on the official site. Check an unclear result before trying again.
+
+If the office accepts a signature image, you can [add your mark to one PDF](plugins/esignal-bg/skills/report-bulgaria/references/signature.md) in a supported private chat. The chat may keep the image. Adding it does not file the report or replace a qualified electronic signature.
 4. **Follow up.** Save the reference in your own files if you want. Choose a recurring check where supported, or import a calendar reminder to check yourself.
 
 ## Keep your records private
@@ -82,7 +84,7 @@ This is a fictional report. [Watch the parking story as a video](web/public/stor
 - Save only the contact fields you choose. You can ask the plugin to reuse those fields, stop using them, or delete them. A saved case keeps a short history and any reference numbers.
 - The full plugin's file tools need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
 - Records live in `~/.esignal-bg`. Windows protects records with your user account. macOS and Linux use private file permissions. PDFs and calendars are readable files. Keep them out of shared folders.
-- The [public service](web/README.md) stores two totals. Sharing a count is optional and separate from filing. The totals are unverified. The service cannot take a report or search for a private case.
+- The [public service](web/README.md) cannot file reports or check private cases. The plugin sends no statistics when you file or check a report.
 - Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal-bg-production.up.railway.app/en/support) is only for help with this project.
 
 ## Contribute

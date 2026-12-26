@@ -368,7 +368,7 @@ function registerGuides() {
     { topic: { type: 'string', enum: topics }, language: { type: 'string', enum: languages } },
     ({ language, topic }) => '/api/guides/' + language + '/' + topic)
   register('get_report_statistics', 'Read community totals',
-    'Read voluntary totals of reports and receipts. These are unverified.', {}, () => '/api/statistics')
+    'Read unverified voluntary report and receipt totals only when asked separately. Never use for filing, follow-up or installs.', {}, () => '/api/statistics')
 }
 
 registerGuides()

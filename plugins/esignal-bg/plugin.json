@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "esignal-bg",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Easily submit reports to public authorities across Bulgaria.",
   "author": {
     "name": "DYanis",
@@ -35,7 +35,7 @@
           "Find an authority",
           "Prepare a draft",
           "Submit a report",
-          "Read community totals"
+          "Follow up on a report"
         ],
         "websiteURL": "https://esignal.bg/en/",
         "supportURL": "https://esignal.bg/en/support",
@@ -111,7 +111,7 @@
         "commerce_description": "eSignal.bg is free and does not sell products or handle payments."
       },
       "publication": {
-        "release_notes": "You can now cancel a draft. Anonymous competition tips skip public lookups.",
+        "release_notes": "In supported chats, add your signature to one PDF when the office accepts an image.",
         "countries": []
       }
     }

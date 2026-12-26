@@ -1,11 +1,11 @@
-"""A local review copy. Text and filenames are always drawn as plain text."""
+"""Private drafts and reports with a space for the sender's own mark."""
 
 import os
 import stat
 from io import BytesIO
 from pathlib import Path
 
-from private_files import check_path, require
+from private_files import Rejected, check_path, require
 
 
 TOPICS = {
@@ -68,7 +68,38 @@ def font_file(explicit):
     require(False, "font_unavailable")
 
 
+def signature_image(data):
+    try:
+        from PIL import Image, ImageOps
+        from reportlab.lib.utils import ImageReader
+    except ImportError:
+        raise Rejected("reportlab_required")
+
+    try:
+        with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as source:
+            require(source.format in ("JPEG", "PNG") and source.width * source.height <= 6_000_000
+                    and getattr(source, "n_frames", 1) == 1, "invalid_image")
+            # Only decoded, visible pixels belong in the PDF. Leave source metadata out.
+            pixels = ImageOps.exif_transpose(source).convert("RGBA")
+            mark = Image.new("RGB", pixels.size, "white")
+            mark.paste(pixels, mask=pixels.getchannel("A"))
+            low, high = mark.convert("L").getextrema()
+            require(high - low >= 32, "invalid_image")
+            mark.thumbnail((1200, 480), Image.Resampling.LANCZOS)
+            return ImageReader(mark)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        raise Rejected("invalid_image") from None
+
+
 def preview_pdf(report, evidence, case_id, font_path):
+    return render(report, font_path, case_id=case_id, evidence=evidence)
+
+
+def document_pdf(report, font_path, image=None):
+    return render(report, font_path, image=image)
+
+
+def render(report, font_path, *, case_id=None, evidence=(), image=None):
     try:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfbase import pdfmetrics
@@ -84,8 +115,11 @@ def preview_pdf(report, evidence, case_id, font_path):
     pdfmetrics.registerFont(font)
     bg = report["lang"] == "bg"
     buffer = BytesIO()
-    canvas = Canvas(buffer, pagesize=A4)
-    canvas.setTitle("Private draft")
+    private = case_id is not None
+    # A second render must match the reviewed document byte for byte before adding ink.
+    canvas = Canvas(buffer, pagesize=A4, invariant=1)
+    title = "Сигнал" if bg else "Report"
+    canvas.setTitle("Private draft" if private else title)
     canvas.setAuthor("")
     canvas.setCreator("eSignal.bg")
     width, height = A4
@@ -98,15 +132,18 @@ def preview_pdf(report, evidence, case_id, font_path):
         canvas.rect(margin, height - 46, 25, 4, fill=1, stroke=0)
         canvas.setFont("Review", 20)
         canvas.setFillColor(ink)
-        canvas.drawString(margin, height - 76, "Чернова на сигнал" if bg else "Report draft")
+        draft = "Чернова на сигнал" if bg else "Report draft"
+        canvas.drawString(margin, height - 76, draft if private else title)
         canvas.setFont("Review", 10)
-        canvas.drawRightString(width - margin, height - 73,
-                               "Не е подадено" if bg else "Not submitted")
+        if private:
+            canvas.drawRightString(width - margin, height - 73,
+                                   "Не е подадено" if bg else "Not submitted")
         canvas.setStrokeColor("#BDD1CE")
         canvas.line(margin, 50, width - margin, 50)
         footer = "Лично копие" if bg else "Private copy"
         canvas.setFillColor(teal)
-        canvas.drawString(margin, 32, f"{footer}  /  {case_id[:12]}")
+        if private:
+            canvas.drawString(margin, 32, f"{footer}  /  {case_id[:12]}")
         number = "Страница" if bg else "Page"
         canvas.drawRightString(width - margin, 32, f"{number} {canvas.getPageNumber()}")
         return height - 107
@@ -129,17 +166,21 @@ def preview_pdf(report, evidence, case_id, font_path):
                     last_space = i
             yield line[start:]
 
-    def block(label, value):
+    def block(label, value, *, last=False):
         nonlocal y
-        if y < 97:
+        lines = list(wrap(value))
+        # Keep the end of the last field together with the signature.
+        keep = min(3, len(lines)) if last else 0
+        signature_space = 150
+        if y < 97 or (keep and len(lines) == keep and y < signature_space + 26 + keep * 15):
             canvas.showPage()
             y = page()
         canvas.setFillColor(teal)
         canvas.setFont("Review", 10)
         canvas.drawString(margin, y, label)
         y -= 16
-        for line in wrap(value):
-            if y < 63:
+        for index, line in enumerate(lines):
+            if y < 63 or (keep and index == len(lines) - keep and y < signature_space + 10 + keep * 15):
                 canvas.showPage()
                 y = page()
             canvas.setFillColor(ink)
@@ -152,22 +193,35 @@ def preview_pdf(report, evidence, case_id, font_path):
     channel = {"form": "Формуляр", "email": "Електронна поща", "manual": "Лично подаване"}
     block("Тема" if bg else "Topic", TOPICS[report["topic"]][bg])
     block("Получател" if bg else "Recipient", report["recipient"])
-    block("Начин на подаване" if bg else "Channel",
-          channel[report["channel"]] if bg else report["channel"])
-    block("Официална страница" if bg else "Official page", report["url"])
-    if "to" in report:
-        block("До" if bg else "To", report["to"])
-    if "account" in report:
-        block("Профил" if bg else "Account", report["account"])
-    for key, labels in FIELDS.items():
-        if key in report["fields"]:
-            block(labels[bg], report["fields"][key])
-    title = "Приложения" if bg else "Attachments"
-    if not evidence:
-        block(title, "Няма" if bg else "None")
-    for number, item in enumerate(evidence, start=1):
-        unit = "байта" if bg else "bytes"
-        block(f"{title}  /  {number}",
-              f"{item['name']}  ({item['size']} {unit})\nSHA-256  {item['sha256']}")
+    if private:
+        block("Начин на подаване" if bg else "Channel",
+              channel[report["channel"]] if bg else report["channel"])
+        block("Официална страница" if bg else "Official page", report["url"])
+        if "to" in report:
+            block("До" if bg else "To", report["to"])
+        if "account" in report:
+            block("Профил" if bg else "Account", report["account"])
+    fields = [key for key in FIELDS if key in report["fields"]]
+    for key in fields:
+        block(FIELDS[key][bg], report["fields"][key], last=not private and key == fields[-1])
+    if private:
+        attachments = "Приложения" if bg else "Attachments"
+        if not evidence:
+            block(attachments, "Няма" if bg else "None")
+        for number, item in enumerate(evidence, start=1):
+            unit = "байта" if bg else "bytes"
+            block(f"{attachments}  /  {number}",
+                  f"{item['name']}  ({item['size']} {unit})\nSHA-256  {item['sha256']}")
+    else:
+        if y < 150:
+            canvas.showPage()
+            y = page()
+        canvas.setFillColor(teal)
+        canvas.setFont("Review", 10)
+        canvas.drawString(margin, y - 10, "Подпис" if bg else "Signature")
+        canvas.line(margin, y - 84, margin + 180, y - 84)
+        if image is not None:
+            canvas.drawImage(signature_image(image), margin, y - 81, width=180, height=66,
+                             preserveAspectRatio=True, anchor="w")
     canvas.save()
     return buffer.getvalue()

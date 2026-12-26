@@ -22,6 +22,8 @@ This edition uses the features available in Claude. It has no scripts or saved c
 
 ## Who can receive data
 
+- Where the office accepts a signature image and Claude can place it directly, draw your own mark for one PDF. The connector gets a temporary label and settings. Only with your permission does the mark go into this chat, where Claude may keep it. You still send the file yourself.
+
 - Claude can use details you give for this report. Leave contact fields blank if you prefer to fill them in yourself. The public search and browser tools can look up an office by topic and area without your name, street address or evidence.
 - Before entering anything, check the exact office, website or email address. With your permission, your browser or mail service can pass the approved fields to that office. A form may save entries as you type. Sending needs a separate final approval.
 - Depending on the issue, the recipient may be a municipality, Traffic Police, the consumer commission (KZP), the revenue agency (NAP), the competition commission (KZK), a regional health inspectorate (RZI) or the food safety agency (BFSA). You file tax reports, anonymous tips and formal competition petitions yourself.
@@ -39,10 +41,10 @@ Start with the place where the problem happened. Check the current form and rule
 - **Public health.** Find the [regional health inspectorate](https://www.mh.government.bg/bg/ministerstvo/vtorostepenni-razporediteli/regionalni-zdravni-inspektsii). Sofia city has its own [form](https://srzi.bg/bg/poday-signal) and [contacts](https://srzi.bg/bg/kontakti/). See the separate steps for [patient complaints](https://mh.government.bg/bg/informaciya-za-grazhdani/signali-i-zhalbi).
 - **Food safety.** Check [which office can help](https://kzp.bg/bg/za-kakvo-e-vashata-zhalba-signal), the [BFSA form](https://babh.web.egov.bg/bfsa-web/contacts/form-of-contact), [district offices](https://babh.web.egov.bg/bfsa-web/contacts/obdh-contacts) and [other contacts](https://babh.web.egov.bg/bfsa-web/contacts).
 
-## Public guides and totals
+## Public guides
 
-The optional eSignal.bg connection needs no account. It provides public guidance and voluntary totals. It cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If the connection is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
+The optional eSignal.bg connection provides public guidance without an account. A guide needs only the topic and language. The connection cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If it is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
 
-The server takes only a topic and language for guides. Sharing a confirmed outcome needs separate permission. The database keeps totals for reports sent and receipts received without an expiry date. It keeps no individual requests or reports. Shared counts cannot be undone. Our host Railway keeps separate technical request logs.
+The plugin sends no statistics when you file or check a report. Our host Railway keeps separate technical request logs.
 
 [Documentation](https://esignal.bg/en/install) · [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)

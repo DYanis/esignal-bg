@@ -161,7 +161,7 @@ function route(req, res, services) {
   if (path === '/') res.setHeader('Vary', 'Accept-Language, Cookie, X-Real-IP')
   return send(res, 200, renderPage({
     language, page, publicURL, listings: services.listings, contactEnabled: Boolean(services.contact),
-    demoAvailable: assets.has('/demo.webm'), statistics: statistics.read()
+    demoAvailable: assets.has('/demo.webm')
   }), 'text/html; charset=utf-8')
 }
 
