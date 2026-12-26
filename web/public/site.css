@@ -145,7 +145,7 @@ nav a:hover, .safe:hover { color: var(--green); text-decoration: underline; text
 .languages a:hover:not([aria-current]) { background: white }
 .mobile { display: none }
 
-h1, h2, h3, .topic strong, .metric b { font-family: Manrope, Arial, sans-serif }
+h1, h2, h3, .topic strong { font-family: Manrope, Arial, sans-serif }
 h1 { font-size: clamp(39px, 4.35vw, 65px); line-height: 1.06; letter-spacing: -.061em; font-weight: 800 }
 h1 em { margin-left: .04em; color: var(--green); font-style: normal }
 h2 { font-size: clamp(28px, 2.2vw, 37px); letter-spacing: -.045em; line-height: 1.2; font-weight: 780 }
@@ -259,7 +259,7 @@ header:has(+ .home) { background: var(--sky); border-bottom-color: transparent }
 .safe svg, .hint svg, .notice svg { color: var(--green) }
 
 .ask { justify-content: space-between; gap: 24px }
-.ask p, .topic small, .step p, #stats p, .metric { font-size: 15px; line-height: 1.5; color: var(--sub) }
+.ask p, .topic small, .step p { font-size: 15px; line-height: 1.5; color: var(--sub) }
 .topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 26px 0 56px }
 .topic {
   position: relative;
@@ -295,40 +295,31 @@ header:has(+ .home) { background: var(--sky); border-bottom-color: transparent }
 .step h3 { margin: 3px 0 8px; font-size: 19px }
 .step p { font-size: 16px; line-height: 1.6 }
 #stats {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr 1fr;
-  align-items: center;
   background: radial-gradient(ellipse at 2% 110%, #16564f, transparent 62%), linear-gradient(110deg, #082f3a, #0d293e);
   border-radius: 26px;
-  padding: 32px 36px;
+  padding: 28px 16px;
   margin-bottom: 50px;
-  gap: 18px;
   color: white;
 }
-#stats p { max-width: 375px; margin: 10px 24px 0 0 }
-#stats p, .metric { color: #e1eeec }
 .metric {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
-  gap: 6px 16px;
-  overflow-wrap: anywhere;
-  padding: 18px 22px;
-  border-radius: 19px;
-  background: #ffffff0e;
-  border: 1px solid #ffffff26;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 650;
+  letter-spacing: -.025em;
 }
 .metric svg {
-  grid-row: span 2;
-  width: 46px;
-  height: 46px;
-  padding: 11px;
   color: #8ef3d7;
+  width: 1.65em;
+  height: 1.65em;
+  padding: .36em;
   background: #2de1aa1f;
-  border-radius: 14px;
+  border-radius: .5em;
 }
-.metric:last-child svg { color: #b6d6ff; background: #80aeff24; padding: 9px }
-.metric b { color: white; font-size: 39px; line-height: 1.1; letter-spacing: -.05em; font-variant-numeric: tabular-nums }
+.metric b { font-size: 1.45em; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 footer { border-top: 1px solid var(--line) }
 footer .wrap { justify-content: space-between; gap: 12px; font-size: 14px; padding: 28px 0; color: var(--sub) }
 footer nav { font-weight: 500; font-size: inherit; flex-wrap: wrap; gap: 14px 26px }
@@ -469,7 +460,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .topic { padding: 18px 13px; gap: 11px }
   .badge { width: 38px; height: 38px }
   .topic > svg { display: none }
-  .metric { padding: 18px; gap: 8px }
   .step { padding: 23px 18px; gap: 14px }
   .ask p { text-align: right }
 }
@@ -518,10 +508,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .ask p { display: none }
   .steps { gap: 18px }
   .step { flex-direction: column }
-  #stats { padding: 27px }
-  .metric { min-width: 0; padding: 16px 13px }
-  .metric svg { grid-row: 1; width: 38px; height: 38px; padding: 8px }
-  .metric span { grid-column: span 2 }
   .guide-grid { gap: 25px }
 }
 @media (max-width: 760px) {
@@ -557,13 +543,7 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .steps { grid-template-columns: 1fr; margin-top: 23px; gap: 24px }
   .step h3 { font-size: 17px }
   .step p { font-size: 15px }
-  #stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 10px; padding: 23px 17px; margin-bottom: 32px; align-items: stretch }
-  #stats p { margin-right: 0 }
-  .metric { align-content: start; padding: 14px 12px; border-radius: 15px; font-size: 14px }
-  .metric svg { width: 34px; height: 34px; padding: 8px; border-radius: 10px }
-  .metric:last-child svg { padding: 7px }
-  #stats > div:first-child { grid-column: span 2 }
-  .metric b { font-size: 36px }
+  #stats { padding: 21px 12px; margin-bottom: 32px }
   footer .wrap { flex-direction: column; align-items: flex-start; font-size: 13px }
   footer nav { gap: 12px 19px }
   article { padding: 29px 0 45px }
@@ -617,12 +597,6 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .resources { gap: 4px 17px; font-size: 14px }
   .copybox { flex-direction: column; align-items: flex-start; gap: 12px }
 }
-.large-totals .metric svg { grid-row: 1 }
-.large-totals .metric b { grid-column: span 2; grid-row: 2; font-size: clamp(20px, 2.8vw, 33px) }
-.large-totals .metric span { grid-row: 1; grid-column: 2 }
-@media (max-width: 590px) {
-  .large-totals .metric { grid-column: span 2 }
-}
 @media (max-width: 365px) {
   .brand { font-size: 18px }
   .brand-bird { width: 46px; height: 46px }
@@ -631,6 +605,4 @@ input[type=checkbox] { margin: 2px 0 0; width: 21px; height: 21px; flex: none; a
   .topic strong { font-size: 14px }
   header .wrap { gap: 6px }
   .languages a { width: 37px }
-  .metric { padding: 11px 9px; font-size: 13px }
-  .metric b { font-size: 30px }
 }

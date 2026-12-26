@@ -35,7 +35,7 @@
           "Find an authority",
           "Prepare a draft",
           "Submit a report",
-          "Read community totals"
+          "Follow up on a report"
         ],
         "websiteURL": "https://esignal.bg/en/",
         "supportURL": "https://esignal.bg/en/support",
@@ -111,7 +111,7 @@
         "commerce_description": "eSignal.bg is free and does not sell products or handle payments."
       },
       "publication": {
-        "release_notes": "Add your signature to one PDF in supported chats when the office accepts an image. Choose whether to count your report as you send it.",
+        "release_notes": "In supported chats, add your signature to one PDF when the office accepts an image.",
         "countries": []
       }
     }

@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -68,6 +68,7 @@ class LocalFiles(unittest.TestCase):
     def test_signature_is_a_separate_one_document_choice(self):
         draft, apply = self.signature_request(saved=True)
         self.assertNotIn("approval_text", draft)
+        self.assertNotIn("approval_label", draft)
         self.assertRegex(draft["document_code"], r"^[A-Z]{4}(-[A-Z]{4}){2}$")
         self.assertIn(draft["document_code"], draft["signature_text"])
         with self.assertRaises(Rejected):
@@ -142,6 +143,9 @@ class LocalFiles(unittest.TestCase):
             with self.assertRaisesRegex(Rejected, "signature_mismatch"):
                 local.execute(apply | {"authorization": replies[document]})
             signed = local.execute(apply)
+            send = "Изпрати" if chat == "bg" else "Send"
+            self.assertEqual(signed["approval_label"], send)
+            self.assertEqual(signed["approval_text"], send.upper() + " " + signed["digest"][:10].upper())
             label = "Подпис" if document == "bg" else "Signature"
             self.assertIn(label, PdfReader(signed["pdf"]).pages[-1].extract_text())
 
@@ -317,6 +321,7 @@ class LocalFiles(unittest.TestCase):
         self.assertEqual(len(pages[-1].images), 1)
         self.assertIn("Signature", pages[-1].extract_text())
         self.assertNotIn("approval_text", signed)
+        self.assertNotIn("approval_label", signed)
         handoff = self.call("handoff", case_id=draft["case_id"])
         self.assertEqual(handoff["status"], "handoff")
 
@@ -370,7 +375,8 @@ class LocalFiles(unittest.TestCase):
     def test_claim_binds_exact_report_and_evidence(self):
         self.preview()
         self.assertRegex(self.draft["approval_text"], r"^ИЗПРАТИ [0-9A-F]{10}$")
-        for key, value in (("approval", "yes"), ("digest", "0" * 64)):
+        self.assertEqual(self.draft["approval_label"], "Изпрати")
+        for key, value in (("approval", "yes"), ("approval", "Изпрати"), ("digest", "0" * 64)):
             with self.assertRaisesRegex(Rejected, "approval_mismatch"):
                 local.execute(self.claim | {key: value})
         for key, other in (("url", "https://example.invalid/other"), ("recipient", "Other"),
@@ -393,6 +399,7 @@ class LocalFiles(unittest.TestCase):
         with patch("local.preview_pdf", side_effect=AssertionError):
             self.preview(view="form")
         self.assertRegex(self.draft["approval_text"], r"^SEND [0-9A-F]{10}$")
+        self.assertEqual(self.draft["approval_label"], "Send")
         self.assertNotIn("pdf", self.draft)
         first = self.claim["approval"]
         self.preview(view="form")
@@ -683,161 +690,12 @@ class LocalFiles(unittest.TestCase):
                           "registered", "closed"])
         self.assertNotIn("receipt", self.call("list")["cases"][0])
 
-    def test_one_decision_to_send_with_or_without_a_count(self):
-        day = local.sofia_day(local.now()).isoformat()
-        for include in (False, True):
-            with self.subTest(include=include):
-                draft = self.call("preview", report=self.report, save_case=True,
-                                  view="form", count_for="municipality")
-                key = draft["case_id"]
-                self.assertEqual(draft["count_for"], "municipality")
-                self.assertIn("ПРЕБРОЙ", draft["approval_text"])
-                self.assertEqual(draft["send_only_text"], "САМО ИЗПРАТИ " + draft["digest"][:10].upper())
-                for ambiguous in ("Да", "ИЗПРАТИ " + draft["digest"][:10].upper()):
-                    with self.assertRaises(Rejected):
-                        self.call("claim", case_id=key, report=self.report,
-                                  digest=draft["digest"], approval=ambiguous)
-                approve = draft["approval_text" if include else "send_only_text"]
-                claim = self.call("claim", case_id=key, report=self.report,
-                                  digest=draft["digest"], approval=approve)
-                self.assertEqual(claim["status"], "pending")
-                self.assertEqual(claim.get("count_for"), "municipality" if include else None)
-                args = dict(case_id=key, consent=True, outcome="submitted", submitted_on=day)
-                with self.assertRaises(Rejected):
-                    self.call("prepare_count", **args)
-                self.call("update", case_id=key, source="portal", status="sent")
-                with self.assertRaises(Rejected):
-                    self.call("prepare_count", **args, verified_status="confirmed")
-                if include:
-                    for bad in (dict(consent=False), dict(submitted_on="1999-02-29"),
-                                dict(submitted_on="9999-12-31"), dict(submitted_on=day + " 12:00")):
-                        with self.assertRaises(Rejected):
-                            self.call("prepare_count", **(args | bad))
-                    self.assertEqual(self.call("prepare_count", **args), {
-                        "outcome": "submitted", "consent": True,
-                        "authority": "municipality", "submitted_on": day
-                    })
-                    self.call("confirm_count", case_id=key, outcome="submitted")
-                    self.call("update", case_id=key, status="confirmed", source="portal")
-                    late = {"outcome": "receipt_for_previous", "consent": True}
-                    with self.assertRaises(Rejected):
-                        self.call("prepare_count", case_id=key, submitted_on=day, **late)
-                    self.assertEqual(self.call("prepare_count", case_id=key, **late), late)
-                else:
-                    with self.assertRaises(Rejected):
-                        self.call("prepare_count", case_id=key, consent=True, outcome="submitted")
-                with self.assertRaises(Rejected):
-                    self.call("prepare_count", **args)
-                self.call("delete_case", case_id=key, confirm=True)
-
-    def test_temporary_signature_count_needs_its_own_final_choice_and_verified_outcome(self):
-        draft, apply = self.signature_request(count_for="police")
-        key = draft["case_id"]
-        self.assertNotIn("approval_text", draft)
-        signed = local.execute(apply)
-        args = dict(case_id=key, consent=True, outcome="submitted_with_receipt",
-                    submitted_on=local.sofia_day(local.now()).isoformat())
-        with self.assertRaises(Rejected):
-            self.call("prepare_count", **args, verified_status="confirmed")
-        self.call("claim", case_id=key, report=self.report, digest=signed["digest"],
-                  approval=signed["approval_text"])
-        for status in ("handoff", "pending", "uncertain", "sent", None):
-            with self.assertRaises(Rejected):
-                self.call("prepare_count", **args, verified_status=status)
-        with self.assertRaises(Rejected):
-            self.call("prepare_count", **args)
-        payload = self.call("prepare_count", **args, verified_status="confirmed")
-        self.assertEqual(payload, {"outcome": "submitted_with_receipt", "consent": True,
-                                   "authority": "police", "submitted_on": args["submitted_on"]})
-        with self.assertRaises(Rejected):
-            self.call("prepare_count", **args, verified_status="confirmed")
-        self.call("confirm_count", case_id=key, outcome=args["outcome"])
-        with self.assertRaises(Rejected):
-            self.call("prepare_count", **args, verified_status="registered")
-        self.assertEqual(self.call("list")["cases"], [])
-
-    def test_no_grouped_count_for_custom_office_names_or_manual_submissions(self):
-        for value in ("Example Town", "000", None, {}, 1):
-            with self.assertRaises(Rejected):
-                self.call("preview", report=self.report, save_case=True, view="form", count_for=value)
-        with self.assertRaises(Rejected):
-            self.call("preview", report=dict(self.report, channel="manual"), save_case=True,
-                      count_for="nap")
-        draft = self.call("preview", report=self.report, save_case=True, view="form", count_for="police")
-        key = draft["case_id"]
-        self.call("handoff", case_id=key)
-        self.call("update", case_id=key, status="sent", source="user")
-        with self.assertRaises(Rejected):
-            self.call("prepare_count", case_id=key, outcome="submitted", consent=True,
-                      submitted_on=local.sofia_day(local.now()).isoformat())
-
-    def test_parallel_temporary_count_exposes_only_the_four_public_fields_once(self):
-        draft = self.call("preview", report=self.report, save_case=False,
-                          view="form", count_for="rzi")
-        key = draft["case_id"]
-        self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
-                  approval=draft["approval_text"])
-        day = local.sofia_day(local.now()).isoformat()
-        public = dict(outcome="submitted_with_receipt", consent=True, submitted_on=day)
-        request = dict(op="prepare_count", case_id=key, verified_status="registered", **public)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(self.run_cli, [request, request]))
-        self.assertCountEqual(results, [dict(authority="rzi", **public), {"error": "count_unavailable"}])
-        self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
-        self.assertEqual(self.call("list"), {"cases": []})
-
-    def test_count_never_uses_the_old_payload_for_a_new_send_or_a_handoff(self):
-        for action in ("claim", "handoff", "legacy_handoff"):
-            with self.subTest(action=action):
-                self.report["fields"]["message"] = "Test " + action
-                self.preview(view="form")
-                if action == "claim":
-                    local.execute(self.claim)
-                else:
-                    self.call("handoff", case_id=self.key)
-                if action == "legacy_handoff":
-                    with local.locked_store() as (_, state, _):
-                        state["cases"][self.key].pop("count_approved", None)
-                self.call("update", case_id=self.key, source="user", status="registered",
-                          registration="DEMO")
-                with self.assertRaisesRegex(Rejected, "count_unavailable"):
-                    self.call("prepare_count", case_id=self.key, outcome="submitted_with_receipt",
-                              consent=True)
-
-    def test_count_uses_the_bulgarian_day_of_the_send_in_winter_and_summer(self):
-        for instant, day, wrong_day in (
-            ("2026-12-15T21:59:59Z", "2026-12-15", "2026-12-16"),
-            ("2026-12-15T22:00:00Z", "2026-12-16", "2026-12-15"),
-            ("2026-07-15T20:59:59Z", "2026-07-15", "2026-07-16"),
-            ("2026-07-15T21:00:00Z", "2026-07-16", "2026-07-15"),
-            ("2026-03-29T21:00:00Z", "2026-03-30", "2026-03-29"),
-            ("2026-10-25T21:59:59Z", "2026-10-25", "2026-10-26"),
-        ):
-            at = datetime.fromisoformat(instant)
-            with self.subTest(instant=instant), patch.object(local, "now", return_value=at):
-                self.report["fields"]["message"] = "Test " + instant
-                with patch.object(local, "now", return_value=at - timedelta(minutes=5)):
-                    draft = self.call("preview", report=self.report, save_case=True,
-                                      view="form", count_for="municipality")
-                key = draft["case_id"]
-                self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
-                          approval=draft["approval_text"])
-                self.call("update", case_id=key, source="portal", status="sent")
-                args = dict(case_id=key, outcome="submitted", consent=True)
-                with self.assertRaisesRegex(Rejected, "invalid_date"):
-                    self.call("prepare_count", **args, submitted_on=wrong_day)
-                payload = self.call("prepare_count", **args, submitted_on=day)
-                self.assertEqual(payload["submitted_on"], day)
-
-    def test_legacy_saved_claim_is_counted_once_only_after_consent_and_real_status(self):
+    def test_count_is_reserved_once_and_only_after_consent_and_real_status(self):
         self.preview(view="form")
         args = {"case_id": self.key, "outcome": "submitted"}
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
         local.execute(self.claim)
-        # Older saved claims have a pending step but no combined choice.
-        with local.locked_store() as (_, state, _):
-            state["cases"][self.key].pop("count_approved", None)
         self.call("update", case_id=self.key, source="user", status="uncertain")
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
@@ -861,20 +719,34 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
 
+    def test_send_and_follow_up_never_prepare_a_count(self):
+        self.preview(view="form")
+        self.assertNotIn("send_only_text", self.draft)
+        local.execute(self.claim)
+        for status in ("sent", "confirmed", "registered"):
+            details = {"registration": "DEMO"} if status == "registered" else {}
+            self.call("update", case_id=self.key, source="portal", status=status, **details)
+            case = self.call("show", case_id=self.key)
+            self.assertNotIn("count_attempt", case)
+            self.assertNotIn("counted", case)
+
+    def test_a_handoff_is_not_a_plugin_submission(self):
+        self.preview(view="form")
+        self.call("handoff", case_id=self.key)
+        self.call("update", case_id=self.key, source="user", status="registered", registration="DEMO")
+        with self.assertRaisesRegex(Rejected, "count_unavailable"):
+            self.call("prepare_count", case_id=self.key, outcome="submitted_with_receipt", consent=True)
+
     def test_concurrent_combined_count_keeps_only_one_attempt(self):
-        draft = self.call("preview", report=self.report, save_case=True,
-                          view="form", count_for="municipality")
-        key = draft["case_id"]
-        self.call("claim", case_id=key, report=self.report, digest=draft["digest"],
-                  approval=draft["approval_text"])
-        self.call("update", case_id=key, source="portal", status="registered", registration="DEMO")
-        public = dict(outcome="submitted_with_receipt", consent=True,
-                      submitted_on=local.sofia_day(local.now()).isoformat())
-        request = dict(op="prepare_count", case_id=key, **public)
+        self.preview(view="form")
+        local.execute(self.claim)
+        self.call("update", case_id=self.key, source="portal", status="registered", registration="DEMO")
+        public = {"outcome": "submitted_with_receipt", "consent": True}
+        request = dict(op="prepare_count", case_id=self.key, **public)
         with ThreadPoolExecutor(max_workers=2) as pool:
             result = list(pool.map(self.run_cli, [request, request]))
-        self.assertCountEqual(result, [dict(authority="municipality", **public), {"error": "count_unavailable"}])
-        self.call("confirm_count", case_id=key, outcome=public["outcome"])
+        self.assertCountEqual(result, [public, {"error": "count_unavailable"}])
+        self.call("confirm_count", case_id=self.key, outcome=public["outcome"])
         self.assertEqual(self.run_cli(request), {"error": "count_unavailable"})
 
     def test_profile_consent_whitelist_and_delete(self):

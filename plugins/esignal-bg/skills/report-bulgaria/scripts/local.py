@@ -10,19 +10,17 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from private_files import Rejected, check_file, encode, locked_store, remove_private, require
 from report_pdf import FIELDS, TOPICS, document_pdf, preview_pdf
 
 
 CONTACTS = {"full_name", "email", "phone", "postal_address"}
-AUTHORITIES = ("municipality", "police", "kzp", "nap", "kzk", "rzi", "bfsa", "other")
 DNS = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 OPS = {
-    "preview": ("report save_case", "font view count_for"),
-    "preview_signature": ("report save_case image_allowed", "font signature_language count_for"),
+    "preview": ("report save_case", "font view"),
+    "preview_signature": ("report save_case image_allowed", "font signature_language"),
     "add_signature": ("case_id report digest image image_sha256 authorization", "font"),
     "claim": ("case_id report digest approval", ""),
     "handoff": ("case_id", ""),
@@ -32,7 +30,7 @@ OPS = {
     "update": ("case_id status source", "receipt registration"),
     "save_outcome": ("topic recipient url status source consent", "case_id receipt registration reported_on"),
     "delete_case": ("case_id confirm", ""),
-    "prepare_count": ("case_id outcome consent", "submitted_on verified_status"),
+    "prepare_count": ("case_id outcome consent", ""),
     "confirm_count": ("case_id outcome", ""),
     "save_profile": ("fields consent", "auto_fill"),
     "read_profile": ("fields consent", ""),
@@ -54,20 +52,6 @@ NEXT = {
 
 def now():
     return datetime.now(timezone.utc).replace(microsecond=0)
-
-
-def sofia_day(instant):
-    try:
-        return instant.astimezone(ZoneInfo("Europe/Sofia")).date()
-    except ZoneInfoNotFoundError:
-        # Windows can lack zone data. EU summer time runs between the last
-        # Sundays of March and October, with both changes at 01:00 UTC.
-        def transition(month):
-            last = datetime(instant.year, month, 31, 1, tzinfo=timezone.utc)
-            return last - timedelta(days=(last.weekday() + 1) % 7)
-
-        hours = 3 if transition(3) <= instant < transition(10) else 2
-        return (instant + timedelta(hours=hours)).date()
 
 
 def schema(data, required, optional=""):
@@ -167,29 +151,16 @@ def approval_digest(case, report, evidence):
     # Older helpers share this folder. They can delete the PDF but must not claim it.
     if "signature" in case:
         parts.extend([case["signature"], case["signature_language"]])
-    if "count_for" in case:
-        parts.append(case["count_for"])
     return sha256(encode(parts))
 
 
-def approval_text(case, *, count=False):
-    bg = case.get("signature_language", case["lang"]) == "bg"
-    if count:
-        word = "ИЗПРАТИ И ПРЕБРОЙ АНОНИМНО" if bg else "SEND AND COUNT ANONYMOUSLY"
-    elif "count_for" in case:
-        word = "САМО ИЗПРАТИ" if bg else "SEND ONLY"
-    else:
-        word = "ИЗПРАТИ" if bg else "SEND"
-    return word + " " + case["digest"][:10].upper()
+def approval_label(case):
+    language = case.get("signature_language", case["lang"])
+    return "Изпрати" if language == "bg" else "Send"
 
 
-def add_choices(case, result):
-    if case["channel"] == "manual" or case.get("signature") == "required":
-        return
-    result["approval_text"] = approval_text(case, count="count_for" in case)
-    if "count_for" in case:
-        result["count_for"] = case["count_for"]
-        result["send_only_text"] = approval_text(case)
+def approval_text(case):
+    return approval_label(case).upper() + " " + case["digest"][:10].upper()
 
 
 def signature_text(case):
@@ -228,15 +199,11 @@ def preview(request, folder, cases, exports):
     case = {
         "case_id": case_id, "saved": saved, "channel": report["channel"],
         "view": view, "lang": report["lang"],
-        "count_approved": False,
         "created_at": created.strftime(UTC),
         "expires_at": (created + timedelta(minutes=15)).strftime(UTC),
         "fingerprint": fingerprint(report, evidence),
     }
     result = {"case_id": case_id, "expires_at": case["expires_at"], "status": "preview"}
-    if "count_for" in request:
-        require(report["channel"] != "manual" and request["count_for"] in AUTHORITIES)
-        case["count_for"] = request["count_for"]
     if view != "form":
         if signing:
             # The pad sees a random matching label, never a case ID or a report hash.
@@ -262,7 +229,9 @@ def preview(request, folder, cases, exports):
     case["digest"] = approval_digest(case, report, evidence)
     cases[case_id] = case
     result["digest"] = case["digest"]
-    add_choices(case, result)
+    if report["channel"] != "manual" and not signing:
+        result["approval_label"] = approval_label(case)
+        result["approval_text"] = approval_text(case)
     return result
 
 
@@ -316,7 +285,9 @@ def add_signature(request, folder, case, exports):
     case["digest"] = approval_digest(case, report, evidence)
     result = {k: case[k] for k in ("case_id", "expires_at", "status", "digest")}
     result["pdf"] = str(path)
-    add_choices(case, result)
+    if case["channel"] != "manual":
+        result["approval_label"] = approval_label(case)
+        result["approval_text"] = approval_text(case)
     return result
 
 
@@ -341,15 +312,11 @@ def use_preview(request, folder, cases, case):
     if request["op"] == "claim":
         require(case["channel"] != "manual", "manual_only")
         digest = case["digest"]
-        include = "count_for" in case and request["approval"] == approval_text(case, count=True)
-        require(request["digest"] == digest and (include or request["approval"] == approval_text(case)),
+        require(request["digest"] == digest and request["approval"] == approval_text(case),
                 "approval_mismatch")
         report = request["report"]
         evidence = validate_report(report, folder)
         require(approval_digest(case, report, evidence) == digest, "preview_changed")
-        case["count_approved"] = include
-        if include:
-            result["count_for"] = case["count_for"]
         status = "pending"
     # Check the PDF after reading potentially large attachments.
     if case["view"] != "form":
@@ -422,24 +389,10 @@ def local_count(request, case):
         case["counted"] = case.pop("count_attempt")
         return {"counted": outcome}
 
-    require("count_attempt" not in case, "count_unavailable")
+    require(case["saved"] and "count_attempt" not in case and
+            any(step["status"] == "pending" for step in case["history"]), "count_unavailable")
     previous = case.get("counted")
     status = case["status"]
-    grouped = "count_for" in case
-    if grouped:
-        require(case.get("count_approved") is True, "count_unavailable")
-    else:
-        # Only earlier helpers saved a claim without a counting choice.
-        require("count_approved" not in case, "count_unavailable")
-    if case["saved"]:
-        require("verified_status" not in request, "count_unavailable")
-        claimed = next((step["at"] for step in case["history"] if step["status"] == "pending"), None)
-        require(claimed is not None, "count_unavailable")
-    else:
-        # A temporary claim has no saved history. Accept only the observed outcome of this send.
-        require(grouped and status == "pending" and previous is None, "count_unavailable")
-        claimed = case["updated_at"]
-        status = request.get("verified_status")
     if status == "sent" and previous is None:
         expected = "submitted"
     elif status in ("confirmed", "registered") and previous in (None, "submitted"):
@@ -447,21 +400,8 @@ def local_count(request, case):
     else:
         raise Rejected("count_unavailable")
     require(expected == outcome, "count_unavailable")
-    payload = {"outcome": outcome, "consent": True}
-    if grouped and previous is None:
-        day = text(request.get("submitted_on"), 10)
-        try:
-            reported = datetime.strptime(day, "%Y-%m-%d").date()
-        except ValueError:
-            raise Rejected("invalid_date") from None
-        started = datetime.strptime(claimed, UTC).replace(tzinfo=timezone.utc)
-        require(reported.isoformat() == day and sofia_day(started) <= reported <= sofia_day(now()),
-                "invalid_date")
-        payload.update(authority=case["count_for"], submitted_on=day)
-    else:
-        require("submitted_on" not in request, "count_unavailable")
     case["count_attempt"] = outcome
-    return payload
+    return {"outcome": outcome, "consent": True}
 
 
 def reminder(request, folder, case, exports):

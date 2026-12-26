@@ -44,7 +44,7 @@ Enter each command in a Claude Code session.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides and totals, you can also add [the remote MCP connection](https://esignal-bg-production.up.railway.app/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+For public guides, you can also add [the remote MCP connection](https://esignal.bg/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
@@ -84,7 +84,7 @@ If the office accepts a signature image, you can [add your mark to one PDF](plug
 - Save only the contact fields you choose. You can ask the plugin to reuse those fields, stop using them, or delete them. A saved case keeps a short history and any reference numbers.
 - The full plugin's file tools need a trusted computer and Python 3.11 or newer. To make PDFs, install `reportlab` in your Python environment and use a font with Bulgarian letters. See [local setup and controls](plugins/esignal-bg/skills/report-bulgaria/references/local-files.md).
 - Records live in `~/.esignal-bg`. Windows protects records with your user account. macOS and Linux use private file permissions. PDFs and calendars are readable files. Keep them out of shared folders.
-- At the final review, choose **Send and count anonymously** or **Send only**. The [public service](web/README.md) groups successful submissions by authority and filing day. Only overall totals are public. They are voluntary and unverified. The service cannot file or look up a report.
+- The [public service](web/README.md) cannot file reports or check private cases. The plugin sends no statistics when you file or check a report.
 - Your chat app, mail provider and the receiving office have their own data rules. Keep passwords, ID numbers, health records and payment details out of chat. The [support form](https://esignal-bg-production.up.railway.app/en/support) is only for help with this project.
 
 ## Contribute

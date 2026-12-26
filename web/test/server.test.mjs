@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { createApp } from '../server.mjs'
 import { openStatistics } from '../statistics.mjs'
-import { pages } from '../pages.mjs'
+import { pages, pluginInstalls } from '../pages.mjs'
 import { topics } from '../topics.mjs'
 import pkg from '../package.json' with { type: 'json' }
 
@@ -36,6 +36,21 @@ test('domain proof is off by default and isolated to the verification path', asy
   assert.equal(await result.text(), proof)
   assert.ok(!(await (await fetch(url + '/en/')).text()).includes(proof))
   assert.throws(() => createApp({ challenge: 'two\nlines' }))
+})
+
+test('home pages show only combined plugin installs in the selected language', async t => {
+  const url = await listen(t)
+  assert.ok(Number.isSafeInteger(pluginInstalls) && pluginInstalls >= 0)
+  for (const [lang, locale, singular, plural] of [
+    ['bg', 'bg-BG', 'инсталация', 'инсталации'],
+    ['en', 'en-GB', 'install', 'installs']
+  ]) {
+    const html = await (await fetch(url + '/' + lang + '/')).text()
+    const section = html.match(/<section [^>]*id="stats"[^>]*>([\s\S]*?)<\/section>/)[1]
+    const visible = decodeHTML(section.replace(/<[^>]+>/g, '')).trim()
+    const unit = pluginInstalls === 1 ? singular : plural
+    assert.equal(visible, pluginInstalls.toLocaleString(locale) + ' ' + unit)
+  }
 })
 
 test('search and sharing details match each public page and language', async t => {
@@ -482,20 +497,6 @@ test('the signature pad accepts only public choices and a short-lived random PDF
     .structuredContent, { submitted: 0, receipts: 0 })
 })
 
-test('both privacy pages show the filing choices and reading them leaves the totals unchanged', async t => {
-  const url = await listen(t)
-  for (const [locale, count, skip] of [
-    ['bg', 'Изпрати и преброй анонимно', 'Само изпрати'],
-    ['en', 'Send and count anonymously', 'Send only']
-  ]) {
-    const policy = decodeHTML(await (await fetch(url + '/' + locale + '/privacy')).text())
-    assert.ok(policy.includes(count) && policy.includes(skip))
-    const install = decodeHTML(await (await fetch(url + '/' + locale + '/install')).text())
-    assert.ok(install.includes(skip))
-  }
-  assert.deepEqual(await (await fetch(url + '/api/statistics')).json(), { submitted: 0, receipts: 0 })
-})
-
 test('an MCP client can read all guides and share only an explicit count', async t => {
   const url = await listen(t)
   const client = new Client({ name: 'local-check', version: '1.0.0' })
@@ -509,12 +510,6 @@ test('an MCP client can read all guides and share only an explicit count', async
   assert.deepEqual(tools.map(tool => tool.name),
     ['get_reporting_guide', 'get_report_statistics', 'share_report_count', 'open_signature_pad'])
   assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false, true])
-  const contribution = tools.find(tool => tool.name === 'share_report_count')
-  assert.equal(contribution.annotations.idempotentHint, false)
-  assert.equal(contribution.annotations.destructiveHint, true)
-  assert.deepEqual(Object.keys(contribution.inputSchema.properties).sort(),
-    ['authority', 'consent', 'outcome', 'submitted_on'])
-  assert.equal(contribution.inputSchema.additionalProperties, false)
   for (const { title, annotations } of tools) {
     assert.ok(title?.trim())
     assert.equal(annotations.title, title)
@@ -530,25 +525,16 @@ test('an MCP client can read all guides and share only an explicit count', async
   }
   const count = args => call('share_report_count', args)
   const read = async () => (await call('get_report_statistics', {})).structuredContent
-  const group = { authority: 'kzp', submitted_on: '2025-10-26' }
-  const sent = { outcome: 'submitted', consent: true, ...group }
   for (const args of [
     { outcome: 'submitted' }, { outcome: 'submitted', consent: false },
-    { ...sent, consent: false }, { ...sent, submitted_on: '2025-02-29' },
-    { ...sent, authority: 'Office in town' }, { ...sent, city: 'Test' },
-    { ...sent, submitted_on: '2025-10-26T14:00:00Z' }, { ...sent, submitted_on: '9999-12-31' },
-    { ...sent, submitted_on: undefined }, { ...sent, authority: undefined },
     { consent: true, outcome: 'draft' }, { consent: true, outcome: 'submitted', name: 'Example' },
     { consent: true, outcome: 'receipt_for_previous' }
   ]) assert.equal((await count(args)).isError, true)
   assert.deepEqual(await read(), { submitted: 0, receipts: 0 })
+  const before = await (await fetch(url + '/en/')).text()
   const confirmed = await count({ consent: true, outcome: 'submitted_with_receipt' })
   assert.deepEqual(confirmed.structuredContent, { submitted: 1, receipts: 1 })
-  assert.deepEqual((await count(sent)).structuredContent, { submitted: 2, receipts: 1 })
-  assert.equal((await count({ ...sent, outcome: 'receipt_for_previous' })).isError, true)
-  assert.deepEqual((await count({ ...sent, outcome: 'submitted_with_receipt' })).structuredContent,
-    { submitted: 3, receipts: 2 })
-  assert.deepEqual(await read(), { submitted: 3, receipts: 2 })
   assert.deepEqual(await read(), await (await fetch(url + '/api/statistics')).json())
+  assert.equal(await (await fetch(url + '/en/')).text(), before)
   assert.equal((await call('get_reporting_guide', { topic: 'tax', language: 'en', text: 'Example' })).isError, true)
 })

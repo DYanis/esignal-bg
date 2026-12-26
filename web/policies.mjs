@@ -1,6 +1,6 @@
 function privacy({ t, base }) {
-  return `<p class="lead">${t('eSignal.bg е личен проект на DYanis. Пазим само обобщена статистика. Сигналите ви остават извън нашата база данни.',
-    'eSignal.bg is a personal project by DYanis. Our database holds only totals. We keep no copy of your reports.')}</p>
+  return `<p class="lead">${t('eSignal.bg е личен проект на DYanis. Сайтът не пази копия на сигналите ви.',
+    'eSignal.bg is a personal project by DYanis. The website keeps no copies of your reports.')}</p>
   <section><h2>${t('Вашите сигнали', 'Your reports')}</h2>
     <p>${t('Сайтът и MCP сървърът не изискват и не пазят сигнала ви, доказателствата или входящия номер. За справка са достатъчни тема и език. Не въвеждайте лични данни в заявките към сървъра.',
       'The site and MCP server do not ask for or store your reports, evidence or reference numbers. Guides need only a topic and language. Keep personal details out of server requests.')}</p>
@@ -17,15 +17,11 @@ function privacy({ t, base }) {
     <p>${t('Само с ваше съгласие полето предава подписа в текущия чат. Чатът може да го запази в историята си. Можете да затворите полето или да подпишете на своето устройство. Подписът не се добавя към профила ви. Подаването на сигнала е отделна стъпка.',
       'The pad shares your mark with this chat only with your consent. The chat may keep it in its history. You can close the pad or sign on your device. The plugin never adds the mark to a contact profile. Filing is a separate step.')}</p>
   </section>
-  <section><h2>${t('Анонимно броене', 'Anonymous counts')}</h2>
-    <p>${t('При прегледа избирате „Изпрати и преброй анонимно“ или „Само изпрати“. Броим само успешно подадени сигнали. Ако вече има потвърждение, броим и него. Анонимността се отнася до статистиката. Институцията може да изисква името ви.',
-      'At review, choose “Send and count anonymously” or “Send only”. We count successful submissions and any receipt already available. Only the count is anonymous. The authority may need your name.')}</p>
-    <p>${t('Получаваме само избора за броене, резултата, групата на институцията и датата на подаване. Събираме броя на сигналите по институция и ден без град, час, име или входящ номер. Всички общини са в една група. Същото важи за РЗИ и за полицията.',
-      'We receive only the choice to count, the outcome, the authority group and the filing date. We add up reports by group and day without a city, time, name or reference number. Municipalities, health inspectorates and police each have one nationwide group.')}</p>
-    <p>${t('По-старите версии добавят само към общия брой. Ако потвърждението пристигне по-късно, го броим само по ваше искане, без институция и дата.',
-      'Older versions update only the overall totals. We count a later receipt only at your request, without an authority or date.')}</p>
-    <p>${t('Показваме само общия брой сигнали и потвърждения. Пазим сборовете безсрочно. Няма списък на отделните сигнали, затова не можем да премахнем отделен принос.',
-      'We publish only the overall totals for reports and receipts. We keep the totals indefinitely. We have no list of individual reports, so we cannot undo a single contribution.')}</p>
+  <section><h2>${t('Статистика', 'Statistics')}</h2>
+    <p>${t('Показваме само общия брой инсталации. При подаване и проследяване на сигнал плъгинът не изпраща статистика към eSignal.bg.',
+      'We show only the total number of installs. The plugin sends no statistics to eSignal.bg when you file or check a report.')}</p>
+    <p>${t('Старите версии могат да добавят сигнал или потвърждение към отделни броячи само с изрично съгласие. Промяната е необратима. Не пазим отделни записи.',
+      'Older versions can add a report or receipt to separate totals only with explicit consent. We keep no individual entries and cannot undo a contribution.')}</p>
   </section>
   <section><h2>${t('Език и хостинг', 'Language and hosting')}</h2>
     <p>${t('Ако не сте избрали език, при отваряне на началната страница определяме държавата по IP адреса ви. Правим проверката на нашия сървър. Не записваме адреса в базата данни и не го изпращаме на външна услуга за местоположение. Ако не успеем да определим държавата, използваме езика на браузъра. Когато изберете език, бисквитката esignal_lang пази избора ви за 180 дни. Можете да я изтриете от браузъра.',
@@ -59,8 +55,8 @@ function terms({ t, base }) {
   <section><h2>${t('Вашето одобрение', 'Your approval')}</h2>
     <p>${t('Плъгинът изпраща сигнала само след като одобрите окончателния текст, получателя и приложенията. Влизайте в профилите си и подписвайте документите лично. Ако не е ясно дали сигналът е изпратен, проверете в институцията, преди да опитате отново.',
       'The plugin sends only after you approve the final text, recipient and attachments. Sign in and sign documents yourself. If the result is unclear, check with the authority before trying again.')}</p>
-    <p>${t('Възможностите на плъгина зависят от достъпа на приложението ви до файлове, браузър и напомняния. Не можем да гарантираме, че институцията ще приеме сигнала, че ще отговори или кога ще го направи. Не гарантираме и точността на данните, които потребителите споделят за статистиката.',
-      'The plugin depends on your app’s access to files, a browser and reminders. We cannot guarantee acceptance, a reply, timing or the accuracy of voluntary counts.')}</p>
+    <p>${t('Възможностите на плъгина зависят от достъпа на приложението ви до файлове, браузър и напомняния. Не можем да гарантираме, че институцията ще приеме сигнала, че ще отговори или кога ще го направи.',
+      'The plugin depends on your app’s access to files, a browser and reminders. We cannot guarantee acceptance, a reply or how long it will take.')}</p>
     <p class="inline"><a href="${base}privacy">${t('Поверителност', 'Privacy')}</a>
       <a href="https://github.com/DYanis/esignal-bg/blob/main/LICENSE">${t('Лиценз MIT', 'MIT license')}</a></p>
   </section>

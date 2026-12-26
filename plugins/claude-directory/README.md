@@ -41,10 +41,10 @@ Start with the place where the problem happened. Check the current form and rule
 - **Public health.** Find the [regional health inspectorate](https://www.mh.government.bg/bg/ministerstvo/vtorostepenni-razporediteli/regionalni-zdravni-inspektsii). Sofia city has its own [form](https://srzi.bg/bg/poday-signal) and [contacts](https://srzi.bg/bg/kontakti/). See the separate steps for [patient complaints](https://mh.government.bg/bg/informaciya-za-grazhdani/signali-i-zhalbi).
 - **Food safety.** Check [which office can help](https://kzp.bg/bg/za-kakvo-e-vashata-zhalba-signal), the [BFSA form](https://babh.web.egov.bg/bfsa-web/contacts/form-of-contact), [district offices](https://babh.web.egov.bg/bfsa-web/contacts/obdh-contacts) and [other contacts](https://babh.web.egov.bg/bfsa-web/contacts).
 
-## Public guides and totals
+## Public guides
 
-The optional eSignal.bg connection needs no account. It provides public guidance and voluntary totals. It cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If the connection is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
+The optional eSignal.bg connection provides public guidance without an account. A guide needs only the topic and language. The connection cannot file reports or look up a case. Never share names, addresses, files or case numbers with this service. If it is unavailable, you can still use the topic instructions and [official links](https://esignal.bg/en/#topics).
 
-Guides use only the topic and language. At final review, choose **Send and count anonymously** or **Send only**. After a successful send, counting shares only the choice, outcome, authority group and filing date. The database keeps totals by group and day indefinitely. Only overall totals are public. There are no individual records, so a count cannot be undone. Our host Railway keeps separate technical request logs.
+The plugin sends no statistics when you file or check a report. Our host Railway keeps separate technical request logs.
 
 [Documentation](https://esignal.bg/en/install) · [Privacy](https://esignal.bg/en/privacy) · [Terms](https://esignal.bg/en/terms) · [Support](https://esignal.bg/en/support) · [Source and MIT license](https://github.com/DYanis/esignal-bg)

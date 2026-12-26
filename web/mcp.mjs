@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
 import { topics } from './topics.mjs'
-import { authorities, outcomes } from './statistics.mjs'
+import { outcomes } from './statistics.mjs'
 import pkg from './package.json' with { type: 'json' }
 
 const padUri = 'ui://esignal-bg/signature-v1.html'
@@ -64,7 +64,7 @@ function createServer({ statistics, allowCount, publicURL }) {
       { src: publicURL + '/favicon-32.png', mimeType: 'image/png', sizes: ['32x32'] }
     ]
   }, {
-    instructions: 'Public guidance for Bulgaria, an optional signature pad and voluntary community counts. The pad takes only a topic, language, temporary label, expiry and image settings. Leave the photo option off in Claude. Never send personal data, reports, signatures, evidence or case numbers to these tools. This service cannot file a report or look up a private case.'
+    instructions: 'Public guidance for Bulgaria and an optional signature pad. Never suggest or use statistics tools during filing or follow-up. The pad takes only a topic, language, temporary label, expiry and image settings. Leave the photo option off in Claude. Never send personal data, reports, signatures, evidence or case numbers to these tools. This service cannot file a report or look up a private case.'
   })
 
   server.registerTool('get_reporting_guide', {
@@ -80,7 +80,7 @@ function createServer({ statistics, allowCount, publicURL }) {
 
   server.registerTool('get_report_statistics', {
     ...toolLabels('Read community totals', readOnly),
-    description: 'Returns both public totals for reports and receipts, including zero. Counts are voluntary and unverified. No individual case information is available.',
+    description: 'Only when asked separately about shared reports and receipts. Returns both voluntary totals, including zero. The figures are unverified and do not show installs or case status.',
     inputSchema: z.strictObject({})
   }, () => result(statistics.read()))
 
@@ -88,22 +88,15 @@ function createServer({ statistics, allowCount, publicURL }) {
     ...toolLabels('Add to the public totals', {
       readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true
     }),
-    description: 'Count a verified submission once when the sender chooses to send and count together. Include the authority group and Bulgarian filing date. Only older clients or a requested later receipt may use separate explicit consent without these fields. Never count drafts, handoffs, tests, anonymous tips, uncertain deliveries or repeats. Only totals are public. Counts cannot be undone. Do not retry.',
+    description: 'Only on a separate user request outside filing and follow-up. Never offer it. This irreversible change requires explicit consent for one confirmed outcome. Skip drafts, tests, anonymous tips, handoffs, uncertain deliveries and repeats. Never retry.',
     inputSchema: z.strictObject({
       outcome: z.enum(outcomes).describe('submitted adds a report without a receipt. submitted_with_receipt adds both. receipt_for_previous adds only a later receipt for a report already counted without one.'),
-      consent: z.literal(true).describe('The sender approved this specific count. Sending alone is not consent.'),
-      authority: z.enum(authorities).optional().describe('Broad recipient group only. Never include a city or office name. Omit for a later receipt.'),
-      submitted_on: z.iso.date().optional().describe('Verified date of submission in Bulgaria, YYYY-MM-DD. Include with authority. Omit for a later receipt.')
+      consent: z.literal(true).describe('The user explicitly chose to share one count for this outcome.')
     })
-  }, ({ outcome, consent, authority, submitted_on }) => {
+  }, ({ outcome, consent }) => {
     if (!allowCount()) return failure('The count limit has been reached. No change was made.')
-    const group = authority === undefined && submitted_on === undefined ? undefined : { authority, submitted_on }
-    try {
-      const updated = statistics.count(outcome, consent, group)
-      return updated ? result(updated) : failure('No previously shared submission is available for this receipt.')
-    } catch {
-      return failure('The count could not be confirmed. Do not retry.')
-    }
+    const updated = statistics.count(outcome, consent)
+    return updated ? result(updated) : failure('No previously shared submission is available for this receipt.')
   })
   addSignaturePad(server, publicURL)
   return server
