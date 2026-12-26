@@ -100,6 +100,14 @@ function httpsOrigin(req) {
   return 'https://' + req.headers.host?.toLowerCase().replace(/:443$/, '')
 }
 
+function domainProof(req, { publicURL, challenge, siteChallenge }) {
+  if (publicURL !== siteOrigin) return challenge
+  // Both MCP addresses stay live during the move. Each has a separate proof.
+  const origin = httpsOrigin(req)
+  if (origin === siteOrigin) return siteChallenge
+  if (origin === railwayOrigin) return challenge
+}
+
 async function post(req, res, path, services) {
   const contact = path === '/contact'
   const origin = req.headers.origin
@@ -134,9 +142,12 @@ function route(req, res, services) {
     return send(res, 405, { error: 'Method not allowed.' })
   }
 
-  if (path === '/.well-known/openai-apps-challenge' && services.challenge) {
-    res.setHeader('X-Robots-Tag', 'noindex, noarchive')
-    return send(res, 200, services.challenge, 'text/plain; charset=utf-8')
+  if (path === '/.well-known/openai-apps-challenge') {
+    const proof = domainProof(req, services)
+    if (proof) {
+      res.setHeader('X-Robots-Tag', 'noindex, noarchive')
+      return send(res, 200, proof, 'text/plain; charset=utf-8')
+    }
   }
   if (path === '/health') return send(res, 200, { ok: true })
   if (assets.has(path)) {
@@ -179,7 +190,7 @@ function route(req, res, services) {
   }), 'text/html; charset=utf-8')
 }
 
-export function createApp({ publicURL, statistics, countries, contact, challenge, listings = {} }) {
+export function createApp({ publicURL, statistics, countries, contact, challenge, siteChallenge, listings = {} }) {
   const { chatgpt, claude = claudePlugin } = listings
   if (chatgpt && !/^https:\/\/chatgpt\.com\/(?:apps|plugins)\/[\w-]+(?:\/[\w-]+)?\/?$/.test(chatgpt)) {
     throw new Error('Invalid chatgpt listing')
@@ -188,11 +199,13 @@ export function createApp({ publicURL, statistics, countries, contact, challenge
     throw new Error('Invalid claude listing')
   }
   // The directory supplies a public domain proof. Keep it separate from every credential.
-  if (challenge && !/^[!-~]{1,2048}$/.test(challenge)) throw new Error('Invalid public domain proof')
+  for (const proof of [challenge, siteChallenge]) {
+    if (proof && !/^[!-~]{1,2048}$/.test(proof)) throw new Error('Invalid public domain proof')
+  }
   // Older plugins still connect to the Railway host. Advertise the same public links on all three hosts.
   const services = {
     publicURL: siteOrigins.has(publicURL) ? siteOrigin : publicURL,
-    statistics, countries, contact, challenge,
+    statistics, countries, contact, challenge, siteChallenge,
     listings: { chatgpt, claude }, allowCount: budget(30, 60_000)
   }
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (req, res) => {
@@ -216,6 +229,7 @@ if (import.meta.main) {
   const app = createApp({
     publicURL: origin.origin, statistics, countries: loadCountries(), contact: createContact(process.env),
     challenge: process.env.OPENAI_APPS_CHALLENGE,
+    siteChallenge: process.env.OPENAI_ESIGNAL_CHALLENGE,
     listings: { chatgpt: process.env.CHATGPT_PLUGIN_URL, claude: process.env.CLAUDE_PLUGIN_URL }
   })
   app.listen(Number(PORT), production ? '0.0.0.0' : 'localhost', () => console.log('eSignal.bg is listening'))
