@@ -11,9 +11,9 @@ const site = 'https://esignal.bg'
 const www = 'https://www.esignal.bg'
 const railway = 'https://esignal-bg-production.up.railway.app'
 
-async function listen(t, publicURL = railway, contact) {
+async function listen(t, publicURL = railway, contact, siteChallenge) {
   const statistics = openStatistics(':memory:')
-  const app = createApp({ publicURL, statistics, contact, challenge: 'test-proof' })
+  const app = createApp({ publicURL, statistics, contact, challenge: 'test-proof', siteChallenge })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
   t.after(() => { app.close(); statistics.close() })
@@ -29,6 +29,28 @@ async function listen(t, publicURL = railway, contact) {
     return { status: res.statusCode, headers: res.headers, body: await text(res) }
   }
 }
+
+test('each MCP host serves only its own OpenAI domain proof', async t => {
+  const path = '/.well-known/openai-apps-challenge'
+  const read = await listen(t, railway, null, 'site-proof')
+  const proof = await read(site, path, { 'x-forwarded-host': new URL(railway).host })
+  assert.equal(proof.status, 200)
+  assert.equal(proof.body, 'site-proof')
+  assert.match(proof.headers['content-type'], /^text\/plain/)
+  assert.equal(proof.headers['cache-control'], 'no-store')
+  assert.equal(proof.headers['x-robots-tag'], 'noindex, noarchive')
+  assert.equal((await read(site, path, { host: 'ESIGNAL.BG:443' })).body, 'site-proof')
+  const old = await read(railway, path, { 'x-forwarded-host': 'esignal.bg' })
+  assert.equal(old.status, 200)
+  assert.equal(old.body, 'test-proof')
+  for (const host of ['www.esignal.bg', 'esignal.bg.invalid', 'esignal.bg:444']) {
+    assert.equal((await read(site, path, { host, 'x-forwarded-host': 'esignal.bg' })).status, 404)
+  }
+  const missing = await listen(t, site)
+  assert.equal((await missing(site, path)).status, 404)
+  assert.equal((await missing(railway, path)).body, 'test-proof')
+  assert.throws(() => createApp({ siteChallenge: 'two\nlines' }), /Invalid public domain proof/)
+})
 
 test('every page uses its own language on esignal.bg and keeps the existing plugin links live', async t => {
   const read = await listen(t)

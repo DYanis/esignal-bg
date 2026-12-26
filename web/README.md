@@ -45,7 +45,9 @@ For eSignal.bg, set `PUBLIC_URL` to `https://esignal.bg`. Connect both `esignal.
 
 The proxy must keep the original `Host` header. The feedback form only accepts requests from its own address. Other deployments use their own `PUBLIC_URL` for both the site and MCP.
 
-For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
+For OpenAI verification, use the public proof for each address. Set `OPENAI_ESIGNAL_CHALLENGE` for `esignal.bg` and keep `OPENAI_APPS_CHALLENGE` for the original Railway address. Other deployments use only `OPENAI_APPS_CHALLENGE`.
+
+Each address serves its own value at `/.well-known/openai-apps-challenge`. Leave a value unset to turn off verification for that address. Anyone can read the proof. Never use a private key.
 
 When you first play the video in a tab, you see how to choose ChatGPT or Claude and install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English show a blocked crossing, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
 
