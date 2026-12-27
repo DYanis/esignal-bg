@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { createApp } from '../server.mjs'
 import { openStatistics } from '../statistics.mjs'
-import { pages } from '../pages.mjs'
+import { pages, pluginInstalls } from '../pages.mjs'
 import { topics } from '../topics.mjs'
 import pkg from '../package.json' with { type: 'json' }
 
@@ -36,6 +36,21 @@ test('domain proof is off by default and isolated to the verification path', asy
   assert.equal(await result.text(), proof)
   assert.ok(!(await (await fetch(url + '/en/')).text()).includes(proof))
   assert.throws(() => createApp({ challenge: 'two\nlines' }))
+})
+
+test('home pages show only combined plugin installs in the selected language', async t => {
+  const url = await listen(t)
+  assert.ok(Number.isSafeInteger(pluginInstalls) && pluginInstalls >= 0)
+  for (const [lang, locale, singular, plural] of [
+    ['bg', 'bg-BG', 'инсталация', 'инсталации'],
+    ['en', 'en-GB', 'install', 'installs']
+  ]) {
+    const html = await (await fetch(url + '/' + lang + '/')).text()
+    const section = html.match(/<section [^>]*id="stats"[^>]*>([\s\S]*?)<\/section>/)[1]
+    const visible = decodeHTML(section.replace(/<[^>]+>/g, '')).trim()
+    const unit = pluginInstalls === 1 ? singular : plural
+    assert.equal(visible, pluginInstalls.toLocaleString(locale) + ' ' + unit)
+  }
 })
 
 test('search and sharing details match each public page and language', async t => {
