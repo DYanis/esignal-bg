@@ -168,8 +168,8 @@ def render(report, font_path, *, case_id=None, evidence=(), image=None):
 
     def block(label, value, *, last=False):
         nonlocal y
-        lines = list(wrap(value))
-        # Keep the end of the last field together with the signature.
+        # Keep report text with the signature even after trailing blank lines.
+        lines = list(wrap(value.rstrip() if last else value))
         keep = min(3, len(lines)) if last else 0
         signature_space = 150
         if y < 97 or (keep and len(lines) == keep and y < signature_space + 26 + keep * 15):

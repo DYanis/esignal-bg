@@ -310,6 +310,18 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, "invalid_image"):
             local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
 
+    def test_signature_stays_with_text_when_the_message_ends_in_blank_lines(self):
+        self.report["lang"] = "en"
+        for ending in ("\n\n\n", "\n  \n \n  "):
+            with self.subTest(ending=ending):
+                self.report["fields"] = {"message": "One line.\n" * 28 + "Last line." + ending}
+                draft, apply = self.signature_request()
+                before = PdfReader(draft["pdf"]).pages[-1]
+                after = PdfReader(local.execute(apply)["pdf"]).pages[-1]
+                for page in (before, after):
+                    self.assertIn("Last line.", page.extract_text())
+                    self.assertIn("Signature", page.extract_text())
+
     def test_signature_belongs_on_last_page_and_never_approves_manual_filing(self):
         self.report.update(channel="manual", lang="en")
         self.report["fields"]["message"] = "One line.\n" * 140 + "Last line."
@@ -320,6 +332,7 @@ class LocalFiles(unittest.TestCase):
         self.assertEqual(sum(len(p.images) for p in pages), 1)
         self.assertEqual(len(pages[-1].images), 1)
         self.assertIn("Signature", pages[-1].extract_text())
+        self.assertIn("Last line.", pages[-1].extract_text())
         self.assertNotIn("approval_text", signed)
         self.assertNotIn("approval_label", signed)
         handoff = self.call("handoff", case_id=draft["case_id"])
