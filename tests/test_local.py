@@ -97,10 +97,10 @@ class LocalFiles(unittest.TestCase):
                 original.get_contents().get_data().rstrip()))
         self.assertEqual(len(after[-1].images), 1)
         content = after[0].extract_text()
-        for text in ("Тестов сигнал", "Тестова служба", "Подпис"):
+        for text in ("Тестов сигнал", "Тестова служба", "Подпис", "PDF " + draft["document_code"]):
             self.assertIn(text, content)
         for text in ("Demo", "SHA-256", "Лично копие", "Чернова", draft["case_id"][:12],
-                     draft["document_code"], "mark.png", str(self.home)):
+                     draft["signature_text"], "mark.png", str(self.home)):
             self.assertNotIn(text, content)
         with self.assertRaises(Rejected):
             local.execute(apply)
@@ -273,6 +273,24 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, "signature_in_evidence"):
             local.execute(request)
 
+    def test_signature_code_distinguishes_two_previews_of_the_same_report(self):
+        first, apply = self.signature_request()
+        second, other = self.signature_request()
+        first_pdf = Path(first["pdf"])
+        second_pdf = Path(second["pdf"])
+        for draft, different in ((first, second), (second, first)):
+            text = PdfReader(draft["pdf"]).pages[0].extract_text()
+            self.assertIn("PDF " + draft["document_code"], text)
+            self.assertNotIn(different["document_code"], text)
+        first_bytes, second_bytes = first_pdf.read_bytes(), second_pdf.read_bytes()
+        first_pdf.write_bytes(second_bytes)
+        second_pdf.write_bytes(first_bytes)
+        for request in (apply, other):
+            with self.assertRaisesRegex(Rejected, "preview_changed"):
+                local.execute(request)
+        self.assertEqual(first_pdf.read_bytes(), second_bytes)
+        self.assertEqual(second_pdf.read_bytes(), first_bytes)
+
     def test_signature_photo_has_no_metadata_and_delete_cleans_the_pdf(self):
         from PIL import Image
         self.report.update(channel="email", to="office@example.invalid")
@@ -326,9 +344,13 @@ class LocalFiles(unittest.TestCase):
         self.report.update(channel="manual", lang="en")
         self.report["fields"]["message"] = "One line.\n" * 140 + "Last line."
         draft, apply = self.signature_request()
+        before = PdfReader(draft["pdf"]).pages
         signed = local.execute(apply)
         pages = PdfReader(signed["pdf"]).pages
         self.assertGreater(len(pages), 1)
+        self.assertEqual(len(before), len(pages))
+        for page in [*before, *pages]:
+            self.assertIn("PDF " + draft["document_code"], page.extract_text())
         self.assertEqual(sum(len(p.images) for p in pages), 1)
         self.assertEqual(len(pages[-1].images), 1)
         self.assertIn("Signature", pages[-1].extract_text())

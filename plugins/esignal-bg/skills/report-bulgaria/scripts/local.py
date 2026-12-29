@@ -213,7 +213,7 @@ def preview(request, folder, cases, exports):
             case["signature_language"] = result["signature_language"] = language
             case["document_code"] = result["document_code"] = code
             result["signature_text"] = signature_text(case)
-            pdf = document_pdf(report, request.get("font"))
+            pdf = document_pdf(report, request.get("font"), document_code=code)
         else:
             pdf = preview_pdf(report, evidence, case_id, request.get("font"))
         path = folder / f"{case_id}.pdf"
@@ -273,9 +273,11 @@ def add_signature(request, folder, case, exports):
     require(approval_digest(case, report, evidence) == case["digest"], "preview_changed")
     check_pdf(folder, case)
     font = text(request["font"], 2048) if "font" in request else None
-    require(sha256(document_pdf(report, font)) == case["pdf_hash"], "preview_changed")
+    code = case["document_code"]
+    require(sha256(document_pdf(report, font, document_code=code)) == case["pdf_hash"],
+            "preview_changed")
     image = read_mark(Path(text(request["image"], 2048)), folder, evidence, request["image_sha256"])
-    pdf = document_pdf(report, font, image)
+    pdf = document_pdf(report, font, document_code=code, image=image)
     path = Path(check_pdf(folder, case))
     require(case["created_at"] <= now().strftime(UTC) < case["expires_at"], "expired")
     exports[path] = pdf

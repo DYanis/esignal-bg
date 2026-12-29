@@ -95,11 +95,11 @@ def preview_pdf(report, evidence, case_id, font_path):
     return render(report, font_path, case_id=case_id, evidence=evidence)
 
 
-def document_pdf(report, font_path, image=None):
-    return render(report, font_path, image=image)
+def document_pdf(report, font_path, *, document_code, image=None):
+    return render(report, font_path, document_code=document_code, image=image)
 
 
-def render(report, font_path, *, case_id=None, evidence=(), image=None):
+def render(report, font_path, *, case_id=None, evidence=(), document_code=None, image=None):
     try:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfbase import pdfmetrics
@@ -138,6 +138,9 @@ def render(report, font_path, *, case_id=None, evidence=(), image=None):
         if private:
             canvas.drawRightString(width - margin, height - 73,
                                    "Не е подадено" if bg else "Not submitted")
+        else:
+            canvas.setFillColor(teal)
+            canvas.drawRightString(width - margin, height - 73, f"PDF {document_code}")
         canvas.setStrokeColor("#BDD1CE")
         canvas.line(margin, 50, width - margin, 50)
         footer = "Лично копие" if bg else "Private copy"

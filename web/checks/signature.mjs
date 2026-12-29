@@ -79,6 +79,8 @@ test('drawing, undo and edits never imply consent to share with the chat', async
   const { page, find, draw, erased, messages } = await open(t, { width: 320, language: 'bg' })
   assert.equal(await find('photo').isVisible(), false)
   assert.ok(await find('editor').evaluate(el => el.ownerDocument.documentElement.scrollWidth <= 320))
+  assert.equal(await find('code').innerText(), 'MQVE-GDBP-FXKA')
+  assert.match(await find('agree').innerText(), /Кодът съвпада с този в PDF/)
   assert.ok(await find('consent').isDisabled())
   await draw()
   assert.ok(await find('apply').isDisabled())
@@ -109,6 +111,7 @@ test('drawing, undo and edits never imply consent to share with the chat', async
 
 test('photo selection rejects non-images and discards a mark on cancel', async t => {
   const { page, find, draw, erased, messages } = await open(t, { photo: true })
+  assert.match(await find('agree').innerText(), /The code matches my PDF/)
   await draw()
   const bytes = await find('surface').evaluate(el => el.toDataURL().split(',')[1])
   await find('consent').check()

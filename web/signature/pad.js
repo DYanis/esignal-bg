@@ -130,8 +130,8 @@ function open(data) {
     apply: t('Добави в PDF', 'Add to PDF')
   }
   for (const [id, label] of Object.entries(labels)) byId(id).querySelector('span').textContent = label
-  byId('agree').textContent = t('Споделям подписа си в чата. Добавете го само към този PDF.',
-    'Share my signature in this chat and add it to this PDF only.')
+  byId('agree').textContent = t('Кодът съвпада с този в PDF файла. Споделям подписа си в чата само за този документ.',
+    'The code matches my PDF. Share my signature in this chat and add it only to that PDF.')
   byId('privacy').textContent = t('Чатът може да запази подписа. Сигналът няма да се изпрати.',
     'The chat may keep your signature. This won’t send the report.')
   byId('loading').hidden = true

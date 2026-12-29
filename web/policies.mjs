@@ -12,8 +12,8 @@ function privacy({ t, base }) {
       'Your chat, browser, mail provider and the receiving authority have their own rules. They may keep text and files you give them. Some forms save entries as you type. Check their terms before sharing details.')}</p>
   </section>
   <section><h2>${t('Подпис в PDF', 'Signing a PDF')}</h2>
-    <p>${t('Ако институцията приема изображение на подпис, можете да го добавите към един PDF в личния чат. При отваряне на полето сървърът получава темата, езика, случаен код, срок и настройки за изображението. Не ги записва в базата данни. Не получава подписа или документа.',
-      'If the office accepts a signature image, a supported private chat can add yours to one PDF. Opening the pad sends the topic, language, random label, expiry and image settings to the server. It does not store them in the database or receive your signature or PDF.')}</p>
+    <p>${t('Ако институцията приема изображение на подпис, можете да го добавите към един PDF в личния чат. При отваряне на полето сървърът получава темата, езика, случайния код на документа, срока и настройките за изображението. Кодът остава на всяка страница. Сървърът не записва тези данни в базата и не получава подписа или документа.',
+      'If the office accepts a signature image, a supported private chat can add yours to one PDF. Opening the pad sends the topic, language, random code printed on each page, expiry and image settings to the server. It does not store them in the database or receive your signature or PDF.')}</p>
     <p>${t('Само с ваше съгласие полето предава подписа в текущия чат. Чатът може да го запази в историята си. Можете да затворите полето или да подпишете на своето устройство. Подписът не се добавя към профила ви. Подаването на сигнала е отделна стъпка.',
       'The pad shares your mark with this chat only with your consent. The chat may keep it in its history. You can close the pad or sign on your device. The plugin never adds the mark to a contact profile. Filing is a separate step.')}</p>
   </section>
