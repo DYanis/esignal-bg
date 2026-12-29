@@ -25,7 +25,7 @@ The ChatGPT button opens setup in the visitor’s language. Once the plugin is p
 
 ## Use the public tools
 
-The remote endpoint is `https://esignal-bg-production.up.railway.app/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
+The remote endpoint is `https://esignal.bg/mcp`. It uses Streamable HTTP, a transport for the Model Context Protocol (MCP). Each call stands on its own. There is no login.
 
 | Tool | Input | Result |
 | :--- | :--- | :--- |
@@ -41,13 +41,19 @@ On browsers that support WebMCP, the open page also offers read-only tools for g
 
 Build the [Docker image](Dockerfile) from this directory. Use one instance and a persistent volume. Railway supplies `PORT` and `RAILWAY_VOLUME_MOUNT_PATH`. Set `PUBLIC_URL` to the public HTTPS origin. The health check is `GET /health`.
 
-For an OpenAI directory review, set `OPENAI_APPS_CHALLENGE` only to the public domain proof from the portal. The service displays that value to anyone who visits the verification path. Never put a private key there. Leave it unset to keep the route off.
+For eSignal.bg, set `PUBLIC_URL` to `https://esignal.bg`. Connect both `esignal.bg` and `www.esignal.bg` to this service. The site uses `esignal.bg` for page links, search, sharing, MCP and icons. Pages on `www` redirect to the same path on `esignal.bg`. Keep the original Railway address active so older plugins and bookmarks still work.
 
-When you first play the video in a tab, you see how to choose ChatGPT or Claude and install eSignal.bg in ChatGPT. Six silent chats in Bulgarian or English show a blocked crossing, a misleading discount, a missing receipt at a garage, mouldy berries, a restaurant overcharge and indoor smoking. The reports and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
+The proxy must keep the original `Host` header. The feedback form only accepts requests from its own address. Other deployments use their own `PUBLIC_URL` for both the site and MCP.
+
+For OpenAI verification, use the public proof for each address. Set `OPENAI_ESIGNAL_CHALLENGE` for `esignal.bg` and keep `OPENAI_APPS_CHALLENGE` for the original Railway address. Other deployments use only `OPENAI_APPS_CHALLENGE`.
+
+Each address serves its own value at `/.well-known/openai-apps-challenge`. Leave a value unset to turn off verification for that address. Anyone can read the proof. Never use a private key.
+
+Each visit to the home page starts with a choice of ChatGPT or Claude and shows how to install eSignal.bg in ChatGPT. Setup plays once per visit. Seven silent chats in Bulgarian and English cover a blocked crossing, a misleading discount, an unauthorised car repair, mouldy berries, a restaurant overcharge, indoor smoking and a contractor refusing proof of payment. The assistant asks for missing details, shows the report in chat and sends it after a short yes. It checks for replies on request. All cases and replies are fictional. The [English GIF](../docs/report.gif) shows the first story.
 
 The player remembers the next story number in this tab, across reloads and language changes. If browser storage is blocked, the stories still rotate while the page is open. The browser loads one video at a time. Tap the video or focus it and press Space or Enter to pause or play. With reduced motion or data saving on, each video waits for you to start it.
 
-Keep MP4 and WebM files for each story in `public`. The parking video starts with setup. Keep `data-chat-start` in `story()` in `pages.mjs` in sync with the first chat frame in seconds. Change the video revision when you replace the media. The WebP stills show the conversation, the app choice and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
+Keep MP4 and WebM files for each story in `public`. Start each file with the same setup so any story can play first. Keep `data-chat-start` in `story()` in `pages.mjs` in sync with the first chat frame in seconds. Change the video revision when you replace the media. The WebP stills show the conversation, the app choice and the next chat. Setup and topic pages rotate city pictures when visible and motion is allowed.
 
 To include the optional Codex recording in a deployment, put the reviewed recording in `public/demo.webm` in the build folder. Check the recording for private content first. The server shows the link on the install page only when the file is present. The recording stays outside source control.
 
@@ -62,6 +68,6 @@ For project feedback only, set `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY`
 - [IP Location DB](https://github.com/sapics/ip-location-db) supplies the country file under the [Public Domain Dedication and License](https://opendatacommons.org/licenses/pddl/1-0/).
 - The site serves [Manrope](public/manrope-license.txt) and [DM Sans](public/dm-sans-license.txt) locally.
 - [Lucide](public/lucide-license.txt) supplies the navigation and checklist icons.
-- The parking photo adapts two photos of The Mall in Sofia by The Mall I Tsarigradsko ([entrance](https://commons.wikimedia.org/wiki/File:The_Mall_Management.jpg) and [forecourt](https://commons.wikimedia.org/wiki/File:The_Mall_photo,_daylight.jpg)). The new scene adds a car at the crossing. The original photos and the adapted photo use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The parking photo adapts two photos of The Mall in Sofia by The Mall I Tsarigradsko ([entrance](https://commons.wikimedia.org/wiki/File:The_Mall_Management.jpg) and [forecourt](https://commons.wikimedia.org/wiki/File:The_Mall_photo,_daylight.jpg)). The new scene adds a car on the crosswalk. The original photos and the adapted photo use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The [topic and step illustrations](topic-icons.mjs) were drawn for this project.
 - The [OpenAI](https://openai.com/brand/) and [Claude](https://www.anthropic.com/news) marks identify the apps. Their owners keep the rights to these marks. The MIT license for the code does not grant trademark rights.

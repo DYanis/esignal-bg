@@ -1,9 +1,9 @@
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Banknote, BookOpen, Building2,
+  ArrowLeft, ArrowRight, ArrowUpRight, Banknote, BookOpen, Building2,
   Cable, CalendarClock, CalendarRange, CalendarSync, Camera, CarFront, Check,
   ChevronDown, ChevronRight, CodeXml, Contact, Copy, Download, Eye, EyeOff,
   FileText, GitFork, Goal, Handshake, Images, Info, LayoutGrid, LifeBuoy, LockKeyhole,
-  MapPin, Menu, MessagesSquare, MessageSquareText, Package, ReceiptText, Send,
+  MapPin, Menu, MessagesSquare, MessageSquareText, Package, ReceiptText,
   ShoppingCart, Sparkles, SquareTerminal, Store, Tag, TrafficCone, Video
 } from 'lucide'
 import { topics, urls } from './topics.mjs'
@@ -13,6 +13,7 @@ import { policies } from './policies.mjs'
 import pkg from './package.json' with { type: 'json' }
 
 const repo = 'https://github.com/DYanis/esignal-bg'
+export const pluginInstalls = 16
 const checklist = {
   parking: [
     [MapPin, 'Място', 'Location'], [CalendarClock, 'Дата и час', 'Date and time'],
@@ -58,7 +59,7 @@ const languageFlags = {
 }
 const languages = Object.keys(languageFlags)
 const release = pkg.version
-export const films = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
+export const films = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge', 'story-renovation']
 export const cities = [
   'sofia', 'plovdiv', 'varna', 'veliko-tarnovo', 'burgas', 'ruse', 'lovech',
   'blagoevgrad', 'vidin', 'gabrovo', 'pleven', 'smolyan', 'shumen', 'vratsa',
@@ -87,9 +88,10 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=5'
+  const revision = '?v=9'
+  const poster = film + '-start.webp' + revision
   const play = t('Пусни видеото', 'Play video')
-  return `<figure class="story" id="demo" data-chat-start="5.25" data-revision="${revision}" data-films="${playlist.join(' ')}">
+  return `<figure class="story" id="demo" data-chat-start="6.3" data-revision="${revision}" data-films="${playlist.join(' ')}">
     <svg class="skeleton" aria-hidden="true" viewBox="0 0 600 400">
       <circle cx="56" cy="50" r="15"/>
       <rect x="83" y="42" width="100" height="16" rx="8"/>
@@ -100,10 +102,10 @@ function story(t) {
       <circle cx="473" cy="331" r="19"/>
     </svg>
     <a class="still" href="${film}.mp4${revision}" aria-label="${play}" aria-describedby="story-text">
-      <img src="${film}.webp${revision}" width="1080" height="720" fetchpriority="high" alt="">
+      <img src="${poster}" width="1080" height="720" fetchpriority="high" alt="">
     </a>
     <template>
-      <video width="960" height="640" muted playsinline preload="none" poster="${film}.webp${revision}"
+      <video width="960" height="640" muted playsinline preload="none" poster="${poster}"
         aria-label="${t('Подаване на сигнал през ChatGPT', 'Filing a report in ChatGPT')}" aria-describedby="story-text">
         <source src="${film}.mp4${revision}" type="video/mp4">
         <source src="${film}.webm${revision}" type="video/webm">
@@ -111,22 +113,22 @@ function story(t) {
     </template>
     <button class="film" type="button" hidden aria-label="${play}" aria-describedby="story-text"></button>
     <figcaption class="sr-only" id="story-text">${t(
-      'Шест измислени разговора показват как се подава сигнал. При първото пускане в този раздел се вижда как потребителят избира ChatGPT или Claude и инсталира плъгина в ChatGPT. В началото на всеки чат пише @eSignal.bg, избира плъгина от менюто и описва проблема. Асистентът пита за липсващите данни. След одобрение подава сигнал до Столична община за блокирана пешеходна пътека пред The Mall, до КЗП за подвеждащо намаление или завишена сметка в ресторант, до БАБХ за мухлясали ягоди или до РЗИ за пушене на закрито. За липсваща касова бележка от автосервиз човекът лично подписва с КЕП и подава сигнала до НАП. По желание асистентът следи за отговор.',
-      'Six fictional chats show how to report a problem. The first play in this tab shows a user choosing between ChatGPT and Claude and installing eSignal.bg in ChatGPT. They start each chat by typing @eSignal.bg, choosing the plugin from the menu and describing the problem. The assistant asks for missing details. With approval, it reports a blocked crossing outside The Mall to Sofia Municipality, a misleading discount or an overcharge at a restaurant to consumer protection, mouldy berries to food safety or indoor smoking to the health inspectorate. For a missing garage receipt, the user signs and files the report with the revenue agency. The assistant checks for replies on request.')}</figcaption>
+      'Седем измислени разговора показват как работи eSignal.bg. След избор между ChatGPT и Claude плъгинът се инсталира в ChatGPT. Разговорът започва с @eSignal.bg. Асистентът уточнява подробностите и показва готовия сигнал в чата. След кратко „Да“ изпраща сигнала и при желание следи за отговор. Столична община получава сигнал за кола, спряла на пешеходната пътека пред The Mall. До КЗП отиват сигнали за подвеждащо намаление, непоискан ремонт в сервиз, завишена сметка в ресторант и отказан документ за ремонт на жилище. БАБХ получава сигнал за мухлясали ягоди, а Столичната РЗИ за пушене на закрито.',
+      'Seven fictional chats show how eSignal.bg works. After a choice of ChatGPT or Claude, the plugin installs in ChatGPT. Each chat starts with @eSignal.bg. The assistant asks for missing details and shows the report in the chat. After a quick yes, the assistant sends it and checks for replies on request. Sofia Municipality receives a report about a car stopped on a crosswalk outside The Mall. Consumer Protection receives reports about a misleading discount, an unauthorised car repair, a restaurant overcharge and a contractor refusing proof of payment. The food safety agency receives a report about mouldy strawberries and the health inspectorate gets one about indoor smoking.')}</figcaption>
   </figure>`
 }
 
-function home({ t, base, statistics, listings, how, stats }) {
+function home({ t, base, listings, how, stats }) {
   const steps = [
-    [stepIcons.chat, t('Опишете случая', 'Describe the issue'),
-      t('Разкажете в чата какво се е случило. Асистентът ще попита за подробности и доказателства.',
-        'Tell your assistant what happened. It asks for any missing details and evidence.')],
-    [stepIcons.send, t('Подайте сигнала', 'Send the report'),
-      t('Прегледайте сигнала. Асистентът може да го изпрати, ако приложението и институцията го позволяват.',
-        'Review the draft. Your assistant can send it if your app and the authority allow it.')],
+    [stepIcons.chat, t('Започнете в чата', 'Start in chat'),
+      t('Опишете случая без лични данни.',
+        'Describe the issue without sharing personal details.')],
+    [stepIcons.send, t('Прегледайте сигнала', 'Review the report'),
+      t('Асистентът може да го изпрати само с ваше одобрение.',
+        'Your assistant can send it only with your approval.')],
     [stepIcons.reply, t('Следете за отговор', 'Check for a reply'),
-      t('Запазете входящия номер. Попитайте асистента дали може да ви напомни или да проверява за отговор.',
-        'Keep the reference number. Ask if your assistant can set a reminder or check for replies.')]
+      t('Запазете входящия номер и поискайте напомняне.',
+        'Save the reference number and ask for a reminder.')]
   ]
   const cards = Object.entries(topics).map(([id, value]) => {
     const { title, authority } = t(value.bg, value.en)
@@ -135,15 +137,15 @@ function home({ t, base, statistics, listings, how, stats }) {
       <span><strong>${escape(title)}</strong><small>${escape(authority)}</small></span>
       ${icon(ChevronRight, 17)}</a>`
   })
-  const format = new Intl.NumberFormat(t('bg-BG', 'en-GB'))
+  const installs = pluginInstalls.toLocaleString(t('bg-BG', 'en-GB'))
+  const unit = pluginInstalls === 1 ? t('инсталация', 'install') : t('инсталации', 'installs')
   return `<section class="sky"><div class="intro wrap">
     <div class="introtext">
       <p class="hosts">${t('Безплатен плъгин', 'Free plugin')} <i></i>
         <a href="${base}install#codex">${t('Добавете в Codex', 'Install in Codex')} ${icon(ChevronRight, 15)}</a></p>
       <h1>${t('Подайте сигнал <br>за <em>нередност.</em>', 'Report a problem <br>in <em>Bulgaria.</em>')}</h1>
-      <p class="lead">${t('С eSignal.bg вашият AI асистент може да подаде сигнала до', 'With eSignal.bg, your AI assistant can send a report to')}
-        <a href="#topics">${t('правилната институция', 'the right authority')}</a>
-        ${t('в България и да следи за отговор.', 'and check for a reply.')}</p>
+      <p class="lead">${t('Вашият AI асистент може да подаде сигнала до', 'Your AI assistant can send your report to')}
+        <a href="#topics">${t('правилната институция в България', 'the right authority')}</a>.</p>
       <div class="actions">
         <a class="button primary" href="${listings.chatgpt || base + 'install#chatgpt'}">
           <img class="openai" src="/openai-white.svg" width="38" height="38" alt=""> ${t('За ChatGPT', 'For ChatGPT')}</a>
@@ -156,8 +158,7 @@ function home({ t, base, statistics, listings, how, stats }) {
     ${story(t)}
   </div></section>
   <section class="wrap" id="topics">
-    <div class="ask"><h2>${t('За какво искате да подадете сигнал?', 'What would you like to report?')}</h2>
-      <p>${t('Изберете тема, за да видите към кого да се обърнете.', 'Choose a topic to find the right authority.')}</p></div>
+    <h2>${t('За какво е сигналът?', 'What are you reporting?')}</h2>
     <div class="topics">${cards.join('')}</div>
   </section>
   <section class="wrap" id="how">
@@ -165,14 +166,8 @@ function home({ t, base, statistics, listings, how, stats }) {
     <div class="steps">${steps.map(([shape, label, detail]) =>
       `<div class="step"><span class="badge">${shape}</span><div><h3>${label}</h3><p>${detail}</p></div></div>`).join('')}</div>
   </section>
-  <section class="wrap${statistics.submitted >= 1000 ? ' large-totals' : ''}" id="stats" aria-label="${stats}">
-    <div><h2>${t('Сигнали в числа', 'Community totals')}</h2>
-      <p>${t('Данните са споделени по желание и не са проверени.',
-        'People choose whether to share a count. The totals are unverified.')}</p></div>
-    <div class="metric">${icon(Send, 24)}<b>${format.format(statistics.submitted)}</b>
-      <span>${t('Изпратени сигнали', 'Reports sent')}</span></div>
-    <div class="metric">${icon(BadgeCheck, 26)}<b>${format.format(statistics.receipts)}</b>
-      <span>${t('Получени потвърждения', 'Receipts received')}</span></div>
+  <section class="wrap" id="stats" aria-label="${stats}">
+    <h2 class="metric">${icon(Download, 24)}<b>${installs}</b> <span>${unit}</span></h2>
   </section>`
 }
 
@@ -456,7 +451,7 @@ function searchData({ publicURL, base, canonical, language, name, description, h
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, page] }).replaceAll('<', '\\u003c')
 }
 
-export function renderPage({ language, page, publicURL, statistics, contactEnabled, demoAvailable, listings = {} }) {
+export function renderPage({ language, page, publicURL, contactEnabled, demoAvailable, listings = {} }) {
   const t = (bg, en) => language === 'bg' ? bg : en
   const base = '/' + language + '/'
   const topicId = page.startsWith('guide/') ? page.slice(6) : null
@@ -512,7 +507,7 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
        <span>${short}</span>
      </a>`
   })
-  const context = { t, base, topicId, topic, title, topicsLabel, publicURL, statistics, listings, contactEnabled, demoAvailable, how, stats }
+  const context = { t, base, topicId, topic, title, topicsLabel, publicURL, listings, contactEnabled, demoAvailable, how, stats }
   let content
   if (!page) {
     content = home(context)
@@ -555,10 +550,10 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.css?v=9">
+  <link rel="stylesheet" href="/site.css?v=11">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=6"></script>
+  <script defer src="/site.js?v=8"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>
@@ -572,7 +567,8 @@ export function renderPage({ language, page, publicURL, statistics, contactEnabl
   </div></header>
   <main class="${page ? 'wrap' : 'home'}" id="main">${content}</main>
   <footer><div class="wrap">
-    <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}</p>
+    <p>eSignal.bg · ${t('Независим проект на DYanis', 'An independent project by DYanis')}<br>
+      ${t('Издател за ChatGPT е Mentorsko Ltd.', 'ChatGPT publisher · Mentorsko Ltd.')}</p>
     <nav aria-label="${t('Още', 'More')}">
       ${['privacy', 'terms', 'support'].map(k => `<a href="${base}${k}">${labels[k]}</a>`).join('')}
       <a href="${repo}">GitHub</a>
