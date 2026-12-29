@@ -3,23 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>eSignal.bg</title>
   <style>{styles}</style>
 </head>
 <body>
   <main>
-    <header>
-      <img alt="" width="34" height="32" src="data:image/webp;base64,{brand}">
-      <strong>eSignal<span>.bg</span></strong>
-      <button id="close" type="button" aria-label="Close" hidden><i data-icon="X"></i></button>
-    </header>
     <div id="loading" role="status" aria-label="Loading">
       <div></div><div></div><div></div><div></div>
     </div>
     <p id="status" tabindex="-1" role="status" hidden></p>
     <section id="editor" aria-labelledby="heading" hidden>
-      <h1 id="heading"></h1>
+      <header>
+        <h1 id="heading"></h1>
+        <button id="close" type="button" aria-label="Close"><i data-icon="X"></i></button>
+      </header>
       <div class="document">
         <i data-icon="FileText"></i>
         <div><strong id="topic"></strong><p>PDF <bdi id="code"></bdi></p></div>

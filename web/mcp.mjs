@@ -28,9 +28,13 @@ function failure(text) {
 }
 
 function addSignaturePad(server, publicURL) {
-  const ui = { domain: publicURL, prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }
-  server.registerResource('signature', padUri, { mimeType: padMime, _meta: { ui } }, () => ({
-    contents: [{ uri: padUri, mimeType: padMime, text: padHtml, _meta: { ui } }]
+  // Only ChatGPT takes a site URL here. Claude can isolate each chat without a shared origin.
+  const metadata = {
+    ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+    'openai/widgetDomain': publicURL
+  }
+  server.registerResource('signature', padUri, { mimeType: padMime, _meta: metadata }, () => ({
+    contents: [{ uri: padUri, mimeType: padMime, text: padHtml, _meta: metadata }]
   }))
   server.registerTool('open_signature_pad', {
     ...toolLabels('Add a signature to one PDF', readOnly),

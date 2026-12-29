@@ -64,7 +64,7 @@ function finish(message) {
   clearTimeout(timer)
   ink.clear(false)
   file.value = ''
-  byId('loading').hidden = byId('editor').hidden = byId('close').hidden = true
+  byId('loading').hidden = byId('editor').hidden = true
   setStatus(message)
 }
 
@@ -135,7 +135,7 @@ function open(data) {
   byId('privacy').textContent = t('Чатът може да запази подписа. Сигналът няма да се изпрати.',
     'The chat may keep your signature. This won’t send the report.')
   byId('loading').hidden = true
-  byId('editor').hidden = byId('close').hidden = false
+  byId('editor').hidden = false
   const ratio = Math.min(2.65, Math.max(1.75, surface.clientWidth / 148))
   surface.height = Math.round(surface.width / ratio)
   surface.style.aspectRatio = surface.width + '/' + surface.height

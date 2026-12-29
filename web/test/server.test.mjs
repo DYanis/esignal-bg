@@ -473,9 +473,15 @@ test('the signature pad accepts only public choices and a short-lived random PDF
   const { contents: [resource] } = await client.readResource({ uri })
   assert.equal(resource.mimeType, 'text/html;profile=mcp-app')
   assert.deepEqual(resource._meta.ui.csp, { connectDomains: [], resourceDomains: [] })
-  assert.equal(resource._meta.ui.domain, publicURL)
+  // Claude rejects an HTTPS site URL as its sandbox domain.
+  const { resources } = await client.listResources()
+  for (const item of [resources.find(r => r.uri === uri), resource]) {
+    assert.equal(item._meta.ui.domain, undefined)
+    assert.equal(item._meta['openai/widgetDomain'], publicURL)
+  }
   assert.match(resource.text, /<canvas /)
   assert.match(resource.text, /connect-src 'none'/)
+  assert.doesNotMatch(resource.text, /@font-face|<img\b/i)
   const input = {
     topic: 'parking', language: 'bg', document_code: 'ABCD-EFGH-JKLM',
     expires_at: new Date(Date.now() + 600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
