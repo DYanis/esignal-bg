@@ -40,11 +40,12 @@ Enter each command in a Claude Code session.
 
 ### ChatGPT, Claude and Cowork
 
-[Open eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory) and choose **Add**. You may need to sign in. The [directory edition](plugins/claude-directory) covers all seven topics. You attach files and keep your own case numbers. For a saved contact profile, use the full GitHub edition. Install one edition at a time.
+- [Open eSignal.bg in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b1ef4dff3c48191b6990c1563a50a52). Add the plugin and type **@eSignal.bg** in a chat.
+- [Open eSignal.bg in Claude](https://claude.ai/plugins/id/daa611d9-8d5b-480a-b1f1-9c91ec28490c%40anthropic-plugin-directory) and choose **Add**. The [directory edition](plugins/claude-directory) covers all seven topics. For public guides and the signature pad, add the [Claude connector](https://claude.ai/directory/esignal-bg) separately.
 
 If your app accepts plugin uploads, use the matching ZIP from [Releases](https://github.com/DYanis/esignal-bg/releases). Your plan or workspace may limit which plugins you can add.
 
-For public guides, you can also add [the remote MCP connection](https://esignal.bg/en/install#mcp). MCP is a way for a chat app to call a tool. This connection works without an eSignal.bg account. The full plugin adds the reporting skills. Browser actions, private files and scheduled checks depend on the app and your permissions.
+Install one edition at a time. The full GitHub edition includes the [MCP connection](https://esignal.bg/en/install#mcp) and supports a local contact profile. Browser actions, private files and scheduled checks depend on the app and your permissions.
 
 ## Choose a topic
 
@@ -75,9 +76,9 @@ This is a fictional report. [Watch the parking story as a video](web/public/stor
 1. **Check the recipient.** The assistant asks for missing facts and useful evidence. You choose whether to enter details or upload files on a site. Some forms save data as you type.
 2. **Read the draft.** Check the account, office, text, files and what may become public. A change needs fresh approval. You handle sign-in, identity checks and signatures yourself.
 3. **Choose whether to file.** A supported app can use the approved form or email once. If the office requires a personal step, or the app cannot send, finish on the official site. Check an unclear result before trying again.
+4. **Follow up.** Save the reference in your own files if you want. Choose a recurring check where supported, or import a calendar reminder to check yourself.
 
 If the office accepts a signature image, you can [add your mark to one PDF](plugins/esignal-bg/skills/report-bulgaria/references/signature.md) in a supported private chat. The chat may keep the image. Adding it does not file the report or replace a qualified electronic signature.
-4. **Follow up.** Save the reference in your own files if you want. Choose a recurring check where supported, or import a calendar reminder to check yourself.
 
 ## Keep your records private
 

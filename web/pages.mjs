@@ -13,6 +13,7 @@ import { policies } from './policies.mjs'
 import pkg from './package.json' with { type: 'json' }
 
 const repo = 'https://github.com/DYanis/esignal-bg'
+const claudeConnector = 'https://claude.ai/directory/esignal-bg'
 export const pluginInstalls = 16
 const checklist = {
   parking: [
@@ -337,8 +338,10 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       ${help}`,
     claude: `<ol>${listings.claude
       ? `<li>${t('Отворете eSignal.bg в каталога на Claude.', 'Open eSignal.bg in the Claude directory.')}</li>
-         <li>${t('Изберете <b>Add</b>. В тази версия вие прикачвате файловете и пазите входящия номер.',
-           'Select <b>Add</b>. In this edition, you attach files and keep the case number yourself.')}</li>`
+         <li>${t('Изберете <b>Add</b> и опишете случая в чата.',
+           'Select <b>Add</b> and describe the problem in chat.')}</li>
+         <li>${t('За справки и подпис в PDF добавете отделно', 'For guides and PDF signing, add the separate')}
+           <a href="${claudeConnector}">${t('връзката с eSignal.bg', 'eSignal.bg connector')}</a>.</li>`
       : `<li>${t('Изтеглете пълната версия от GitHub като ZIP файл.', 'Download the full plugin from GitHub as a ZIP file.')}</li>
          <li>${t('В Claude отворете <b>Customize</b>, после <b>Plugins</b>.',
            'In Claude, open <b>Customize</b>, then <b>Plugins</b>.')}</li>
@@ -367,7 +370,7 @@ function installation({ t, publicURL, base, demoAvailable, listings }) {
       </ol>
       ${copyBox(publicURL + '/mcp', t)}
       <div class="inline">
-        <a href="https://claude.ai/directory/esignal-bg">${t('Добавете връзката в Claude', 'Add the Claude connector')} ${icon(ArrowUpRight, 17)}</a>
+        <a href="${claudeConnector}">${t('Добавете връзката в Claude', 'Add the Claude connector')} ${icon(ArrowUpRight, 17)}</a>
         <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">${t('Помощ за ChatGPT', 'ChatGPT help')} ${icon(ArrowUpRight, 17)}</a>
         <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">${t('Помощ за Claude', 'Claude help')} ${icon(ArrowUpRight, 17)}</a>
       </div>
@@ -553,7 +556,7 @@ export function renderPage({ language, page, publicURL, contactEnabled, demoAvai
   <link rel="stylesheet" href="/site.css?v=11">
   <link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${language === 'bg' ? '<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-  <script defer src="/site.js?v=8"></script>
+  <script defer src="/site.js?v=9"></script>
 </head>
 <body>
   <a class="skip" href="#main">${t('Към съдържанието', 'Skip to content')}</a>

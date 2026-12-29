@@ -323,7 +323,9 @@ test('Claude links to the published plugin while ChatGPT setup stays local', asy
     assert.ok(claude.includes(`href="${plugin}"`))
     assert.ok(claude.includes('<b>Add</b>'))
     assert.doesNotMatch(claude, /\.zip/)
-    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
+    assert.ok(claude.includes('href="https://claude.ai/directory/esignal-bg"'))
+    assert.ok(claude.includes(lang === 'bg' ? 'За справки и подпис в PDF добавете отделно'
+      : 'For guides and PDF signing, add the separate'))
   }
 
   for (const claude of [
@@ -358,6 +360,7 @@ test('listing settings can switch each app between setup and the directory', asy
     const chatgptPanel = html => html.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
     const chatSteps = chatgptPanel(steps)
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.ok(!claudeSteps.includes('href="https://claude.ai/directory/esignal-bg"'))
     const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
     assert.ok(chatSteps.includes(release + '/esignal-bg-openai-' + pkg.version + '.zip"'))
     assert.ok(claudeSteps.includes(release + '/esignal-bg-claude-' + pkg.version + '.zip"'))

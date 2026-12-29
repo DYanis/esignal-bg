@@ -77,11 +77,9 @@ class Packages(unittest.TestCase):
         self.assertEqual(ui["supportURL"], home + "support")
         self.assertEqual(ui["privacyPolicyURL"], home + "privacy")
         self.assertEqual(ui["termsOfServiceURL"], home + "terms")
-        for folder in (PLUGIN, DIRECTORY):
-            readme = (folder / "README.md").read_text(encoding="utf-8")
-            for page in ("install", "privacy", "support", "terms"):
-                self.assertIn(f"]({home}{page})", readme, folder.name)
-        self.assertIn(f"]({home}#topics)", (DIRECTORY / "README.md").read_text(encoding="utf-8"))
+        readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
+        for page in ("install", "privacy", "support", "terms"):
+            self.assertIn(f"]({home}{page})", readme)
 
     def test_listing_and_review_metadata(self):
         info = read("plugin.json")["extensions"]["com.openai"]
@@ -130,16 +128,14 @@ class Packages(unittest.TestCase):
         claude = read(".claude-plugin/plugin.json", DIRECTORY)
         self.assertEqual(claude["icon"], "./.claude-plugin/icon.png")
         self.assertEqual((DIRECTORY / claude["icon"]).read_bytes(), icon)
-        for folder in (PLUGIN, DIRECTORY):
-            path = read(".claude-plugin/plugin.json", folder)["icon"]
-            self.assertIn(f'src="{path}"', (folder / "README.md").read_text(encoding="utf-8"))
+        self.assertIn('src="./assets/icon.png"', (PLUGIN / "README.md").read_text(encoding="utf-8"))
 
     def test_skills_have_unique_triggers_and_reachable_references(self):
         self.check_skills(PLUGIN, set(SHARED))
 
     def test_claude_directory_contains_only_the_script_free_edition(self):
         folder = DIRECTORY
-        shared = {".mcp.json", "agents/office-check.md", "agents/evidence-check.md"}
+        shared = {"agents/office-check.md", "agents/evidence-check.md"}
         allowed = shared | {
             ".claude-plugin/plugin.json", ".claude-plugin/icon.png", "README.md", "LICENSE",
             *(f"skills/report-{name}/SKILL.md" for name in TOPICS),
@@ -161,20 +157,39 @@ class Packages(unittest.TestCase):
         name = ".claude-plugin/plugin.json"
         manifest = read(name, DIRECTORY)
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
-        expected = read(name)
-        expected.update(version=manifest["version"], icon="./.claude-plugin/icon.png")
+        full = read(name)
+        expected = {key: full[key] for key in ("name", "version", "displayName", "description", "license", "keywords")}
+        expected["author"] = {"name": full["author"]["name"]}
+        expected["icon"] = "./.claude-plugin/icon.png"
         self.assertEqual(manifest, expected)
 
-    def test_claude_directory_keeps_official_links_in_the_readme(self):
+    def test_claude_directory_uses_a_separate_connector(self):
         readme = (DIRECTORY / "README.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(len(readme.split()), 40)
+        self.assertIn("112", readme)
+        self.assertIn("Optional connector", readme)
+        for authority in ("Call Sofia", "Traffic Police", "KZP", "NAP", "KZK", "RZI", "BFSA"):
+            self.assertIn(authority, readme)
+        self.assertNotIn("](", readme)
+        self.assertNotIn("<", readme)
+        for file in DIRECTORY.rglob("*"):
+            if file.suffix in {".md", ".json"}:
+                self.assertNotIn("://", file.read_text(encoding="utf-8"), file)
+        common = DIRECTORY / "skills/report-bulgaria"
+        steps = (common / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Never connect on their behalf", steps)
+        self.assertIn("Without a guide", steps)
+        self.assertNotIn("links in the README", steps)
+        filing = (common / "references/filing.md").read_text(encoding="utf-8")
+        self.assertIn("separate connector", filing)
+        self.assertIn("open_signature_pad", filing)
+
+    def test_claude_directory_keeps_the_same_topic_rules_without_web_addresses(self):
         link = re.compile(r"\[([^\]\n]+)\]\((https://[^)\n]+)\)")
-        urls = {url for _, url in link.findall(readme)}
-        self.assertIn("https://www.mvr.bg/112/", urls)
         for topic in TOPICS:
             path = f"skills/report-{topic}/SKILL.md"
             original = (PLUGIN / path).read_text(encoding="utf-8")
-            for _, url in link.findall(original):
-                self.assertIn(url, urls, topic)
+            self.assertTrue(link.search(original), topic)
             expected = link.sub(r"\1", original).replace("any eSignal.bg tool", "the public connector")
             self.assertEqual((DIRECTORY / path).read_text(encoding="utf-8"), expected, topic)
         for folder in ("skills", "agents"):
