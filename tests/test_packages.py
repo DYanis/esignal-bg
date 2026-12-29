@@ -168,6 +168,8 @@ class Packages(unittest.TestCase):
         self.assertGreaterEqual(len(readme.split()), 40)
         self.assertIn("112", readme)
         self.assertIn("Optional connector", readme)
+        self.assertGreaterEqual(sum(line.startswith("- ") and line.endswith("?")
+                                    for line in readme.splitlines()), 3)
         for authority in ("Call Sofia", "Traffic Police", "KZP", "NAP", "KZK", "RZI", "BFSA"):
             self.assertIn(authority, readme)
         self.assertNotIn("](", readme)

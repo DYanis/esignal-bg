@@ -1,22 +1,30 @@
 # Report a problem in Bulgaria
 
-Describe what happened in Bulgarian or English. Claude finds the right office, checks what evidence you need and drafts your report in Bulgarian.
+Describe what happened in Bulgarian or English. Claude finds the right office and drafts your report in Bulgarian.
 
-**In immediate danger, call 112 from a safe place.** This is an independent project.
+**In immediate danger, call 112 from a safe place.** This independent project provides general guidance. For legal advice, contact a lawyer.
+
+## Try asking
+
+- Where can I report a blocked crossing in Sofia?
+- A shop refused my warranty claim. Can you draft a complaint?
+- I got no receipt for a repair. What details should I keep?
 
 ## How it works
 
-Claude checks official pages by topic and area. Review the recipient, account, text and what may become public. Forms can save entries as you type.
+Two read-only helpers can check official pages by topic and area. They get no personal details. Review the recipient, account, text and what may become public. Forms can save entries as you type.
 
 You choose what Claude enters. After you approve the exact draft and confirm in the app, Claude can send it once by form or email. Changes need fresh approval. You file reports with attachments, tax reports, anonymous tips and formal competition petitions yourself.
 
-Keep your receipt. Reminders use a neutral title and dates. The plugin runs no scripts and saves no profile. Your apps and the office may keep records.
+Keep your receipt. On request, Claude can check the official status page or set a reminder with a neutral title and dates. The plugin runs no scripts and saves no profile. Your apps and the office may keep records.
 
 ## Optional connector
 
-In Claude, add the connector with this plugin’s name separately for guides and the signature pad. Guides use only topic and language. The connector shows public totals on request. Filing and follow-up send no statistics.
+For guides and signing, add the matching connector from the same publisher in Claude. Guides use only topic and language. The connector shows voluntary totals on request. Filing and follow-up send no statistics.
 
-If the office accepts a signature image, a supported private chat can add your mark to one PDF. The connector gets a temporary label, expiry, topic, language and image settings. It never receives your signature or PDF. The pad shares your mark only with your consent. The chat may keep it.
+If the office accepts a signature image, a supported private chat can add your mark to one PDF. The connector gets a temporary label, expiry, topic, language and image settings. It never receives your signature or PDF. The pad shares your mark with the chat only with your consent. The chat may keep it.
+
+If the connector is unavailable, ask for a draft. If a form times out, check the first attempt before trying again. For help, use Support on the project website. Keep case details private.
 
 ## Official sources
 

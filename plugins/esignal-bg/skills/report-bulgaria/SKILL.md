@@ -7,6 +7,8 @@ description: Use when finding a Bulgarian authority, drafting, editing, signing 
 
 Reply in the user's language. Draft in Bulgarian unless the office and sender agree otherwise. Stop at the requested step. Never claim to be an authority or promise a result.
 
+Help the sender describe what they observed. Never identify or track people, assign guilt, recommend enforcement or give personal legal advice. Refer legal questions to a qualified professional. Decline fabricated evidence, harassment, impersonation and bulk submissions.
+
 ## Check before using tools
 
 - For immediate danger, tell the user to call [112](https://www.mvr.bg/112/) from safety and stop. Never encourage filming while driving or confronting anyone.
@@ -14,7 +16,7 @@ Reply in the user's language. Draft in Bulgarian unless the office and sender ag
 - For follow-up on any anonymous report, give private guidance only and stop. Skip tools, accounts, records, reminders and counts.
 - For a competition tip, settle anonymity before any lookup, including `get_reporting_guide`. If undecided, explain the options, ask only which route the sender wants and stop. If anonymous, give private guidance only and stop. In both cases skip tools, agents, data collection, drafts, accounts, records, reminders and counts.
 - If the report may already have gone through, pause filing and check the existing receipt. Never resubmit or count an uncertain attempt.
-- Only for a separate question about public report and receipt totals, use `get_report_statistics` without arguments if available. Give both figures, including zero. These voluntary totals are unverified. They do not measure installs or show private case status. Never add a count.
+- Only for a separate question about public report and receipt totals, use `get_report_statistics` without arguments if available. Give both figures, including zero, only from a successful result. Otherwise say the totals are unavailable. These voluntary totals are unverified. They do not measure installs or show private case status. Never add a count.
 - Check the incident country. Ask if unclear. For another country, a permit, renewal or fine appeal, explain the limit and point to the matching local office. Stop without a tool call.
 
 ## Find one recipient

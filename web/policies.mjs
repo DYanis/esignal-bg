@@ -20,8 +20,8 @@ function privacy({ t, base }) {
   <section><h2>${t('Статистика', 'Statistics')}</h2>
     <p>${t('Показваме само общия брой инсталации. При подаване и проследяване на сигнал плъгинът не изпраща статистика към eSignal.bg.',
       'We show only the total number of installs. The plugin sends no statistics to eSignal.bg when you file or check a report.')}</p>
-    <p>${t('Старите версии могат да добавят сигнал или потвърждение към отделни броячи само с изрично съгласие. Промяната е необратима. Не пазим отделни записи.',
-      'Older versions can add a report or receipt to separate totals only with explicit consent. We keep no individual entries and cannot undo a contribution.')}</p>
+    <p>${t('Само по отделна заявка с изрично съгласие MCP сървърът може да добави сигнал или потвърждение към отделни броячи. Пазим само общите стойности. Промяната е необратима.',
+      'Only on a separate request with explicit consent can the MCP server add a report or receipt to separate totals. We keep only the totals and cannot undo a contribution.')}</p>
   </section>
   <section><h2>${t('Език и хостинг', 'Language and hosting')}</h2>
     <p>${t('Ако не сте избрали език, при отваряне на началната страница определяме държавата по IP адреса ви. Правим проверката на нашия сървър. Не записваме адреса в базата данни и не го изпращаме на външна услуга за местоположение. Ако не успеем да определим държавата, използваме езика на браузъра. Когато изберете език, бисквитката esignal_lang пази избора ви за 180 дни. Можете да я изтриете от браузъра.',
