@@ -2,7 +2,7 @@
   "mcpServers": {
     "esignal-bg": {
       "type": "http",
-      "url": "https://esignal-bg-production.up.railway.app/mcp"
+      "url": "https://esignal.bg/mcp"
     }
   }
 }

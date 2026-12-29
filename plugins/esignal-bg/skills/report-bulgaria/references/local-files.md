@@ -32,13 +32,13 @@ Ask before creating a local PDF. Ask separately whether to save a case. Use `sav
 
 - Choose one `topic` from `parking`, `driving`, `consumer`, `tax`, `competition`, `health` and `food`. Set `lang` to `bg` or `en` for PDF labels. Supply the actual text in the language required by the office.
 - Use one verified `recipient` and an exact public HTTPS `url` with a lower-case host. Use a public form page or the public page that lists the email address. Only the named tip query `?tab=0` is supported. Never include a private link, token or account URL. Add a short `account` label inside `report` if a sending account is involved.
-- Use `channel` set to `form`, `email` or `manual`. Email requires one `to` address in `report` and a `subject` in `fields`. For tax reports, signatures, restricted fields and user-only filing, use `manual`. Never add a hidden recipient or an extra file.
+- Use `channel` set to `form`, `email` or `manual`. Email requires one `to` address in `report` and a `subject` in `fields`. Use `manual` for tax reports, restricted fields, personal filing and signatures other than an explicitly accepted [signature image](signature.md). Never add a hidden recipient or an extra file.
 - Put the exact final values into `fields`. Include `message`. Optional keys are `subject`, `category`, `subcategory`, `office`, `region`, `municipality`, `town`, `district`, `location`, `map_point`, `date`, `time`, `merchant`, `merchant_address`, `website`, `purchase_date`, `product`, `amount`, `request` and the four contact keys below. All values are plain text. Only `message` and `request` allow line breaks.
 - Use `attachments` for the absolute paths of the final local files the user selected. Never use links, network drives or synced folders. The helper accepts up to ten files with a combined limit of 512 MiB. Check the office's own limits. It hashes the file bytes and displays each filename, size and SHA-256 fingerprint. It does not copy evidence. Check each file privately with the sender.
 - Never supply identity numbers, passwords, codes, CAPTCHA answers, login details, payment data or medical records, even in free text or files. The helper checks the structure. It cannot tell what the content means. If the actual form needs a field the helper cannot represent, leave filing to the user.
 - If no suitable system font is available, add `font` at the top level with the absolute path of a trusted local `.ttf` font. Stop if the preview fails or a character is missing.
 
-Show the user the private `pdf` or the whole form, all final values and attachments, and the expiry in local time. The PDF is for review only. Never attach it as an extra file. Keep the `case_id` and full `digest` for the local check. The digest binds the report, files, approval period, storage choice and review copy. If anything changes, follow the steps below.
+Show the user the private `pdf` or the whole form, all final values and attachments, and the expiry in local time. The ordinary `preview` PDF is for review only. Never attach it. For an accepted [signature image](signature.md), review the new PDF separately. Keep the `case_id` and full current `digest` for the local check. The digest binds the report, files, approval period, storage choice and review copy. If anything changes, follow the steps below.
 
 ## Cancel or edit
 
@@ -48,7 +48,7 @@ Each `preview` starts a separate case. It cannot tell that one draft replaces an
 {"op":"cancel_preview","case_id":"<id>"}
 ```
 
-Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history and leaves the review copy to expire as usual. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
+Check for the same ID and `cancelled`. This blocks both `claim` and `handoff`. It keeps saved history. Ordinary review copies expire as usual. Cancellation removes the signature PDF immediately. Never use `delete_case` to revise a draft. If the check fails or is interrupted, stop. Check `show` for the same ID. A pending attempt or handoff needs an outcome check, even if the user now wants to cancel. A local change cannot recall a submission.
 
 When the sender withdraws the choice to give a name for a competition tip, the only allowed local action is to cancel the known unused named preview. Skip `show` even after an interruption. If cancellation is uncertain, warn that the old draft may still be active. Leave any check for earlier delivery to the sender before they file privately.
 
@@ -56,7 +56,7 @@ On cancellation, stop there. For an edit, only a confirmed cancellation or known
 
 ## One filing attempt
 
-Show the exact short phrase from `approval_text` and ask the sender to reply with it after review. The phrase uses a verb and the first ten letters or digits of the draft fingerprint. Never construct a reply on their behalf. Only the host can check who gave approval. Manual cases have no approval phrase.
+If chat supports a button with a fixed reply, use `approval_label` for the send button. Translate only the label into the sender's language if needed. Bind its reply to this draft's exact `approval_text`. Otherwise show `approval_text` on its own line for the sender to copy. It includes a verb and ten characters from the draft fingerprint. Never turn a bare label into approval or write the reply yourself. Only the host can verify who replied. Manual cases have no send action.
 
 Immediately before the one approved action, compare the live destination, sending account, fields and files with the preview. Pass the current full `report` to `claim`, together with `case_id`, `digest` and `approval` containing the exact reply. Never reuse a previous reply. If there is a mismatch, a changed page, a delay past expiry or any doubt, stop.
 
@@ -83,23 +83,7 @@ If a report was filed separately or the sender chose a temporary draft, ask whet
 {"op":"save_outcome","consent":true,"topic":"parking","recipient":"Example municipal office","url":"https://example.invalid/form","reported_on":"2025-11-01","source":"paper","status":"registered","registration":"SAMPLE-1"}
 ```
 
-This creates no draft or permission to send. A record with `follow_up_only` can receive updates and reminders. Never share a public count for it. A record created without a draft has no file or message hashes to compare. Always check existing cases before any new filing.
-
-## Optional count check
-
-For a saved case only, check `show` for a previous contribution. If the user has separately agreed to share that verified outcome, reserve one call. The case must already be sent, confirmed or registered. Use the matching outcome from the [count rules](filing.md#optional-public-counts).
-
-```json
-{"op":"prepare_count","case_id":"<id>","outcome":"submitted","consent":true}
-```
-
-Only a successful reservation returns the two public arguments. Send those arguments once to `share_report_count`. Never include a case ID. Record success only after the tool confirms it.
-
-```json
-{"op":"confirm_count","case_id":"<id>","outcome":"submitted"}
-```
-
-A remaining `count_attempt` means the result is unknown. Do not retry. A confirmed `submitted` permits just one later receipt after a new choice. These marks stay on this device. Deleting the case cannot undo a public count.
+This creates no draft or permission to send. A record with `follow_up_only` can receive updates and reminders. A record created without a draft has no file or message hashes to compare. Always check existing cases before any new filing.
 
 ## Optional contacts
 
