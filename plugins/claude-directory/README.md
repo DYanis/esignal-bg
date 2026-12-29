@@ -24,7 +24,7 @@ For guides and signing, add the matching connector from the same publisher in Cl
 
 If the office accepts a signature image, a supported private chat can add your mark to one PDF. The connector gets a temporary label, expiry, topic, language and image settings. It never receives your signature or PDF. The pad shares your mark with the chat only with your consent. The chat may keep it.
 
-If the connector is unavailable, ask for a draft. If a form times out, check the first attempt before trying again. For help, use Support on the project website. Keep case details private.
+If the connector is unavailable, ask for a draft. If a form times out, check the first attempt before trying again. The main project README links to Privacy and Support. Keep case details private.
 
 ## Official sources
 

@@ -9,6 +9,7 @@
   <a href="https://esignal.bg/bg/">Bulgarian</a> ·
   <a href="https://esignal.bg/en/install">Install</a> ·
   <a href="https://esignal.bg/en/privacy">Privacy</a> ·
+  <a href="https://esignal.bg/en/support">Support</a> ·
   <a href="LICENSE">MIT license</a>
 </p>
 
