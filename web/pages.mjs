@@ -89,7 +89,7 @@ const claudeMark = '<img src="/claude.svg" width="22" height="22" alt="">'
 function story(t) {
   const playlist = films.map(name => '/' + name + '-' + t('bg', 'en'))
   const film = playlist[0]
-  const revision = '?v=9'
+  const revision = '?v=10'
   const poster = film + '-start.webp' + revision
   const play = t('Пусни видеото', 'Play video')
   return `<figure class="story" id="demo" data-chat-start="6.3" data-revision="${revision}" data-films="${playlist.join(' ')}">
