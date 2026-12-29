@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { createApp } from '../server.mjs'
 import { openStatistics } from '../statistics.mjs'
-import { pages } from '../pages.mjs'
+import { pages, pluginInstalls } from '../pages.mjs'
 import { topics } from '../topics.mjs'
 import pkg from '../package.json' with { type: 'json' }
 
@@ -36,6 +36,21 @@ test('domain proof is off by default and isolated to the verification path', asy
   assert.equal(await result.text(), proof)
   assert.ok(!(await (await fetch(url + '/en/')).text()).includes(proof))
   assert.throws(() => createApp({ challenge: 'two\nlines' }))
+})
+
+test('home pages show only combined plugin installs in the selected language', async t => {
+  const url = await listen(t)
+  assert.ok(Number.isSafeInteger(pluginInstalls) && pluginInstalls >= 0)
+  for (const [lang, locale, singular, plural] of [
+    ['bg', 'bg-BG', 'инсталация', 'инсталации'],
+    ['en', 'en-GB', 'install', 'installs']
+  ]) {
+    const html = await (await fetch(url + '/' + lang + '/')).text()
+    const section = html.match(/<section [^>]*id="stats"[^>]*>([\s\S]*?)<\/section>/)[1]
+    const visible = decodeHTML(section.replace(/<[^>]+>/g, '')).trim()
+    const unit = pluginInstalls === 1 ? singular : plural
+    assert.equal(visible, pluginInstalls.toLocaleString(locale) + ' ' + unit)
+  }
 })
 
 test('search and sharing details match each public page and language', async t => {
@@ -225,17 +240,22 @@ test('the home videos share a local playlist with two seekable formats and a tex
     const film = '/story-' + language
     const revision = home.match(/data-revision="(\?v=\d+)"/)[1]
     assert.ok(home.includes(`<a class="still" href="${film}.mp4${revision}"`))
-    assert.ok(home.includes(`<img src="${film}.webp${revision}"`))
-    assert.ok(video.includes(`poster="${film}.webp${revision}"`))
+    assert.ok(home.includes(`<img src="${film}-start.webp${revision}"`))
+    assert.ok(video.includes(`poster="${film}-start.webp${revision}"`))
     const caption = home.match(/<figcaption [^>]+id="story-text">([^<]+)<\/figcaption>/)[1]
     assert.ok(caption.includes('ChatGPT'))
     assert.ok(caption.includes('@eSignal.bg'))
-    assert.ok(caption.includes('The Mall'))
-    assert.match(home, /data-chat-start="5\.25"/)
+    assert.ok(caption.includes(language === 'bg' ? 'плъгинът се инсталира в ChatGPT' : 'the plugin installs in ChatGPT'))
+    assert.ok(caption.includes(language === 'bg' ? 'показва готовия сигнал в чата' : 'shows the report in the chat'))
+    assert.ok(caption.includes(language === 'bg' ? 'изпраща сигнала и при желание следи за отговор' : 'the assistant sends it and checks for replies on request'))
+    assert.ok(caption.includes(language === 'bg' ? 'непоискан ремонт в сервиз' : 'an unauthorised car repair'))
+    assert.ok(caption.includes(language === 'bg' ? 'отказан документ за ремонт на жилище' : 'a contractor refusing proof of payment'))
+    assert.ok(caption.includes(language === 'bg' ? 'кола, спряла на пешеходната пътека пред The Mall' : 'a car stopped on a crosswalk outside The Mall'))
+    assert.match(home, /data-chat-start="6\.3"/)
     assert.doesNotMatch(home, /class="playback"/)
     assert.match(home, /<button class="film" type="button" hidden aria-label="[^"]+" aria-describedby="story-text"><\/button>/)
     const films = home.match(/data-films="([^"]+)"/)[1].split(' ')
-    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge']
+    const names = ['story', 'story-candy', 'story-garage', 'story-berries', 'story-restaurant', 'story-lounge', 'story-renovation']
     assert.deepEqual(films, names.map(name => `/${name}-${language}`))
     for (const frame of ['start', 'next']) {
       const still = await fetch(`${url}${film}-${frame}.webp${revision}`, { method: 'HEAD' })
@@ -303,7 +323,9 @@ test('Claude links to the published plugin while ChatGPT setup stays local', asy
     assert.ok(claude.includes(`href="${plugin}"`))
     assert.ok(claude.includes('<b>Add</b>'))
     assert.doesNotMatch(claude, /\.zip/)
-    assert.ok(steps.includes('href="https://claude.ai/directory/esignal-bg"'))
+    assert.ok(claude.includes('href="https://claude.ai/directory/esignal-bg"'))
+    assert.ok(claude.includes(lang === 'bg' ? 'За справки и подпис в PDF добавете отделно'
+      : 'For guides and PDF signing, add the separate'))
   }
 
   for (const claude of [
@@ -338,6 +360,7 @@ test('listing settings can switch each app between setup and the directory', asy
     const chatgptPanel = html => html.match(/<section id="chatgpt">(.+?)<\/section>/s)[1]
     const chatSteps = chatgptPanel(steps)
     const claudeSteps = steps.match(/<section id="claude">(.+?)<\/section>/s)[1]
+    assert.ok(!claudeSteps.includes('href="https://claude.ai/directory/esignal-bg"'))
     const release = 'https://github.com/DYanis/esignal-bg/releases/download/v' + pkg.version
     assert.ok(chatSteps.includes(release + '/esignal-bg-openai-' + pkg.version + '.zip"'))
     assert.ok(claudeSteps.includes(release + '/esignal-bg-claude-' + pkg.version + '.zip"'))
@@ -437,6 +460,57 @@ test('MCP clients get the public swallow icons at their actual sizes', async t =
   }
 })
 
+test('the signature pad accepts only public choices and a short-lived random PDF label', async t => {
+  const url = await listen(t)
+  const client = new Client({ name: 'signature-check', version: '1.0.0' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + '/mcp')))
+  t.after(() => client.close())
+  const { tools } = await client.listTools()
+  const tool = tools.find(t => t.name === 'open_signature_pad')
+  assert.equal(tool.annotations.readOnlyHint, true)
+  const uri = tool._meta.ui.resourceUri
+  assert.equal(tool._meta['openai/outputTemplate'], uri)
+  const { contents: [resource] } = await client.readResource({ uri })
+  assert.equal(resource.mimeType, 'text/html;profile=mcp-app')
+  assert.deepEqual(resource._meta.ui.csp, { connectDomains: [], resourceDomains: [] })
+  // Claude rejects an HTTPS site URL as its sandbox domain.
+  const { resources } = await client.listResources()
+  for (const item of [resources.find(r => r.uri === uri), resource]) {
+    assert.equal(item._meta.ui.domain, undefined)
+    assert.equal(item._meta['openai/widgetDomain'], publicURL)
+  }
+  assert.match(resource.text, /<canvas /)
+  assert.match(resource.text, /connect-src 'none'/)
+  assert.doesNotMatch(resource.text, /@font-face|<img\b/i)
+  const input = {
+    topic: 'parking', language: 'bg', document_code: 'ABCD-EFGH-JKLM',
+    expires_at: new Date(Date.now() + 600_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    image_allowed: true
+  }
+  const call = args => client.callTool({ name: tool.name, arguments: args })
+  for (const language of ['bg', 'en']) {
+    const data = await call({ ...input, language })
+    assert.deepEqual(data.structuredContent, {
+      title: topics.parking[language].title, language,
+      document_code: input.document_code, expires_at: input.expires_at, allow_photo: false
+    })
+    assert.ok(!resource.text.includes(input.document_code))
+  }
+  assert.equal((await call({ ...input, allow_photo: true })).structuredContent.allow_photo, true)
+  for (const change of [
+    { topic: 'tax' }, { topic: 'competition' }, { topic: 'unsure' }, { image_allowed: false },
+    { document_code: 'real case 1' }, { document_code: 'AAAA-BBBB-CCCC\n' },
+    { expires_at: '2021-01-01T10:00:00Z' }, { expires_at: '2100-01-01T10:00:00Z' },
+    { image: 'private-test-input' }, { file: 'private-test-input' }, { case_id: 'private-test-input' }
+  ]) {
+    const response = await call({ ...input, ...change })
+    assert.equal(response.isError, true)
+    assert.ok(!JSON.stringify(response).includes('private-test-input'))
+  }
+  assert.deepEqual((await client.callTool({ name: 'get_report_statistics', arguments: {} }))
+    .structuredContent, { submitted: 0, receipts: 0 })
+})
+
 test('an MCP client can read all guides and share only an explicit count', async t => {
   const url = await listen(t)
   const client = new Client({ name: 'local-check', version: '1.0.0' })
@@ -447,8 +521,9 @@ test('an MCP client can read all guides and share only an explicit count', async
   assert.equal(server.title, 'eSignal.bg')
   assert.equal(server.version, pkg.version)
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name), ['get_reporting_guide', 'get_report_statistics', 'share_report_count'])
-  assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false])
+  assert.deepEqual(tools.map(tool => tool.name),
+    ['get_reporting_guide', 'get_report_statistics', 'share_report_count', 'open_signature_pad'])
+  assert.deepEqual(tools.map(tool => tool.annotations.readOnlyHint), [true, true, false, true])
   for (const { title, annotations } of tools) {
     assert.ok(title?.trim())
     assert.equal(annotations.title, title)
@@ -470,8 +545,10 @@ test('an MCP client can read all guides and share only an explicit count', async
     { consent: true, outcome: 'receipt_for_previous' }
   ]) assert.equal((await count(args)).isError, true)
   assert.deepEqual(await read(), { submitted: 0, receipts: 0 })
+  const before = await (await fetch(url + '/en/')).text()
   const confirmed = await count({ consent: true, outcome: 'submitted_with_receipt' })
   assert.deepEqual(confirmed.structuredContent, { submitted: 1, receipts: 1 })
   assert.deepEqual(await read(), await (await fetch(url + '/api/statistics')).json())
+  assert.equal(await (await fetch(url + '/en/')).text(), before)
   assert.equal((await call('get_reporting_guide', { topic: 'tax', language: 'en', text: 'Example' })).isError, true)
 })

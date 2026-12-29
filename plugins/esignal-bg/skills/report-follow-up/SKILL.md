@@ -7,6 +7,8 @@ description: Use when checking a Bulgarian report, saving its reference, listing
 
 For any anonymous report, or a competition tip where the sender has not decided whether to give a name, stop before asking for details. Give private guidance only. Leave reply checks to the sender. Skip tools, accounts, records, reminders and counts even if the office is unknown.
 
+Never mention statistics or call statistics tools while checking a case or setting up reminders.
+
 Check which case and source the user means. With permission, use [local files](../report-bulgaria/references/local-files.md) to `list` saved summaries and `show` only the matching case. Use the original local ID for a temporary case. If the office and date match more than one, ask for a distinguishing detail and wait. If no record is available, ask for the minimum safe details. Never request private links, credentials or a reference that grants access. The sender handles sign-in, codes and signatures.
 
 ## Check once
@@ -21,7 +23,7 @@ After a filing or manual handoff, ask whether to follow up. Offer a one-time rem
 
 Use the host's built-in scheduler only if it can access the approved private record and source at run time. Give it a neutral title and the opaque local case ID. Leave personal data, links, numbers and message contents out of the task. Use these instructions with the agreed limits.
 
-> Read only the agreed local case and source. Check once for a verified change. Save the outcome only if allowed. Notify me of a change, a required action or lost access. Stop on closure, the agreed end date or cancellation. Pause if access needs a person, the record is missing or the match is uncertain. Never send, reply, file, pay or share a count.
+> Read only the agreed local case and source. Check once for a verified change. Save the outcome only if allowed. Notify me of a change, a required action or lost access. Stop on closure, the agreed end date or cancellation. Pause if access needs a person, the record is missing or the match is uncertain. Never send, reply, file or pay.
 
 Read back the schedule, next run, scope and end condition. If the device or source will be unavailable, explain that limit. Never report a schedule as active without confirmation. On cancellation or closure, stop the matching task and verify the result. Never cancel unrelated tasks.
 

@@ -5,8 +5,9 @@
 ### Compare the editions
 
 The [Claude directory edition](claude-directory/README.md) shares the seven topic
-skills, both public checks and the MCP connection. It cannot run local helpers,
-extract user files or keep a contact profile. Read its [filing guide](claude-directory/skills/report-bulgaria/references/filing.md)
+skills and both public checks. It uses a separate, optional connector for guides
+and signing. It cannot run local helpers, extract user files or keep a contact
+profile. Read its [filing guide](claude-directory/skills/report-bulgaria/references/filing.md)
 before reviewing an action. A missing confirmation or a required attachment
 leaves the final action to the sender. Review local commands only for the full edition.
 

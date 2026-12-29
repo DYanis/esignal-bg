@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>eSignal.bg</title>
+  <style>{styles}</style>
+</head>
+<body>
+  <main>
+    <div id="loading" role="status" aria-label="Loading">
+      <div></div><div></div><div></div><div></div>
+    </div>
+    <p id="status" tabindex="-1" role="status" hidden></p>
+    <section id="editor" aria-labelledby="heading" hidden>
+      <header>
+        <h1 id="heading"></h1>
+        <button id="close" type="button" aria-label="Close"><i data-icon="X"></i></button>
+      </header>
+      <div class="document">
+        <i data-icon="FileText"></i>
+        <div><strong id="topic"></strong><p>PDF <bdi id="code"></bdi></p></div>
+      </div>
+      <div class="modes" role="group">
+        <button id="draw" type="button" aria-pressed="true"><i data-icon="PenLine"></i><span></span></button>
+        <button id="photo" type="button" aria-pressed="false"><i data-icon="Image"></i><span></span></button>
+      </div>
+      <div class="paper">
+        <canvas id="surface" width="960" height="360" role="img"></canvas>
+        <div id="hint" aria-hidden="true"><i data-icon="PenLine"></i><span></span></div>
+        <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+        <button id="pick" type="button" hidden><i data-icon="Image"></i><span></span><small>PNG / JPG · 4 MB</small></button>
+      </div>
+      <div class="tools">
+        <button id="undo" type="button" disabled><i data-icon="Undo2"></i><span></span></button>
+        <button id="clear" type="button" disabled><i data-icon="Trash2"></i><span></span></button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <label><input id="consent" type="checkbox" disabled><span id="agree"></span></label>
+      <p id="privacy"></p>
+      <button id="apply" type="button" disabled><span></span><i data-icon="ArrowRight"></i></button>
+    </section>
+  </main>
+  <template>{notices}</template>
+  <script>{script}</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ SHARED = [
     "skills/report-bulgaria/scripts/report_pdf.py",
     "skills/report-bulgaria/references/filing.md",
     "skills/report-bulgaria/references/local-files.md",
+    "skills/report-bulgaria/references/signature.md",
 ]
 BUNDLES = {
     "openai": ["plugin.json", "mcp.json", "assets/icon.png"],

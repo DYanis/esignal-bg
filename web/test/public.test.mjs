@@ -96,6 +96,14 @@ test('public files match the served assets and public routes contain only public
   await client.connect(new StreamableHTTPClientTransport(new URL(origin + '/mcp')))
   t.after(() => client.close())
   checkText(JSON.stringify(await client.listTools()))
+  const { resources } = await client.listResources()
+  for (const { uri } of resources) {
+    const { contents } = await client.readResource({ uri })
+    for (const { text, _meta } of contents) {
+      inspect(Buffer.from(text), false)
+      checkText(JSON.stringify(_meta))
+    }
+  }
 })
 
 test('the player can seek without reading past the file', async t => {

@@ -24,8 +24,8 @@ python -B tools/package.py
 
 The last command builds two ZIP files under `dist/`. The OpenAI ZIP adds the required public server authentication setting. The portable source uses the standard transport fields. For a directory submission, check the deployed recording in a fresh browser first. Pass the verified link with `--demo-url` when you build the ZIP. Test installers with a separate user profile. Check [the web guide](web/README.md) for the Node.js checks.
 
-The [Claude directory edition](plugins/claude-directory) has its own version and no scripts. Keep its display name, two agents, MCP settings and swallow icon in sync with [the full plugin](plugins/esignal-bg). Point the manifest to `./.claude-plugin/icon.png`.
+The [Claude directory edition](plugins/claude-directory) uses a separate, optional connector. Keep scripts, web addresses and MCP settings out of this folder. Match the version, display name, two agents and swallow icon to [the full plugin](plugins/esignal-bg). Point the manifest to `./.claude-plugin/icon.png`.
 
-Keep the seven topic instructions the same in both editions. In directory skills, refer to the public connector without its web address. Keep each official link's label in the skill and put the link under [Official sources](plugins/claude-directory/README.md#official-sources). Keep local links between skills. The tests compare both editions. Review contacts, follow-up, approval and filing separately.
+Keep the seven topic instructions the same in both editions. In directory skills, keep each official link's label and name the authority under [Official sources](plugins/claude-directory/README.md#official-sources). Keep local links between skills. The tests compare both editions. Review contacts, follow-up, approval and filing separately.
 
 Check both languages after a guide change. Update the matching topic skill, the website topic and tests together. Keep the examples short and put the link to the public source next to the relevant guidance.

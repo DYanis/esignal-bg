@@ -1,6 +1,6 @@
 {
   "name": "esignal-bg",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,9 +8,11 @@
     "node": "24.x"
   },
   "scripts": {
+    "build": "node signature/build.mjs",
     "start": "node server.mjs",
-    "test": "node --test",
-    "check": "node --check server.mjs && node --check public/site.js && node --test",
+    "test": "npm run build && node --test",
+    "test:signature": "npm run build && node --test checks/signature.mjs",
+    "check": "node --check server.mjs && node --check public/site.js && npm test",
     "countries": "node update-countries.mjs"
   },
   "dependencies": {
@@ -20,6 +22,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "entities": "9.0.0"
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "entities": "9.0.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.61.1"
   }
 }

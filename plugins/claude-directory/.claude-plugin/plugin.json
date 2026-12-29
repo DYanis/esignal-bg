@@ -1,13 +1,10 @@
 {
   "name": "esignal-bg",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "description": "Easily submit reports to public authorities across Bulgaria.",
   "author": {
-    "name": "DYanis",
-    "url": "https://github.com/DYanis"
+    "name": "DYanis"
   },
-  "homepage": "https://esignal-bg-production.up.railway.app/en/",
-  "repository": "https://github.com/DYanis/esignal-bg",
   "license": "MIT",
   "keywords": [
     "Bulgaria",
@@ -23,6 +20,5 @@
     "BFSA"
   ],
   "displayName": "eSignal.bg",
-  "icon": "./.claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://esignal-bg-production.up.railway.app/en/privacy"
+  "icon": "./.claude-plugin/icon.png"
 }

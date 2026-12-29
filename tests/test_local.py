@@ -50,6 +50,316 @@ class LocalFiles(unittest.TestCase):
     def call(self, op, **args):
         return local.execute(dict(op=op, **args))
 
+    def signature_request(self, saved=False, **options):
+        from PIL import Image, ImageDraw
+        image = Image.new("RGB", (380, 120), "white")
+        # A geometric test mark, never a person's signature.
+        ImageDraw.Draw(image).line([(20, 90), (84, 30), (173, 90), (360, 42)],
+                                   width=6, fill="navy")
+        path = self.home / "mark.png"
+        image.save(path)
+        draft = self.call("preview_signature", report=self.report, save_case=saved,
+                          image_allowed=True, **options)
+        return draft, dict(op="add_signature", case_id=draft["case_id"],
+                           authorization=draft["signature_text"], digest=draft["digest"],
+                           report=self.report, image=str(path),
+                           image_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_signature_is_a_separate_one_document_choice(self):
+        draft, apply = self.signature_request(saved=True)
+        self.assertNotIn("approval_text", draft)
+        self.assertNotIn("approval_label", draft)
+        self.assertRegex(draft["document_code"], r"^[A-Z]{4}(-[A-Z]{4}){2}$")
+        self.assertIn(draft["document_code"], draft["signature_text"])
+        with self.assertRaises(Rejected):
+            self.call("claim", case_id=draft["case_id"], digest=draft["digest"],
+                      report=self.report, approval="ИЗПРАТИ " + draft["digest"][:10].upper())
+        with self.assertRaises(Rejected):
+            self.call("handoff", case_id=draft["case_id"])
+        for update in (dict(authorization=True), dict(authorization="Подпиши"),
+                       dict(authorization=draft["signature_text"].replace(draft["document_code"], "OTHER")),
+                       dict(digest="wrong"), dict(report=dict(self.report, account="other"))):
+            with self.assertRaises(Rejected):
+                local.execute(apply | update)
+        before = PdfReader(draft["pdf"]).pages
+        self.assertFalse(before[-1].images)
+        signed = self.run_cli(apply)
+        self.assertEqual(signed["status"], "preview")
+        self.assertEqual(draft["pdf"], signed["pdf"])
+        self.assertNotEqual(draft["digest"], signed["digest"])
+        self.assertNotIn("document_code", signed)
+        after = PdfReader(signed["pdf"]).pages
+        self.assertEqual(len(before), len(after))
+        for original, marked in zip(before, after):
+            # pypdf adds a newline when it encounters the image. Compare drawing operations too.
+            self.assertEqual(original.extract_text().splitlines(), marked.extract_text().splitlines())
+            self.assertTrue(marked.get_contents().get_data().startswith(
+                original.get_contents().get_data().rstrip()))
+        self.assertEqual(len(after[-1].images), 1)
+        content = after[0].extract_text()
+        for text in ("Тестов сигнал", "Тестова служба", "Подпис", "PDF " + draft["document_code"]):
+            self.assertIn(text, content)
+        for text in ("Demo", "SHA-256", "Лично копие", "Чернова", draft["case_id"][:12],
+                     draft["signature_text"], "mark.png", str(self.home)):
+            self.assertNotIn(text, content)
+        with self.assertRaises(Rejected):
+            local.execute(apply)
+        info = self.call("show", case_id=draft["case_id"])
+        self.assertEqual(info["status"], "preview")
+        self.assertNotIn("mark.png", str(info))
+        self.assertNotIn("document_code", info)
+        args = dict(case_id=signed["case_id"], report=self.report,
+                    approval=signed["approval_text"], digest=signed["digest"])
+        with self.assertRaises(Rejected):
+            self.call("claim", **(args | {"digest": draft["digest"]}))
+        result = self.call("claim", **args)
+        self.assertEqual(result["status"], "pending")
+        self.assertEqual(result["report_pdf"], signed["pdf"])
+        with self.assertRaises(Rejected):
+            self.call("claim", **args)
+
+    def test_signature_rejects_protected_routes_and_undocumented_acceptance(self):
+        for topic, accepted in (("tax", True), ("competition", True), ("parking", 1),
+                                ("health", False)):
+            with self.assertRaises(Rejected):
+                self.call("preview_signature", report=dict(self.report, topic=topic,
+                          channel="manual"), save_case=False, image_allowed=accepted)
+        with self.assertRaises(Rejected):
+            self.call("preview", report=self.report, save_case=False, view="signature")
+        with self.assertRaises(Rejected):
+            self.signature_request(signature_language="other")
+
+    def test_signature_consent_follows_the_chat_language_for_one_document(self):
+        for document, chat in (("bg", "en"), ("en", "bg")):
+            self.report["lang"] = document
+            draft, apply = self.signature_request(signature_language=chat)
+            self.assertEqual(draft["signature_language"], chat)
+            code = draft["document_code"]
+            replies = {
+                "en": f"Add my signature only to PDF {code}. Do not send the report.",
+                "bg": f"Добави този мой подпис само в PDF {code}. Не изпращай сигнала.",
+            }
+            self.assertEqual(draft["signature_text"], replies[chat])
+            with self.assertRaisesRegex(Rejected, "signature_mismatch"):
+                local.execute(apply | {"authorization": replies[document]})
+            signed = local.execute(apply)
+            send = "Изпрати" if chat == "bg" else "Send"
+            self.assertEqual(signed["approval_label"], send)
+            self.assertEqual(signed["approval_text"], send.upper() + " " + signed["digest"][:10].upper())
+            label = "Подпис" if document == "bg" else "Signature"
+            self.assertIn(label, PdfReader(signed["pdf"]).pages[-1].extract_text())
+
+    def test_signature_uses_one_managed_pdf_and_rejects_legacy_approval(self):
+        draft, apply = self.signature_request()
+        key = draft["case_id"]
+        path = self.folder / (key + ".pdf")
+        for preview in (draft, None):
+            if preview is None:
+                preview = local.execute(apply)
+            case = self.stored()["cases"][key]
+            self.assertEqual(case["view"], "pdf")
+            self.assertEqual(list(self.folder.glob("*.pdf")), [path])
+            self.assertEqual(str(path), preview["pdf"])
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), case["pdf_hash"])
+            # Older versions clean up this path but must never claim a signature preview.
+            legacy = [key, case["expires_at"], case["saved"], self.report,
+                      local.validate_report(self.report, self.folder), "pdf", case["pdf_hash"]]
+            self.assertNotEqual(hashlib.sha256(local.encode(legacy)).hexdigest(), preview["digest"])
+        self.call("delete_case", case_id=key, confirm=True)
+        self.assertFalse(path.exists())
+
+    def test_signature_requires_the_mark_received_with_the_instruction(self):
+        from PIL import Image, ImageDraw
+        draft, apply = self.signature_request()
+        path = Path(apply["image"])
+        missing = dict(apply)
+        del missing["image_sha256"]
+        with self.assertRaises(Rejected):
+            local.execute(missing)
+        other = Image.new("RGB", (380, 120), "white")
+        ImageDraw.Draw(other).line([(70, 10), (230, 60)], width=5, fill="black")
+        other.save(path)
+        with self.assertRaisesRegex(Rejected, "changed_image"):
+            local.execute(apply)
+        self.assertFalse(PdfReader(draft["pdf"]).pages[-1].images)
+        self.assertNotIn(apply["image_sha256"], str(self.stored()))
+
+    def test_signature_refuses_swapped_files_cancel_and_expiry(self):
+        draft, apply = self.signature_request()
+        self.file.write_bytes(b"edited")
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(apply)
+        self.file.write_bytes(b"draft")
+        Path(draft["pdf"]).write_bytes(b"other document")
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            local.execute(apply)
+        self.call("cancel_preview", case_id=draft["case_id"])
+        with self.assertRaises(Rejected):
+            local.execute(apply)
+        self.assertFalse(Path(draft["pdf"]).exists())
+        fresh, apply = self.signature_request()
+        signed = local.execute(apply)
+        Path(signed["pdf"]).write_bytes(b"replaced")
+        with self.assertRaisesRegex(Rejected, "preview_changed"):
+            self.call("claim", case_id=signed["case_id"], report=self.report,
+                      approval=signed["approval_text"], digest=signed["digest"])
+        expired, other = self.signature_request()
+        with patch.object(local, "now", return_value=local.now() + timedelta(minutes=16)):
+            with self.assertRaises(Rejected):
+                local.execute(other)
+            self.call("list")
+        for doc in (fresh, expired, signed):
+            self.assertFalse(Path(doc["pdf"]).exists())
+
+    def test_signature_checks_pdf_after_processing_inputs(self):
+        draft, apply = self.signature_request()
+        read_mark = local.read_mark
+
+        def change_preview(*args):
+            image = read_mark(*args)
+            Path(draft["pdf"]).write_bytes(b"edited")
+            return image
+
+        with patch.object(local, "read_mark", side_effect=change_preview):
+            with self.assertRaisesRegex(Rejected, "preview_changed"):
+                local.execute(apply)
+        self.assertEqual(Path(draft["pdf"]).read_bytes(), b"edited")
+
+        _, apply = self.signature_request()
+        signed = local.execute(apply)
+        validate = local.validate_report
+
+        def change_outgoing(*args):
+            evidence = validate(*args)
+            Path(signed["pdf"]).write_bytes(b"edited")
+            return evidence
+
+        with patch.object(local, "validate_report", side_effect=change_outgoing):
+            with self.assertRaisesRegex(Rejected, "preview_changed"):
+                self.call("claim", case_id=signed["case_id"], report=self.report,
+                          approval=signed["approval_text"], digest=signed["digest"])
+        self.assertEqual(self.call("show", case_id=signed["case_id"])["status"], "preview")
+
+    def test_signature_checks_format_content_and_single_use(self):
+        from PIL import Image
+        draft, apply = self.signature_request()
+        path = Path(apply["image"])
+        image = path.read_bytes()
+        for data in (b"not an image", b"x" * (4 * 1024 * 1024 + 1)):
+            path.write_bytes(data)
+            with self.assertRaises(Rejected):
+                local.execute(apply | {"image_sha256": hashlib.sha256(data).hexdigest()})
+        for mode, fill in (("RGB", "white"), ("RGBA", (0, 0, 0, 0))):
+            Image.new(mode, (200, 80), fill).save(path)
+            with self.assertRaisesRegex(Rejected, "invalid_image"):
+                local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        path.write_bytes(image)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(self.run_cli, [apply, apply]))
+        self.assertEqual(sum("pdf" in result for result in results), 1)
+        signed = next(result for result in results if "pdf" in result)
+        self.call("cancel_preview", case_id=draft["case_id"])
+        self.assertFalse(Path(signed["pdf"]).exists())
+        self.assertEqual(path.read_bytes(), image)
+
+    def test_signature_cannot_move_to_another_pdf_or_appear_as_evidence(self):
+        first, apply = self.signature_request()
+        second, other = self.signature_request()
+        self.assertNotEqual(first["document_code"], second["document_code"])
+        with self.assertRaisesRegex(Rejected, "signature_mismatch"):
+            local.execute(other | {"authorization": apply["authorization"]})
+        self.file.write_bytes(Path(apply["image"]).read_bytes())
+        _, request = self.signature_request()
+        with self.assertRaisesRegex(Rejected, "signature_in_evidence"):
+            local.execute(request)
+
+    def test_signature_code_distinguishes_two_previews_of_the_same_report(self):
+        first, apply = self.signature_request()
+        second, other = self.signature_request()
+        first_pdf = Path(first["pdf"])
+        second_pdf = Path(second["pdf"])
+        for draft, different in ((first, second), (second, first)):
+            text = PdfReader(draft["pdf"]).pages[0].extract_text()
+            self.assertIn("PDF " + draft["document_code"], text)
+            self.assertNotIn(different["document_code"], text)
+        first_bytes, second_bytes = first_pdf.read_bytes(), second_pdf.read_bytes()
+        first_pdf.write_bytes(second_bytes)
+        second_pdf.write_bytes(first_bytes)
+        for request in (apply, other):
+            with self.assertRaisesRegex(Rejected, "preview_changed"):
+                local.execute(request)
+        self.assertEqual(first_pdf.read_bytes(), second_bytes)
+        self.assertEqual(second_pdf.read_bytes(), first_bytes)
+
+    def test_signature_photo_has_no_metadata_and_delete_cleans_the_pdf(self):
+        from PIL import Image
+        self.report.update(channel="email", to="office@example.invalid")
+        self.report["fields"]["subject"] = "Example"
+        draft, apply = self.signature_request(saved=True)
+        path = Path(apply["image"])
+        with Image.open(path) as mark:
+            photo = self.home / "cropped.jpg"
+            exif = Image.Exif()
+            exif[315] = "private-photo-owner"
+            mark.save(photo, exif=exif)
+        signed = local.execute(apply | {"image": str(photo),
+                                        "image_sha256": hashlib.sha256(photo.read_bytes()).hexdigest()})
+        self.assertNotIn(b"private-photo-owner", Path(signed["pdf"]).read_bytes())
+        embedded = PdfReader(signed["pdf"]).pages[-1].images[0].image
+        self.assertFalse(embedded.getexif())
+        stored = self.stored()["cases"][draft["case_id"]]
+        for value in (str(photo), draft["document_code"], draft["signature_text"]):
+            self.assertNotIn(value, str(stored))
+        self.call("delete_case", case_id=draft["case_id"], confirm=True)
+        self.assertTrue(photo.is_file())
+        for doc in (draft, signed):
+            self.assertFalse(Path(doc["pdf"]).exists())
+
+    def test_signature_rejects_animation_and_oversized_pixels(self):
+        from PIL import Image
+        _, apply = self.signature_request()
+        path = Path(apply["image"])
+        with Image.open(path) as mark:
+            original = mark.copy()
+        original.save(path, save_all=True, append_images=[Image.new("RGB", original.size)])
+        with self.assertRaisesRegex(Rejected, "invalid_image"):
+            local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        original.resize((3001, 2000)).save(path)
+        with self.assertRaisesRegex(Rejected, "invalid_image"):
+            local.execute(apply | {"image_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+
+    def test_signature_stays_with_text_when_the_message_ends_in_blank_lines(self):
+        self.report["lang"] = "en"
+        for ending in ("\n\n\n", "\n  \n \n  "):
+            with self.subTest(ending=ending):
+                self.report["fields"] = {"message": "One line.\n" * 28 + "Last line." + ending}
+                draft, apply = self.signature_request()
+                before = PdfReader(draft["pdf"]).pages[-1]
+                after = PdfReader(local.execute(apply)["pdf"]).pages[-1]
+                for page in (before, after):
+                    self.assertIn("Last line.", page.extract_text())
+                    self.assertIn("Signature", page.extract_text())
+
+    def test_signature_belongs_on_last_page_and_never_approves_manual_filing(self):
+        self.report.update(channel="manual", lang="en")
+        self.report["fields"]["message"] = "One line.\n" * 140 + "Last line."
+        draft, apply = self.signature_request()
+        before = PdfReader(draft["pdf"]).pages
+        signed = local.execute(apply)
+        pages = PdfReader(signed["pdf"]).pages
+        self.assertGreater(len(pages), 1)
+        self.assertEqual(len(before), len(pages))
+        for page in [*before, *pages]:
+            self.assertIn("PDF " + draft["document_code"], page.extract_text())
+        self.assertEqual(sum(len(p.images) for p in pages), 1)
+        self.assertEqual(len(pages[-1].images), 1)
+        self.assertIn("Signature", pages[-1].extract_text())
+        self.assertIn("Last line.", pages[-1].extract_text())
+        self.assertNotIn("approval_text", signed)
+        self.assertNotIn("approval_label", signed)
+        handoff = self.call("handoff", case_id=draft["case_id"])
+        self.assertEqual(handoff["status"], "handoff")
+
     def preview(self, saved=True, view="pdf"):
         self.draft = self.call("preview", report=self.report, save_case=saved, view=view)
         self.key = self.draft["case_id"]
@@ -100,7 +410,8 @@ class LocalFiles(unittest.TestCase):
     def test_claim_binds_exact_report_and_evidence(self):
         self.preview()
         self.assertRegex(self.draft["approval_text"], r"^ИЗПРАТИ [0-9A-F]{10}$")
-        for key, value in (("approval", "yes"), ("digest", "0" * 64)):
+        self.assertEqual(self.draft["approval_label"], "Изпрати")
+        for key, value in (("approval", "yes"), ("approval", "Изпрати"), ("digest", "0" * 64)):
             with self.assertRaisesRegex(Rejected, "approval_mismatch"):
                 local.execute(self.claim | {key: value})
         for key, other in (("url", "https://example.invalid/other"), ("recipient", "Other"),
@@ -123,6 +434,7 @@ class LocalFiles(unittest.TestCase):
         with patch("local.preview_pdf", side_effect=AssertionError):
             self.preview(view="form")
         self.assertRegex(self.draft["approval_text"], r"^SEND [0-9A-F]{10}$")
+        self.assertEqual(self.draft["approval_label"], "Send")
         self.assertNotIn("pdf", self.draft)
         first = self.claim["approval"]
         self.preview(view="form")
@@ -442,10 +754,28 @@ class LocalFiles(unittest.TestCase):
         with self.assertRaises(Rejected):
             self.call("prepare_count", **args, consent=True)
 
-    def test_concurrent_combined_count_keeps_only_one_attempt(self):
+    def test_send_and_follow_up_never_prepare_a_count(self):
+        self.preview(view="form")
+        self.assertNotIn("send_only_text", self.draft)
+        local.execute(self.claim)
+        for status in ("sent", "confirmed", "registered"):
+            details = {"registration": "DEMO"} if status == "registered" else {}
+            self.call("update", case_id=self.key, source="portal", status=status, **details)
+            case = self.call("show", case_id=self.key)
+            self.assertNotIn("count_attempt", case)
+            self.assertNotIn("counted", case)
+
+    def test_a_handoff_is_not_a_plugin_submission(self):
         self.preview(view="form")
         self.call("handoff", case_id=self.key)
         self.call("update", case_id=self.key, source="user", status="registered", registration="DEMO")
+        with self.assertRaisesRegex(Rejected, "count_unavailable"):
+            self.call("prepare_count", case_id=self.key, outcome="submitted_with_receipt", consent=True)
+
+    def test_concurrent_combined_count_keeps_only_one_attempt(self):
+        self.preview(view="form")
+        local.execute(self.claim)
+        self.call("update", case_id=self.key, source="portal", status="registered", registration="DEMO")
         public = {"outcome": "submitted_with_receipt", "consent": True}
         request = dict(op="prepare_count", case_id=self.key, **public)
         with ThreadPoolExecutor(max_workers=2) as pool:

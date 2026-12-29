@@ -1,0 +1,101 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root {
+  --ink: #092a37;
+  --sub: #425f68;
+  --green: #007564;
+  --mint: #eaf6f2;
+  --wash: #eef4f3;
+  --card: white;
+  --line: #c4d9d4;
+  --error: #b43025;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --ink: #f2faf8;
+  --sub: #c3d6d3;
+  --green: #74dfc9;
+  --mint: #153d3b;
+  --wash: #233738;
+  --card: #102324;
+  --line: #415f5c;
+  --error: #ffb1a7;
+  color-scheme: dark;
+}
+body { margin: 0; background: var(--card) }
+main { margin: auto; max-width: 494px; padding: 14px clamp(14px, 5vw, 28px) 20px }
+header, button, .document, .tools, .modes, label, i { display: flex; align-items: center }
+header { gap: 8px; margin-bottom: 10px }
+h1 { margin: 0; font-size: 22px; letter-spacing: -.6px; line-height: 1.28 }
+p { margin: 0; color: var(--sub) }
+button {
+  background: none;
+  border: 0;
+  color: var(--sub);
+  font: inherit;
+  font-weight: 700;
+  padding: 0 6px;
+  min-height: 40px;
+  gap: 7px;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 9px;
+}
+button i { color: inherit }
+button:disabled { cursor: default; opacity: .63 }
+button:enabled:hover { background: var(--mint); color: var(--green) }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px }
+i { justify-content: center; color: var(--green) }
+svg { width: 17px; height: 17px; stroke-width: 1.85 }
+#close { border-radius: 50%; min-width: 40px; margin-left: auto; background: var(--wash) }
+.document { padding: 10px 12px; background: var(--mint); gap: 11px; border-radius: 12px }
+.document i { width: 38px; height: 38px; border-radius: 10px; background: var(--card); flex-shrink: 0 }
+.document svg { width: 21px; height: 21px }
+.document p { margin-top: 2px; font-size: 12px; font-weight: 600 }
+#code { margin-left: 5px; letter-spacing: .5px; font-weight: 750 }
+.modes { background: var(--wash); padding: 3px; border-radius: 12px; margin: 16px 0 10px; width: min(100%, 300px) }
+.modes button { flex: 1; font-size: 13px }
+.modes [aria-pressed=true] { color: var(--green); background: var(--card); box-shadow: 0 1px 5px #092a371a }
+.modes[hidden] + .paper { margin-top: 16px }
+.paper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle, #dcebe8 .65px, transparent .9px) center / 14px 14px white;
+}
+canvas { display: block; width: 100%; aspect-ratio: 8/3; touch-action: none; cursor: crosshair }
+.paper::after { content: ""; height: 1px; background: #bad1cc; position: absolute; bottom: 17%; left: 6%; right: 6%; pointer-events: none }
+.paper.photo::after { display: none }
+.photo canvas { cursor: default; touch-action: auto }
+#hint, #pick { display: flex; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #355a5d; font-weight: 650 }
+#hint { pointer-events: none }
+#hint i, #pick i { color: #007564 }
+#pick { width: 100%; background: #ffffffc7 }
+#pick:hover { color: #006456; background: #edf9f599 }
+.tools { justify-content: space-between; font-size: 13px; margin: 1px 0 6px }
+label { align-items: flex-start; gap: 9px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 24px }
+#consent { flex: 0 0 18px; width: 18px; height: 18px; margin: 1px 0 0; accent-color: #007564 }
+#privacy { margin: 2px 0 16px 27px; font-size: 12px }
+#apply { width: 100%; min-height: 46px; gap: 10px; color: white; background: #007564; border-radius: 11px; font-weight: 750 }
+#apply:enabled:hover { background: #006354 }
+#apply:disabled { background: var(--wash); color: var(--sub); opacity: 1 }
+#error { color: var(--error); margin: 0 0 12px; font-weight: 650 }
+#status { background: var(--mint); color: var(--ink); margin-top: 12px; padding: 14px; border-radius: 12px; overflow-wrap: anywhere }
+#loading div { border-radius: 10px; background: var(--wash); height: 64px; margin-top: 14px }
+#loading div:first-child { width: 60%; height: 25px }
+#loading div:nth-child(3) { height: 170px }
+#loading div:last-child { height: 48px; margin-top: 28px }
+@media (max-width: 380px) {
+  h1 { font-size: 20px }
+  .modes { margin-top: 12px }
+  .modes button { gap: 4px; min-height: 42px }
+  .tools button { min-height: 44px }
+  #privacy { margin-bottom: 12px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #loading { animation: pulse 1.35s ease-in-out infinite alternate }
+  @keyframes pulse { to { opacity: .45 } }
+}

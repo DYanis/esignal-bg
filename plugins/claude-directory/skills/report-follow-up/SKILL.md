@@ -7,6 +7,8 @@ description: Use when checking a Bulgarian report, keeping a private reference o
 
 For any anonymous report, or a competition tip where the sender has not decided whether to give a name, stop before asking for details. Give private guidance only. Leave reply checks to the sender. Skip tools, accounts, records, reminders and counts even if the office is unknown.
 
+Never mention statistics or call statistics tools while checking a case or setting up reminders.
+
 Never ask for a private link, password, code or identifier. Never search chat history, memory, summaries or user files.
 
 ## Confirm a result
@@ -23,6 +25,6 @@ Ask whether to remind the sender or check periodically. Agree on the first date,
 
 Use a built-in scheduler only when available. Choose a neutral title and avoid personal or case details. A repeat check requires a permitted official status view that can show the right case without saved details, user files, chat history or a new sign-in. Otherwise offer a reminder to check personally. For repeat checks use these limits.
 
-> Read only the agreed official status. Notify me of a verified change, an action I need to take or lost access. Stop on closure, cancellation or the end date. Pause if a person is needed or the match is uncertain. Never send, reply, file, pay or share a count.
+> Read only the agreed official status. Notify me of a verified change, an action I need to take or lost access. Stop on closure, cancellation or the end date. Pause if a person is needed or the match is uncertain. Never send, reply, file or pay.
 
 Verify the task, next run and end condition before reporting it active. If there is no scheduler, offer neutral calendar text and a date. A calendar reminder does not check the case. On cancellation, stop only the matching task and verify the result.
